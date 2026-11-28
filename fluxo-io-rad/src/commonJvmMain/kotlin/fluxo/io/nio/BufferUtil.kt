@@ -3,7 +3,6 @@
 
 package fluxo.io.nio
 
-import androidx.annotation.RequiresApi
 import fluxo.io.LOGGER
 import fluxo.io.internal.ANDROID_SDK_INT
 import fluxo.io.internal.classForNameOrNull
@@ -143,7 +142,6 @@ private object BufferUtil0 {
         MAPPED_BYTE_BUFFER_ADAPTER_CLASS = classForNameOrNull("java.nio.MappedByteBufferAdapter")
     }
 
-    @RequiresApi(9)
     fun releaseBuffer(buffer: Buffer?): ByteBuffer {
         if (buffer != null && buffer.isDirect) {
             val throwables = ArrayList<Throwable>()
@@ -303,7 +301,6 @@ private object BufferUtil0 {
  * @see org.apache.harmony.nio.internal.DirectBuffer.free (Apache Harmony)
  * @see sun.misc.Cleaner.clean (Oracle JRE 6-8 / OpenJDK 6-8)
  */
-@RequiresApi(9)
 public fun Buffer?.releaseCompat(): ByteBuffer =
     BufferUtil0.releaseBuffer(this)
 

@@ -296,10 +296,12 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
          * Checked before opening: a FileChannel opens a directory, and opening a FIFO waits for
          * a writer. A missing file is left to the open, whose exception names the cause.
          */
-        private fun notRegular(file: Any) = IOException("Cannot open $file: not a regular file")
+        // internal, not private: the @JvmStatic open() overloads would otherwise need
+        // synthetic accessors (Lint SyntheticAccessor).
+        internal fun notRegular(file: Any) = IOException("Cannot open $file: not a regular file")
 
         /** Takes over [channel]: closed here if setup fails, else by the last handle. */
-        private fun openChannel(channel: FileChannel): RandomAccessData =
+        internal fun openChannel(channel: FileChannel): RandomAccessData =
             channel.closeOnFailure { RadFileChannelAccessor(it) }
     }
 }

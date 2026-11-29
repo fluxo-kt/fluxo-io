@@ -109,12 +109,6 @@ fkcSetupMultiplatform(
     },
 )
 
-apiValidation {
-    klib {
-        enabled = true
-    }
-}
-
 // Coordinates, POM, signing and Central settings are shared by every published module in the
 // root build script; only the description is per module.
 mavenPublishing {

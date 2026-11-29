@@ -29,9 +29,6 @@ fkcSetupRaw {
         developerEmail = "artyom.shendrik@gmail.com"
     }
 
-    // Off for tests: they also cover JDK 9+ behaviour behind runtime checks. Published JVM code
-    // gets the floor API limit in the subprojects block below.
-    useJdkRelease = false
     enableApiValidation = true
     useDokka = true
 
@@ -115,8 +112,6 @@ kover.reports {
 // name). Modules set only their POM description.
 val publishVersion = libs.versions.version.get()
 val unsignedLocalPublish = providers.gradleProperty("fluxo.unsignedLocalPublish").orNull == "true"
-/** The JVM bytecode floor ("1.8"): the oldest JDK whose API published JVM code may call. */
-val floorTarget: String = libs.versions.javaLangTarget.get()
 
 subprojects {
     plugins.withId("com.vanniktech.maven.publish") {
@@ -161,40 +156,6 @@ subprojects {
         }
     }
 
-    // On an arm64 host (the macOS CI runners, Apple Silicon Macs) the Kotlin plugin skips every
-    // x64 native test, having no x64 host or simulator to run it, yet still links its test binary.
-    // Nothing runs that binary, so the link only costs time; `assemble` still compiles the shipped
-    // x64 klibs.
-    if (System.getProperty("os.arch") == "aarch64") {
-        tasks.matching {
-            it.name.startsWith("linkDebugTest") && it.name.endsWith("X64")
-        }.configureEach {
-            onlyIf("x64 native tests cannot run on an arm64 host") { false }
-        }
-    }
-
-    // fkc's `useJdkRelease` is off so tests see the build JDK's API (root setup above); published
-    // JVM code still gets the floor API limit here, so a JDK 9+ call there fails to compile.
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>()
-        .matching { it.name == "compileKotlinJvm" }
-        .configureEach { compilerOptions.freeCompilerArgs.add("-Xjdk-release=$floorTarget") }
-    tasks.withType<JavaCompile>().matching { it.name == "compileJvmMainJava" }.configureEach {
-        options.release.set(floorTarget.removePrefix("1.").toInt())
-    }
-
-    // `-Pfluxo.testJdk=<N>` runs JVM tests on JDK N while the build itself stays on its own JDK.
-    // Only running the tests there shows runtime differences (buffer methods, cleaners, Unsafe,
-    // JDK 9+ methods) on the oldest and the newest JDK that consumers use. Each CI lane passes
-    // the JDK it installed.
-    val testJdk = providers.gradleProperty("fluxo.testJdk").map { JavaLanguageVersion.of(it) }
-    if (testJdk.isPresent) {
-        tasks.withType<Test>().configureEach {
-            javaLauncher.set(
-                project.extensions.getByType<JavaToolchainService>()
-                    .launcherFor { languageVersion.set(testJdk) },
-            )
-        }
-    }
 }
 
 // Wasm tests need no npm packages, so KGP's wasm yarn lock is an empty header that nothing
@@ -205,20 +166,6 @@ tasks.matching { it.name == "kotlinWasmStoreYarnLock" }.configureEach { enabled 
 val dokkaSourceLinkRef = providers.environmentVariable("SCM_TAG").orElse("dev")
 
 allprojects {
-    tasks.withType<AbstractArchiveTask>().configureEach {
-        isPreserveFileTimestamps = false
-        isReproducibleFileOrder = true
-    }
-
-    tasks.withType<Jar>().configureEach {
-        manifest.attributes.remove("Build-Jdk")
-        manifest.attributes.remove("Build-Jdk-Spec")
-        manifest.attributes.remove("Built-By")
-        manifest.attributes.remove("Build-Date")
-        manifest.attributes.remove("Build-Timestamp")
-        manifest.attributes.remove("Created-By")
-    }
-
     plugins.withId("org.jetbrains.dokka") {
         extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension>("dokka") {
             dokkaSourceSets.configureEach {

@@ -295,8 +295,8 @@ Workflow / release / verification-metadata traps live in
   artifact. Removal + the repository ban are correct — keep both. (See
   also `.github/AGENTS.md` "Release publication".)
 - **JVM floor is Java 8** (`javaLangTarget=1.8`; 0.1.0 shipped at 8, raising it breaks
-  consumers). Published JVM code gets `-Xjdk-release=1.8`/`--release 8` (root
-  `build.gradle.kts`). Tests compile against the build JDK's API and also run on 8 (`jdk8`
+  consumers). Published JVM code gets `-Xjdk-release=1.8`/`--release 8` (fluxo-kmp-conf
+  `useJdkRelease`, main code only). Tests compile against the build JDK's API and also run on 8 (`jdk8`
   CI lane): wrap JDK 9+ calls in `if (JAVA_9_PLUS)`, never delete such checks.
 - Build floors are deliberate: `androidMinSdk=21`,
   `kotlinLangVersion=2.2` (maintainer ruling: the library follows the newest
@@ -315,9 +315,6 @@ Workflow / release / verification-metadata traps live in
   module.
 - JSR305 stays at `3.0.2`; upstream has no newer release.
 - `kotlin.concurrent.atomics` is still experimental; keep AtomicFU.
-- Keep the explicit `apiValidation { klib { enabled = true } }` in
-  `:fluxo-io-rad`; fluxo-kmp-conf `klibValidationEnabled = true` alone did
-  not enable BCV 0.18 KLIB tasks here.
 - Current warning debt is upstream/plugin-shaped: Detekt calls deprecated
   Gradle `ReportingExtension.file`, Dokka, Kover, BCV and Detekt call
   `Configuration.setVisible`, gradle-doctor calls `Project.getProperties`

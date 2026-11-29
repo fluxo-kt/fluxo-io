@@ -40,8 +40,8 @@ families get several macOS jobs.
   -x jvmTest` for their family. `JVM` stays in every filter: the adapters have
   no Android target, so a one-target filter compiles their `commonMain` as
   platform code, which rejects `@JvmName`/`@JvmStatic` (`@OptionalExpectation`).
-- `jdk8`, `jdk17`, `jdk25`: `jvmTest` on that JDK via `-Pfluxo.testJdk` (root
-  `build.gradle.kts`); Gradle itself runs on 21. 8 is the bytecode floor: only
+- `jdk8`, `jdk17`, `jdk25`: `jvmTest` on that JDK via `TEST_JDK` (read by
+  fluxo-kmp-conf); Gradle itself runs on 21. 8 is the bytecode floor: only
   running there shows JDK 8 behaviour (e.g. a closed `Channels.newChannel`
   stream that silently drops writes) and catches JDK 9+ calls in tests.
 - Every filtered job adds `-x klibApiCheck` (a filtered klib dump always

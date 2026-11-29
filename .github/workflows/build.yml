@@ -205,9 +205,9 @@ jobs:
         run: |
           read -r -a args <<< "$TASKS"
           if [ -n "$KMP_TARGETS" ]; then args+=(-x klibApiCheck); fi
-          # Gradle finds the test JDK through the variable setup-java exports for it.
+          # fluxo-kmp-conf runs JVM tests on $TEST_JDK; Gradle finds it through the variable setup-java exports.
           if [ -n "$TEST_JDK" ]; then
-            args+=("-Pfluxo.testJdk=$TEST_JDK" "-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${TEST_JDK}_X64")
+            args+=("-Porg.gradle.java.installations.fromEnv=JAVA_HOME_${TEST_JDK}_X64")
           fi
           ./gradlew "${args[@]}" --continue --stacktrace --scan 2>&1 | tee "$RUNNER_TEMP/gradle.log"
           # A configuration-cache miss fails nothing yet costs every later run its configuration

@@ -3,6 +3,8 @@ name: Build
 on:
   pull_request:
   push:
+  # baselines.yml dispatches a run after pushing regenerated baselines (a GITHUB_TOKEN push starts none).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -297,6 +299,25 @@ jobs:
           GITHUB_DEPENDENCY_GRAPH_ENABLED: false
         with:
           category: "/language:${{ env.CODEQL_LANGUAGE }}"
+
+  dispatched-status:
+    # A dispatched run (baselines.yml after its push) is not linked to the PR, so the PR checks would never show
+    # it; report the result as a commit status, which the PR does show.
+    if: always() && github.event_name == 'workflow_dispatch'
+    needs: buildAndCheck
+    name: Report dispatched build status
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE: ${{ needs.buildAndCheck.result == 'success' && 'success' || 'failure' }}
+          URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}"
+          -f state="$STATE" -f context="Build (dispatched)" -f target_url="$URL"
 
   publishSnapshot:
     needs: buildAndCheck

@@ -319,7 +319,7 @@ Workflow / release / verification-metadata traps live in
   `:fluxo-io-rad`; fluxo-kmp-conf `klibValidationEnabled = true` alone did
   not enable BCV 0.18 KLIB tasks here.
 - Current warning debt is upstream/plugin-shaped: Detekt calls deprecated
-  Gradle `ReportingExtension.file`, Dokka 2.2 and BCV call
+  Gradle `ReportingExtension.file`, Dokka, Kover, BCV and Detekt call
   `Configuration.setVisible`, gradle-doctor calls `Project.getProperties`
   (find owners with `-Dorg.gradle.deprecation.trace=true`), Kotlin/JS resolves `*NpmAggregated`
   during configuration, and `Java8BufferCompat` keeps Kotlin internal

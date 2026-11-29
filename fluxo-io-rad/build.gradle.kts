@@ -72,41 +72,42 @@ fkcSetupMultiplatform(
         iosX64(); macosX64(); tvosX64(); watchosX64()
         androidNative()
     },
-) {
-    common.main.dependencies {
-        // Gradle aligns every fluxo-io artifact a consumer uses to one version (see the BOM).
-        api(project.dependencies.platform(projects.fluxoIoBom))
-    }
-    common.test.dependencies {
-        implementation(libs.kotlin.test)
-        implementation(projects.conformanceTest)
-    }
+    kotlin = {
+        common.main.dependencies {
+            // Gradle aligns every fluxo-io artifact a consumer uses to one version (see the BOM).
+            api(project.dependencies.platform(projects.fluxoIoBom))
+        }
+        common.test.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(projects.conformanceTest)
+        }
 
-    val commonJvm = commonJvm
-    commonJvm.main.dependencies {
-        compileOnly(libs.androidx.annotation)
-        compileOnly(libs.jetbrains.annotation)
-        compileOnly(libs.jsr305)
-        compileOnly(libs.coroutines)
-    }
-    commonJvm.test.dependencies {
-        implementation(libs.coroutines)
-        implementation(libs.kotlin.test.junit)
-        implementation(libs.coroutines.test)
-        implementation(libs.assertj)
-        implementation(libs.lincheck)
-    }
+        val commonJvm = commonJvm
+        commonJvm.main.dependencies {
+            compileOnly(libs.androidx.annotation)
+            compileOnly(libs.jetbrains.annotation)
+            compileOnly(libs.jsr305)
+            compileOnly(libs.coroutines)
+        }
+        commonJvm.test.dependencies {
+            implementation(libs.coroutines)
+            implementation(libs.kotlin.test.junit)
+            implementation(libs.coroutines.test)
+            implementation(libs.assertj)
+            implementation(libs.lincheck)
+        }
 
-//    sourceSets.jvmTest.configure {
-//        dependsOn(commonJvm.main)
-//    }
+    //    sourceSets.jvmTest.configure {
+    //        dependsOn(commonJvm.main)
+    //    }
 
-    val commonJs = commonJs
-    commonJs.main.dependencies {
-        // Kotlin/JS doesn't support an older standard library than the compiler.
-        implementation(libs.kotlin.stdlib)
-    }
-}
+        val commonJs = commonJs
+        commonJs.main.dependencies {
+            // Kotlin/JS doesn't support an older standard library than the compiler.
+            implementation(libs.kotlin.stdlib)
+        }
+    },
+)
 
 apiValidation {
     klib {

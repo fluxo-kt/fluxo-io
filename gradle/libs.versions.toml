@@ -46,7 +46,7 @@ kotlinx-io = "0.9.1"
 # https://maven.google.com/web/index.html#com.android.tools.build:gradle
 # https://mvnrepository.com/artifact/com.android.tools.build/gradle?repo=google
 # https://developer.android.com/build/releases/gradle-plugin#updating-plugin
-android-gradle-plugin = "9.4.1"
+android-gradle-plugin = "9.5.3"
 
 # Kotlin code coverage plugin
 # https://github.com/Kotlin/kotlinx-kover/releases
@@ -56,7 +56,7 @@ kover = "0.9.11"
 # Dokka is a documentation engine for Kotlin/Java
 # https://github.com/Kotlin/dokka/releases
 # https://mvnrepository.com/artifact/org.jetbrains.dokka/dokka-gradle-plugin?repo=space-kotlin-dokka-dev
-dokka = "2.2.0"
+dokka = "2.3.0"
 
 # AtomicFU: The idiomatic way to use atomic operations in Kotlin
 # https://github.com/Kotlin/kotlinx-atomicfu/releases.
@@ -119,7 +119,7 @@ fluxo-bcv-js = { id = "io.github.fluxo-kt.binary-compatibility-validator-js", ve
 kotlinx-bcv = { id = "org.jetbrains.kotlinx.binary-compatibility-validator", version = "0.18.2" }
 
 # https://github.com/fluxo-kt/fluxo-kmp-conf/releases
-fluxo-kmp-conf = { id = "io.github.fluxo-kt.fluxo-kmp-conf", version = "0.20.0" }
+fluxo-kmp-conf = { id = "io.github.fluxo-kt.fluxo-kmp-conf", version = "0.22.0" }
 
 # Universal Gradle plugin for artifact publication to any Maven instance.
 # https://github.com/vanniktech/gradle-maven-publish-plugin/blob/main/docs/what.md
@@ -131,4 +131,4 @@ vanniktech-mvn-publish = { id = "com.vanniktech.maven.publish", version = "0.37.
 # https://runningcode.github.io/gradle-doctor/
 # https://plugins.gradle.org/plugin/com.osacky.doctor
 # 0.12.0, not 0.12.1: 0.12.1 has no upstream tag and is not the registry <latest> (.github/AGENTS.md).
-gradle-doctor = { id = "com.osacky.doctor", version = "0.12.0" }
+gradle-doctor = { id = "com.osacky.doctor", version = "0.12.1" }

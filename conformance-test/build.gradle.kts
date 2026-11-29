@@ -28,9 +28,10 @@ fkcSetupMultiplatform(
         iosX64(); macosX64(); tvosX64(); watchosX64()
         androidNative()
     },
-) {
-    common.main.dependencies {
-        api(projects.fluxoIoRad)
-        api(libs.kotlin.test)
-    }
-}
+    kotlin = {
+        common.main.dependencies {
+            api(projects.fluxoIoRad)
+            api(libs.kotlin.test)
+        }
+    },
+)

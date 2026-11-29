@@ -30,21 +30,22 @@ fkcSetupMultiplatform(
         // The default groups skip deprecated x64 Apple targets; published until the Kotlin 2.5 switch.
         iosX64(); macosX64(); tvosX64(); watchosX64()
     },
-) {
-    common.main.dependencies {
-        api(projects.fluxoIoRad)
-        api(project.dependencies.platform(projects.fluxoIoBom))
-        api(libs.okio)
-    }
-    // Kotlin/JS links only against a standard library at least as new as the compiler.
-    commonJs.main.dependencies {
-        implementation(libs.kotlin.stdlib)
-    }
-    common.test.dependencies {
-        implementation(libs.kotlin.test)
-        implementation(projects.conformanceTest)
-    }
-}
+    kotlin = {
+        common.main.dependencies {
+            api(projects.fluxoIoRad)
+            api(project.dependencies.platform(projects.fluxoIoBom))
+            api(libs.okio)
+        }
+        // Kotlin/JS links only against a standard library at least as new as the compiler.
+        commonJs.main.dependencies {
+            implementation(libs.kotlin.stdlib)
+        }
+        common.test.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(projects.conformanceTest)
+        }
+    },
+)
 
 apiValidation {
     klib {

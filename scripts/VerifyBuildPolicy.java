@@ -436,7 +436,7 @@ public final class VerifyBuildPolicy {
     }
 
     private static final String SETUP_GRADLE_PINNED_REF =
-            "gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0";
+            "gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1";
 
     private static final List<ForbiddenLiteral> FORBIDDEN_LITERALS = List.of(
             new ForbiddenLiteral("Sonatype" + "Host", "Central Portal publishing must not regress to OSSRH host APIs."),

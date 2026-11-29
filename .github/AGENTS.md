@@ -150,15 +150,19 @@ non-existent `SIGNING_IN_MEMORY_KEY[_ID|_PASSWORD]` secrets, latent since
 `b968333`; the rename + drop made the path runnable with zero new
 secrets.
 
-## `pr-baseline.yml`
+## `baselines.yml`
 
-Manual same-repository baseline-refresh workflow, **not** automatic
-Dependabot handling. It hard-restricts to `dependabot/*` head branches
-(`case "$head_ref" in dependabot/*) ;; *) exit 1 ;;`). Consequence: bumps
-that need a metadata regen on a non-Dependabot branch (e.g. an already-
-closed PR a maintainer wants to revive) require either reopening a
-Dependabot PR or modifying the branch filter (cross-cutting). See the
-Lincheck 3.6 case in memory.
+Regenerates baselines on a PR and pushes them onto its head: automatically for
+Dependabot Gradle PRs (API dumps left out, so an ABI change from a dependency
+still fails `apiCheck` for review), and on any same-repo PR when a maintainer
+adds the `baseline-regen` label (API dumps included). Same design as fluxo's
+workflow, whose header comment carries the security reasoning: `pull_request`
+never `pull_request_target` (cache scope), the PR code runs with a read-only
+token and hands back only a patch, and a job that runs no PR code accepts it
+only when every path is a baseline file. Its push uses `GITHUB_TOKEN`, which
+starts no workflow, so it dispatches Build, whose `dispatched-status` job
+reports the result as the `Build (dispatched)` commit status. A new baseline
+file kind needs both its diff path and the allowlist regex there.
 
 ## Dependabot proposes untagged re-publishes
 
@@ -314,7 +318,7 @@ Code JARs stay **checksum-verified**.
 - Passes `-Pfluxo.unsignedLocalPublish=true`: its `publishToMavenLocal`
   only resolves publication dependencies, and a non-SNAPSHOT version
   otherwise fails at `sign*Publication` on any keyless machine or job
-  (`pr-baseline.yml` has no signing secrets). That unsigned build goes to
+  (`baselines.yml` has no signing secrets). That unsigned build goes to
   `build/update-baseline-m2` (`-Dmaven.repo.local`), never the real `~/.m2`
   that other projects' `mavenLocal()` resolves.
 

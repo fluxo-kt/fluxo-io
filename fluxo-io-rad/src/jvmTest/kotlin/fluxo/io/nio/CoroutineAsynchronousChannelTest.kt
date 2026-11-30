@@ -22,7 +22,7 @@ class CoroutineAsynchronousChannelTest {
 
     @Rule
     @JvmField
-    val tmpDir = TemporaryFolder()
+    val tmpDir: TemporaryFolder = TemporaryFolder()
 
     @Test
     fun testFileChannels() {
@@ -61,7 +61,7 @@ class CoroutineAsynchronousChannelTest {
     }
 
     @Test
-    fun testNetworkChannels() = runBlocking {
+    fun testNetworkChannels(): Unit = runBlocking {
         val serverChannel = AsynchronousServerSocketChannel.open()
             .bind(InetSocketAddress(0))
 

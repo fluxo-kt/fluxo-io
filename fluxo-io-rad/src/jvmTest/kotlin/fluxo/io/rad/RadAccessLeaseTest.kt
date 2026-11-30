@@ -62,6 +62,7 @@ internal class RadAccessLeaseTest {
         }
         val unleased = calls.filter { (_, call) ->
             val e = try {
+                @Suppress("RETURN_VALUE_NOT_USED") // only whether it throws matters
                 call()
                 return@filter true
             } catch (e: IOException) {

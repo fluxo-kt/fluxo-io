@@ -47,6 +47,7 @@ internal class SharedCloseableTest {
      */
     @Test
     fun resourceReleaseObservesClosedState() {
+        @Suppress("CAN_BE_VAL_LATEINIT") // lateinit val needs a newer language version than 2.2
         lateinit var closeable: TestCloseable
         val openDuringClose = AtomicReference<Boolean>()
         closeable = TestCloseable { openDuringClose.set(closeable.isOpen) }
@@ -222,6 +223,7 @@ internal class SharedCloseableTest {
 
     @Test
     fun listenerRemovedDuringResourceCloseIsNotInvoked() {
+        @Suppress("CAN_BE_VAL_LATEINIT") // lateinit val needs a newer language version than 2.2
         lateinit var closeable: TestCloseable
         val listenerCalls = AtomicInteger()
         val listener: (Throwable?) -> Unit = { listenerCalls.incrementAndGet() }
@@ -237,6 +239,7 @@ internal class SharedCloseableTest {
 
     @Test
     fun listenerRemovedDuringNotificationIsNotInvokedLater() {
+        @Suppress("CAN_BE_VAL_LATEINIT") // lateinit val needs a newer language version than 2.2
         lateinit var closeable: TestCloseable
         val lateListenerCalls = AtomicInteger()
         val lateListener: (Throwable?) -> Unit = { lateListenerCalls.incrementAndGet() }

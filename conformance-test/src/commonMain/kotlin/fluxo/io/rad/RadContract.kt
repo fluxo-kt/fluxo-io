@@ -368,7 +368,8 @@ public object RadContract {
         assertIOB { empty.readFrom(1) }
     }
 
-    private inline fun assertIOB(description: String? = null, block: () -> Unit) {
-        assertFailsWith<IndexOutOfBoundsException>(description, block)
+    // Generic: a read returns its count, and a `() -> Unit` lambda would coerce it away unused.
+    private inline fun <T> assertIOB(description: String? = null, block: () -> T) {
+        assertFailsWith<IndexOutOfBoundsException>(description) { block() }
     }
 }

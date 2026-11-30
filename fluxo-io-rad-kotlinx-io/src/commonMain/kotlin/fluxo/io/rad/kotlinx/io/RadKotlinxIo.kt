@@ -38,12 +38,15 @@ private class RadRawSource(
             return 0L
         }
         var n = 0
+        // Its return is the count written to the buffer, never negative; `n` also carries EOF.
+        @Suppress("RETURN_VALUE_NOT_USED")
         UnsafeBufferOperations.writeToTail(sink, 1) { bytes, start, end ->
             val length = min(byteCount, (end - start).toLong()).toInt()
             n = try {
                 rad.read(bytes, position, start, length)
             } catch (e: fluxo.io.IOException) {
                 // One class on the JVM; elsewhere kotlinx.io callers would not catch the core's.
+                @Suppress("USELESS_CAST") // useless only where both are java.io.IOException
                 throw e as? IOException ?: IOException(e.message, e)
             }
             n.coerceAtLeast(0)

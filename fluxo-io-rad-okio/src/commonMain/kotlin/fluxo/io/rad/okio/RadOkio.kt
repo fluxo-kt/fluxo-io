@@ -129,10 +129,12 @@ private class RadFileHandle(private val rad: RandomAccessData) : FileHandle(read
 }
 
 // One class on the JVM (java.io.IOException); distinct classes elsewhere, where a caller catching
-// one would miss the other.
+// one would miss the other. The casts are useless only where both are java.io.IOException.
+@Suppress("USELESS_CAST")
 private fun fluxo.io.IOException.asOkioIOException(): IOException =
     this as? IOException ?: IOException(message, this)
 
+@Suppress("USELESS_CAST")
 private fun IOException.asCoreIOException(): fluxo.io.IOException =
     this as? fluxo.io.IOException
         ?: fluxo.io.IOException(message ?: "Okio read failed").also { it.addSuppressed(this) }

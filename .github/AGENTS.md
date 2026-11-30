@@ -103,7 +103,7 @@ silently breaks two pipelines after a `/ff` to `dev`:
   `has_secrets` job — secrets are unreadable in a job-level `if:`. Do **not**
   paper over with `continue-on-error` (masks real publish failures).
 
-- **Before pushing ANY change to a workflow or composite action, run it locally under `act` and read the outputs a later step consumes.** Running its script alone never exercises the action wiring (inputs, outputs, the caller's `if:`); a push is the only other test, paid with a CI round or a broken release. `act` needs a running Docker daemon (set `DOCKER_HOST` to its socket when it is not `/var/run/docker.sock`); bash-and-curl steps run on `-P ubuntu-latest=buildpack-deps:bookworm-curl`. Name in the commit body each step run with faked secrets or OIDC.
+- **Before pushing ANY change to a workflow or composite action, run it locally under `act` and read the outputs a later step consumes.** Running its script alone never exercises the action wiring (inputs, outputs, the caller's `if:`); a push is the only other test, paid with a CI round or a broken release. `act` needs a running Docker daemon (set `DOCKER_HOST` to its socket when it is not `/var/run/docker.sock`); bash-and-curl steps run on `-P ubuntu-latest=buildpack-deps:bookworm-curl`. The fluxo-kmp-conf action at an unpushed `@dev` runs from its local checkout with `--local-repository fluxo-kt/fluxo-kmp-conf@dev=<path>`, so its push never has to come first. Name in the commit body each step run with faked secrets or OIDC.
 
 ## Release publication
 

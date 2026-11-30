@@ -103,6 +103,8 @@ silently breaks two pipelines after a `/ff` to `dev`:
   `has_secrets` job — secrets are unreadable in a job-level `if:`. Do **not**
   paper over with `continue-on-error` (masks real publish failures).
 
+- **Before pushing ANY change to a workflow or composite action, run it locally under `act` and read the outputs a later step consumes.** Running its script alone never exercises the action wiring (inputs, outputs, the caller's `if:`); a push is the only other test, paid with a CI round or a broken release. `act` needs a running Docker daemon (set `DOCKER_HOST` to its socket when it is not `/var/run/docker.sock`); bash-and-curl steps run on `-P ubuntu-latest=buildpack-deps:bookworm-curl`. Name in the commit body each step run with faked secrets or OIDC.
+
 ## Release publication
 
 - **"Is this version already published?" comes ONLY from the shared `fluxo-kt/fluxo-kmp-conf/.github/actions/published-state` action** (retries rate limits, fails on an undecided answer); never add a probe here, fix it there. Every one-shot `curl` in CI carries `--retry 5 --retry-connrefused --retry-max-time 300` (a polling loop is its own retry): one unretried 429 from Maven Central once failed a whole release.

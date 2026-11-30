@@ -23,6 +23,9 @@ fkcSetupRaw {
         developerId = "amal"
         developerName = "Art Shendrik"
         developerEmail = "artyom.shendrik@gmail.com"
+        inceptionYear = "2024"
+        // Central Portal release stays manual (.github/AGENTS.md "Release publication").
+        automaticRelease = false
     }
 
     enableApiValidation = true

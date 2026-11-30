@@ -13,7 +13,10 @@ fkcSetupMultiplatform(
     config = {
         setupCoroutines = false
         setupDependencies = false
-        enablePublication = false
+        enablePublication = true
+        // The artifactId; a module inherits the root's otherwise.
+        projectName = "fluxo-io-rad-kotlinx-io"
+        description = "kotlinx-io adapter for fluxo-io-rad: RandomAccessData as a RawSource."
         apiValidation {
             @Suppress("UnstableApiUsage")
             klibValidationEnabled = true
@@ -53,8 +56,3 @@ apiValidation {
     }
 }
 
-mavenPublishing {
-    pom {
-        description.set("kotlinx-io adapter for fluxo-io-rad: RandomAccessData as a RawSource.")
-    }
-}

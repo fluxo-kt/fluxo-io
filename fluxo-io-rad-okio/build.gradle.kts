@@ -13,7 +13,10 @@ fkcSetupMultiplatform(
     config = {
         setupCoroutines = false
         setupDependencies = false
-        enablePublication = false
+        enablePublication = true
+        // The artifactId; a module inherits the root's otherwise.
+        projectName = "fluxo-io-rad-okio"
+        description = "Okio adapters for fluxo-io-rad: FileHandle as RandomAccessData, RandomAccessData as a Source."
         apiValidation {
             @Suppress("UnstableApiUsage")
             klibValidationEnabled = true
@@ -52,8 +55,3 @@ apiValidation {
     }
 }
 
-mavenPublishing {
-    pom {
-        description.set("Okio adapters for fluxo-io-rad: FileHandle as RandomAccessData, RandomAccessData as a Source.")
-    }
-}

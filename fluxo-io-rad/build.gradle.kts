@@ -25,7 +25,10 @@ fkcSetupMultiplatform(
 
         setupCoroutines = false
         setupDependencies = false
-        enablePublication = false
+        enablePublication = true
+        // The artifactId; a module inherits the root's otherwise.
+        projectName = "fluxo-io-rad"
+        description = "Read-only random-access I/O for Kotlin Multiplatform."
         apiValidation {
             ignoredPackages.add("fluxo.io.internal")
             @Suppress("UnstableApiUsage")
@@ -110,11 +113,6 @@ fkcSetupMultiplatform(
 
 // Coordinates, POM, signing and Central settings are shared by every published module in the
 // root build script; only the description is per module.
-mavenPublishing {
-    pom {
-        description.set("Read-only random-access I/O for Kotlin Multiplatform.")
-    }
-}
 
 // Kotlin's WASI test driver preopens no directory (KT-65179), so a WASI test can reach no file.
 // Map the guest's /tmp to this task's temp dir by patching the generated driver just before the

@@ -105,7 +105,7 @@ silently breaks two pipelines after a `/ff` to `dev`:
 
 ## Release publication
 
-- **"Is this version already published?" comes ONLY from the shared `fluxo-kt/fluxo-kmp-conf/.github/actions/published-state` action** (retries rate limits, fails on an undecided answer); never add a probe here, fix it there. Every `curl` in CI carries `--retry 5 --retry-connrefused --retry-max-time 300`: one unretried 429 from Maven Central once failed a whole release.
+- **"Is this version already published?" comes ONLY from the shared `fluxo-kt/fluxo-kmp-conf/.github/actions/published-state` action** (retries rate limits, fails on an undecided answer); never add a probe here, fix it there. Every one-shot `curl` in CI carries `--retry 5 --retry-connrefused --retry-max-time 300` (a polling loop is its own retry): one unretried 429 from Maven Central once failed a whole release.
 
 - **Central Portal only.** S01/OSSRH and legacy host APIs are dead;
   workflows must use `publishToMavenCentral` with **manual Portal release**

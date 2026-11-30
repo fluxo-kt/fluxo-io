@@ -14,8 +14,10 @@ dependencies {
     }
 }
 
-mavenPublishing {
-    pom {
-        description.set("fluxo-io BOM: keeps fluxo-io-rad and its adapters on one version.")
-    }
+// fluxo-kmp-conf publishes a `java-platform` module as Vanniktech's JavaPlatform.
+fkcSetupRaw {
+    enablePublication = true
+    // The artifactId; a module inherits the root's otherwise.
+    projectName = "fluxo-io-bom"
+    description = "fluxo-io BOM: keeps fluxo-io-rad and its adapters on one version."
 }

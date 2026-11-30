@@ -315,12 +315,11 @@ Code JARs stay **checksum-verified**.
   config-cache instrumentation (CI path) are unreachable to the write-pass
   → some transitives (lincheck-on-bump, parent POMs) need a primed cache
   before `./updateBaseline` can capture them.
-- Passes `-Pfluxo.unsignedLocalPublish=true`: its `publishToMavenLocal`
-  only resolves publication dependencies, and a non-SNAPSHOT version
-  otherwise fails at `sign*Publication` on any keyless machine or job
-  (`baselines.yml` has no signing secrets). That unsigned build goes to
-  `build/update-baseline-m2` (`-Dmaven.repo.local`), never the real `~/.m2`
-  that other projects' `mavenLocal()` resolves.
+- Its `publishToMavenLocal` only resolves publication dependencies; with no
+  signing key (`baselines.yml` has no signing secrets) fluxo-kmp-conf signs
+  nothing, so the build is unsigned. It goes to `build/update-baseline-m2`
+  (`-Dmaven.repo.local`), never the real `~/.m2` that other projects'
+  `mavenLocal()` resolves.
 
 ## Repository policy enforcement
 

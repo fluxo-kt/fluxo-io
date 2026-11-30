@@ -20,7 +20,7 @@ esac
 # resolves mavenLocal() would take it instead of the published artifact. Gradle reads
 # maven.repo.local for both publishing and mavenLocal() resolution.
 local_m2="$PWD/build/consumer-check-m2"
-./gradlew publishToMavenLocal -Pfluxo.unsignedLocalPublish=true --no-configuration-cache "-Dmaven.repo.local=$local_m2" "$@"
+./gradlew publishToMavenLocal --no-configuration-cache "-Dmaven.repo.local=$local_m2" "$@"
 
 repo="$local_m2/io/github/fluxo-kt"
 modules=$(find "$repo" -path "*/fluxo-io-rad*/$version/*.module")

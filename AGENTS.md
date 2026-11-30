@@ -336,6 +336,7 @@ Workflow / release / verification-metadata traps live in
   `/ff` or `/fast-forward` PR comment after the workflow verifies the
   commenter has write/maintain/admin permission. See `.github/AGENTS.md`
   for the `GITHUB_TOKEN` recursion-guard side-effects.
+- **`.githooks/pre-commit` runs `scripts/VerifyBuildPolicy.java` on exactly what each commit carries; enable it once per clone with `git config core.hooksPath .githooks`.** The policy judges workflow AND guide text (banned runner literals, SHA-only `uses:`), which `act`, `actionlint` and green tests never check, so an edit committed on those alone lands red. It takes under a second; without a working Java it warns and lets the commit through, and then you run `java scripts/VerifyBuildPolicy.java .` yourself before pushing.
 - **Don't strand local-only branches.** Push WIP to `origin` (bus-factor;
   a single local copy is what stranded the toolchain modernization).
   Divergence happens — expect to rebase onto `origin/dev` before an

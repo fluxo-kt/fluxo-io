@@ -1,0 +1,27 @@
+#!/bin/sh
+# Runs scripts/VerifyBuildPolicy.java on exactly what this commit carries, before it lands.
+# Why here: the policy also judges guide text (AGENTS.md, workflow comments: banned runner literals, SHA-only `uses:`),
+# and `act`, `actionlint` or a green test run never apply it, so edits committed on those proxies landed red and
+# surfaced only in CI. It takes well under a second, so it costs less per commit than one CI round.
+# Why the staged tree, never the worktree: another writer's uncommitted file must never block or pass this commit.
+# Why Java discovery tries each candidate and keeps the first that RUNS: git GUI clients run hooks without the shell's
+# PATH, and macOS ships /usr/bin/java as a stub that exists, is found by `command -v`, and fails with "Unable to locate
+# a Java Runtime"; read as a policy failure, that would refuse every clean commit.
+set -eu
+java=
+for candidate in "${JAVA_HOME:-}/bin/java" "$(command -v java 2>/dev/null || true)" \
+  "$HOME/.sdkman/candidates/java/current/bin/java" "$(/usr/libexec/java_home 2>/dev/null || true)/bin/java"; do
+  if [ -x "$candidate" ] && "$candidate" -version >/dev/null 2>&1; then java=$candidate; break; fi
+done
+if [ -z "$java" ]; then
+  echo "pre-commit: no working java (tried JAVA_HOME, PATH, SDKMAN current, /usr/libexec/java_home), so the build policy did NOT run on this commit. Before pushing, run it yourself: java scripts/VerifyBuildPolicy.java ." >&2
+  exit 0
+fi
+staged=$(mktemp -d "${TMPDIR:-/tmp}/fluxo-io-policy.XXXXXX")
+trap 'rm -rf "$staged"' EXIT
+git checkout-index --all --prefix="$staged/"
+# The staged copy of the policy judges the staged tree, so a commit that changes a rule is judged by that rule.
+if ! "$java" "$staged/scripts/VerifyBuildPolicy.java" "$staged" >&2; then
+  echo "pre-commit: the build policy REJECTS this commit (findings above). Fix each finding in the files you staged and commit again. The policy owns these rules for workflow AND guide text; changing a rule is a change to scripts/VerifyBuildPolicy.java that the maintainer decides." >&2
+  exit 1
+fi

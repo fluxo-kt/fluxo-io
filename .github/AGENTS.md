@@ -107,6 +107,7 @@ silently breaks two pipelines after a `/ff` to `dev`:
 
 ## Release publication
 
+- **Every Maven Central release spends a monthly budget shared by ALL of the maintainer's public projects: batch work into as few releases as possible, and put on Central only what a consumer resolves from there.** Sonatype counts files, megabytes and releases per calendar month per organization (fluxo and fluxo-io publish under one), and an organization over a limit after a grace period gets further releases refused (central.sonatype.org/publish/maven-central-publishing-limits). This library is the heaviest: every KMP target is its own artifact, so one module puts hundreds of files on Central. Before a release, land every known fix for the published modules, and read the Usage Center (central.sonatype.com/publishing/usage) for the month. Cut files only on the Central upload (signature checksums are already excluded by Vanniktech); never strip what another repository's consumers read.
 - **"Is this version already published?" comes ONLY from the shared `fluxo-kt/fluxo-kmp-conf/.github/actions/published-state` action** (retries rate limits, fails on an undecided answer); never add a probe here, fix it there. Every one-shot `curl` in CI carries `--retry 5 --retry-connrefused --retry-max-time 300` (a polling loop is its own retry): one unretried 429 from Maven Central once failed a whole release.
 
 - **Central Portal only.** S01/OSSRH and legacy host APIs are dead;

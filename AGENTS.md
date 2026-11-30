@@ -91,8 +91,8 @@ Workflow / release / verification-metadata traps live in
   add it to the BOM constraints AND depend on the BOM.
   Inside any `SharedCloseable` subclass, a name `close` resolves to the member
   function, never to a function-typed property: name such properties otherwise.
-- Root `build.gradle.kts` — umbrella via `fkcSetupRaw {…}`, Kover
-  aggregation.
+- Root `build.gradle.kts` — umbrella via `fkcSetupRaw {…}`; Kover coverage is the
+  aggregation settings plugin in `settings.gradle.kts` (`-Pkover` enables it).
 - **NEVER put `android.jar` on a JVM compile classpath** (e.g. `compileOnly` in
   `commonJvmMain`): it carries Android's newer `java.*` members
   (`InputStream.readAllBytes`), which beat the Java 8 API limit, so the JVM build

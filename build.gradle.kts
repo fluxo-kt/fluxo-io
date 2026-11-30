@@ -1,12 +1,8 @@
-import org.gradle.api.tasks.bundling.AbstractArchiveTask
-import org.gradle.jvm.tasks.Jar
-
 plugins {
     alias(libs.plugins.android.lib) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.atomicfu) apply false
     alias(libs.plugins.kotlinx.bcv) apply false
-    alias(libs.plugins.kotlinx.kover)
     alias(libs.plugins.dokka) apply false
     alias(libs.plugins.fluxo.bcv.js) apply false
     alias(libs.plugins.gradle.doctor) apply false
@@ -48,65 +44,6 @@ fkcSetupRaw {
     )
 }
 
-
-kover.reports {
-    dependencies {
-        kover(projects.fluxoIoRad)
-        kover(projects.fluxoIoRadOkio)
-        kover(projects.fluxoIoRadKotlinxIo)
-    }
-
-    // TODO: Disable Kover by default to reduce performance penalty.
-    //  https://github.com/Kotlin/kotlinx-kover/issues/531#issuecomment-1929483468
-    val isCI by isCI()
-    val isRelease by isRelease()
-
-    filters {
-        // Test classes
-        excludes.classes("*Test")
-    }
-
-    verify {
-        @Suppress("MagicNumber")
-        rule {
-            disabled = false
-            groupBy = kotlinx.kover.gradle.plugin.dsl.GroupingEntityType.APPLICATION
-            minBound(55)
-            bound {
-                minValue = 80
-                coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.LINE
-                aggregationForGroup =
-                    kotlinx.kover.gradle.plugin.dsl.AggregationType.COVERED_PERCENTAGE
-            }
-            bound {
-                minValue = 80
-                coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.INSTRUCTION
-                aggregationForGroup =
-                    kotlinx.kover.gradle.plugin.dsl.AggregationType.COVERED_PERCENTAGE
-            }
-            bound {
-                minValue = 55
-                coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.BRANCH
-                aggregationForGroup =
-                    kotlinx.kover.gradle.plugin.dsl.AggregationType.COVERED_PERCENTAGE
-            }
-        }
-    }
-
-    total {
-        xml {
-            onCheck = true
-            xmlFile = layout.buildDirectory.file("reports/kover-merged-report.xml")
-        }
-        log {
-            onCheck = true
-        }
-        html {
-            onCheck = !isCI && isRelease
-            htmlDir = layout.buildDirectory.dir("reports/kover-merged-report-html")
-        }
-    }
-}
 
 // Every published module: Central settings, signing, POM and coordinates (artifactId = module
 // name). Modules set only their POM description.

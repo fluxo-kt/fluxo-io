@@ -42,7 +42,7 @@ jobs:
       # always differs); the unfiltered `api` job checks every ABI and merges SARIF.
       matrix:
         include:
-          - { shard: jvm, os: ubuntu-24.04, targets: COMMON_JVM, tasks: 'build koverLog' }
+          - { shard: jvm, os: ubuntu-24.04, targets: COMMON_JVM, tasks: 'build koverLog -Pkover' }
           # CodeQL extracts Kotlin only from compiler runs it observes, so a compile restored from
           # cache leaves it nothing to analyse and fails the job. Its own shard compiles the JVM
           # and Android code uncached, which leaves the build cache to every other job.
@@ -177,7 +177,7 @@ jobs:
       - name: Resolve every shard's configuration inputs
         if: matrix.cache-writer && env.IS_DEFAULT_BRANCH == 'true' && runner.os != 'Windows'
         shell: bash
-        run: KMP_TARGETS='' ./gradlew build koverLog mergeDetektSarif --dry-run
+        run: KMP_TARGETS='' ./gradlew build koverLog mergeDetektSarif -Pkover --dry-run
 
       # TODO: If it's a "build(deps): ..." commit, then run the dependency review actions,
       #  amend the `dependencyGuardBaseline` and `kotlinUpgradeYarnLock` task results
@@ -271,7 +271,7 @@ jobs:
           JAVA_VERSION: 21
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./build/reports/kover-merged-report.xml
+          files: ./build/reports/kover/report.xml
           env_vars: OS,JAVA_VERSION
           flags: '${{ matrix.shard }}'
           name: 'codecov-${{ matrix.shard }}-21'

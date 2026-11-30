@@ -3,7 +3,6 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.lib)
-    alias(libs.plugins.kotlinx.kover)
     alias(libs.plugins.kotlinx.bcv)
     alias(libs.plugins.atomicfu)
     alias(libs.plugins.vanniktech.mvn.publish)

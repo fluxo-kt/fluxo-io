@@ -3,7 +3,6 @@
 // No Android target: Android consumers get the JVM variant, which needs no Android API.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.kotlinx.kover)
     alias(libs.plugins.kotlinx.bcv)
     alias(libs.plugins.vanniktech.mvn.publish)
     alias(libs.plugins.dokka)

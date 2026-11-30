@@ -48,11 +48,6 @@ kotlinx-io = "0.9.1"
 # https://developer.android.com/build/releases/gradle-plugin#updating-plugin
 android-gradle-plugin = "9.5.3"
 
-# Kotlin code coverage plugin
-# https://github.com/Kotlin/kotlinx-kover/releases
-# https://mvnrepository.com/artifact/org.jetbrains.kotlinx.kover/org.jetbrains.kotlinx.kover.gradle.plugin
-kover = "0.9.11"
-
 # Dokka is a documentation engine for Kotlin/Java
 # https://github.com/Kotlin/dokka/releases
 # https://mvnrepository.com/artifact/org.jetbrains.dokka/dokka-gradle-plugin?repo=space-kotlin-dokka-dev
@@ -105,7 +100,6 @@ kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref="ato
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-kotlinx-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 android-lib = { id = "com.android.kotlin.multiplatform.library", version.ref = "android-gradle-plugin" }
 

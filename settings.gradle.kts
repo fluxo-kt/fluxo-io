@@ -26,6 +26,36 @@ pluginManagement {
 plugins {
     // https://plugins.gradle.org/plugin/com.gradle.develocity
     id("com.gradle.develocity") version "4.6.1"
+    // https://github.com/Kotlin/kotlinx-kover/releases
+    // Coverage of every module, aggregated at the root. It instruments only with -Pkover (the CI
+    // jvm lane, updateBaseline), so ordinary builds pay nothing; then check runs koverVerify, and
+    // fluxo-kmp-conf adds koverLog, which this plugin lacks.
+    id("org.jetbrains.kotlinx.kover.aggregation") version "0.9.11"
+}
+
+kover {
+    reports {
+        // conformance-test is test support shipped as main code; counting it would inflate coverage.
+        excludedProjects.add(":conformance-test")
+        excludedClasses.add("*Test")
+        verify {
+            rule {
+                groupBy = kotlinx.kover.gradle.plugin.dsl.GroupingEntityType.APPLICATION
+                bound {
+                    minValue = 80
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.LINE
+                }
+                bound {
+                    minValue = 80
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.INSTRUCTION
+                }
+                bound {
+                    minValue = 55
+                    coverageUnits = kotlinx.kover.gradle.plugin.dsl.CoverageUnit.BRANCH
+                }
+            }
+        }
+    }
 }
 
 dependencyResolutionManagement {

@@ -14,6 +14,19 @@ Goal and rules: `AGENTS.md` "Vibe & principles". This plan ends when the Reedy
 Android app deletes `azadev.io.rad`, the I/O half of `DataAccessor` and its
 `ZipWrapper` plumbing, and uses this library instead.
 
+- [ ] **After the next fluxo-kmp-conf release whose tag contains `.github/actions/published-state`:** delete
+  `actions-up-ignore` from that `uses:` line in `.github/workflows/release.yml` and run `actions-up` to pin the
+  release (v0.23.1 predates the action, so actions-up would pin a tag without it).
+- [ ] **Before the next Central release, size it against the shared monthly limits** (`.github/AGENTS.md`, Central
+  budget rule). Configuration shows 73 publications, about 1,600 files at four per file: over the ~1,167-file
+  threshold alone. Count the real bundle (publish to a scratch Maven repo, count files with their signature and
+  checksums), keep Sigstore bundles on the GitHub release unless Central needs them, and only then decide: (a) the
+  maintainer spends one Central validation deployment (`automaticRelease = false`, dropped afterwards) to learn
+  whether Central accepts klib targets without their empty `-javadoc.jar` (about 200 files fewer; kotlinx and Ktor
+  ship them, and Central's rule names only `<artifactId>-<version>.jar`); (b) release cadence (one release, then
+  two months without) avoids refusal without an exemption; a higher limit is the maintainer's Sonatype request.
+  Whether any fluxo-kt artifact counts as commercial (Publisher Pro) is the maintainer's call.
+
 ```mermaid
 graph LR
   M0[M0 measure] --> M1[M1 auto open]

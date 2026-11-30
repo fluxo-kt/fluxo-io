@@ -340,6 +340,7 @@ Workflow / release / verification-metadata traps live in
   a single local copy is what stranded the toolchain modernization).
   Divergence happens — expect to rebase onto `origin/dev` before an
   `--ff-only` land.
+- **Before tagging ANY release, test-release it and build every consumer against that artifact**, because a green `check` builds no POM and tests no published artifact: run `./gradlew publishToMavenLocal -Dmaven.repo.local=<scratch>` (never the real `~/.m2`) and `scripts/consumer-check.sh` (the three consumer kinds). Then pin the version in each consumer on this device (every local checkout whose `gradle/libs.versions.toml` names `fluxo-io`), put `mavenLocal()` first in its repositories, and build it with the same `-Dmaven.repo.local`. Compare every module's POM field by field with the one Maven Central serves for the latest release. A defect found after the tag costs another release.
 - **Before judging an API break, check what Maven Central actually serves**
   under every coordinate this library has used (`fluxo-io` up to 0.1.0,
   `fluxo-io-rad` after). Git tags list candidate releases only.

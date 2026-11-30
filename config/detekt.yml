@@ -71,12 +71,6 @@ style:
   UnusedPrivateMember:
     ignoreAnnotated: ['Preview']
 
-libraries:
-  # It flags every public declaration, and a library's public declarations are its API. That API
-  # is governed by explicitApi() and the BCV/TS API dumps instead.
-  LibraryEntitiesShouldNotBePublic:
-    active: false
-
 ktlint:
   # Off: Detekt's ktlint wrapper ignores the .editorconfig rule switches (it demands the
   # trailing-comma style this project disables), and its auto-correct mis-indents wrapped

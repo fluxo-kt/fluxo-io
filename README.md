@@ -89,7 +89,7 @@ Which one when (JVM/Android):
 |        [() -> ReadableByteChannel] Factory | Same, for blocking channels                                      |
 
 On Android, descriptor opens use positional reads for regular files. Pipes
-and sockets use up to 8 MiB of heap by default. To make a larger stream
+and sockets copy up to 8 MiB of input into heap by default. To make a larger stream
 seekable, pass an app-private cache directory and a byte limit to
 `RandomAccessData.open(descriptor, cacheDirectory, maxBytes)`. If the caller
 only reads forward, use the provider stream directly. An asset with a known

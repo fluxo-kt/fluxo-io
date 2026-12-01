@@ -56,9 +56,11 @@ RandomAccessData.open("data.bin").use { rad ->
 ```
 
 Reads block the calling thread. On JVM and Android, use
-`rad.asAsync(Dispatchers.IO)` to run a blocking read on a worker. For
-nonblocking reads on JavaScript, use `AsyncRandomAccessData.open(path)` on
-Node or `open(blob)` in a browser. The Node factory opens the file synchronously.
+`rad.asAsync(Dispatchers.IO)` to run a blocking read on a worker. You can reuse
+the destination after the call returns or throws. A blocking read can run to
+completion after cancellation. For nonblocking reads on JavaScript, use
+`AsyncRandomAccessData.open(path)` on Node or `open(blob)` in a browser. The Node
+factory opens the file synchronously.
 
 | Platform           | `RandomAccessData.open(path)` reads with  | Also                                                  |
 |:-------------------|:------------------------------------------|:------------------------------------------------------|

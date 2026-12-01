@@ -45,7 +45,8 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 
 ## Async
 
-- Async reads (`AsyncRandomAccessData`) follow the same rules and must never block the calling thread. The blocking adapter takes over its handle and requires a caller-supplied dispatcher that actually offloads. The current interceptor check accepts inline dispatchers. Keep the destination and handle alive until the operation stops using them.
+- Give an async read exclusive access to its destination until the call returns or throws, even after requesting cancellation.
+- `asAsync` owns its handle and runs each blocking read through the supplied dispatcher. The caller must choose a dispatcher that moves work off its thread. Queued and in-flight reads can run to completion after cancellation.
 
 ## Fixture
 

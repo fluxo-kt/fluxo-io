@@ -55,7 +55,8 @@ Workflow / release / verification-metadata traps live in
   states the same rules for future ports; change both together.
 - **Public API is locked** by JVM/KLIB Binary Compatibility Validator and
   TS API dumps. Dumps under `fluxo-io-rad/api/`. Any intended ABI change
-  must be reflected via `apiDump`. CI fails on drift.
+  must be reflected via `apiDump`. For Android-only overloads, run `androidApiDump`
+  and `androidApiCheck`; the JVM check reads a separate artifact. CI fails on drift.
 - **Java surface is shaped by file-level
   `@file:JvmName("Rad") @file:JvmMultifileClass`** on every
   `*RadAccessor.kt`. Kotlin `RadByteBufferAccessor(…)` becomes Java

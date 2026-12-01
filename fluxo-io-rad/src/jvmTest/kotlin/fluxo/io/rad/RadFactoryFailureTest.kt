@@ -7,7 +7,8 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFails
+import kotlin.test.assertIs
+import kotlin.test.fail
 import org.junit.Assume.assumeTrue
 
 /**
@@ -22,23 +23,26 @@ internal class RadFactoryFailureTest {
     @Suppress("DEPRECATION")
     fun fileFactoriesCloseTheFileWhenTheRangeIsInvalid() {
         val badOffset = 17L
-        val factories = mapOf<String, (File) -> Any>(
+        val factories = mapOf<String, (File) -> RandomAccessData>(
             "FileChannel" to { RadFileChannelAccessor(it, offset = badOffset) },
             "SeekableByteChannel" to { RadSeekableByteChannelAccessor(it, offset = badOffset) },
             "RandomAccessFile" to { RandomAccessFileRadAccessor(it, offset = badOffset) },
             "ByteBuffer" to { RadByteBufferAccessor(it, offset = badOffset) },
             "AsyncFileChannel" to { RadAsyncFileChannelAccessor(it, offset = badOffset) },
         )
-        val files = factories.mapValues { (name, open) ->
-            File.createTempFile("rad-factory-$name", ".bin").also { file ->
-                file.writeBytes(ByteArray(16))
-                assertFails(name) { open(file) }
-            }
-        }
+        val files = mutableMapOf<String, File>()
         try {
+            for ((name, open) in factories) {
+                val file = File.createTempFile("rad-factory-$name", ".bin")
+                files[name] = file
+                file.writeBytes(ByteArray(16))
+                val result = runCatching { open(file) }
+                result.onSuccess { it.use { fail("$name accepted an offset past EOF") } }
+                assertIs<IndexOutOfBoundsException>(result.exceptionOrNull(), name)
+            }
             val open = openFiles()
             assumeTrue("no way to list this process's open files", open != null)
-            val leaked = files.filterValues { it.canonicalPath in open!! }.keys
+            val leaked = files.filterValues { it.canonicalPath in open.orEmpty() }.keys
             assertEquals(emptySet(), leaked, "these factories leaked the file they opened")
         } finally {
             files.values.forEach(File::delete)

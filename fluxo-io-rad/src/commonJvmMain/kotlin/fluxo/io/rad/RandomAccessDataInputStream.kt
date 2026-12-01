@@ -22,7 +22,6 @@ internal class RandomAccessDataInputStream(
     private var mark = 0L
 
     override fun available(): Int {
-        // TODO: Can it cause Int overflow?
         return (rad.size - position).normIn(0L, MAX_INT_LONG).toInt()
     }
 

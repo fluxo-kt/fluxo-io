@@ -107,7 +107,7 @@ private fun openDescriptor(
     if (cacheDirectory == null) {
         return input.use {
             val bytes = HeapCopy(min(maxBytes, DEFAULT_BUFFER_SIZE.toLong()).toInt())
-            copyRange(it, bytes, length, maxBytes)
+            copyRange(it, bytes, pfd, length, maxBytes)
             bytes.asRad()
         }
     }
@@ -116,7 +116,7 @@ private fun openDescriptor(
     return file.closeOnFailure {
         val channel = it.channel
         val size = input.use { source ->
-            copyRange(source, Channels.newOutputStream(channel), length, maxBytes)
+            copyRange(source, Channels.newOutputStream(channel), pfd, length, maxBytes)
         }
         FileChannelRad(channel, 0L, size, arrayOf(file), size)
     }
@@ -170,7 +170,11 @@ private fun openUnlinkedSpool(directory: File): RandomAccessFile {
 }
 
 private fun copyRange(
-    input: InputStream, output: OutputStream, length: Long, maxBytes: Long,
+    input: InputStream,
+    output: OutputStream,
+    descriptor: ParcelFileDescriptor,
+    length: Long,
+    maxBytes: Long,
 ): Long {
     val target = if (length == UNKNOWN_LENGTH) maxBytes else length
     val scratch = ByteArray(min(target, DEFAULT_BUFFER_SIZE.toLong()).toInt())
@@ -179,12 +183,12 @@ private fun copyRange(
         checkCopyInterrupted()
         val count = input.read(scratch, 0, min(scratch.size.toLong(), target - copied).toInt())
         if (count <= 0) {
-            if (count < 0 && length == UNKNOWN_LENGTH) return copied
-            throw if (count < 0) {
-                EOFException("Asset ended after $copied of $length bytes")
-            } else {
-                IOException("Descriptor copy made no progress")
+            if (count < 0) {
+                descriptor.checkStreamEnd()
+                if (length == UNKNOWN_LENGTH) return copied
             }
+            throw if (count == 0) IOException("Descriptor copy made no progress")
+            else EOFException("Asset ended after $copied of $length bytes")
         }
         output.write(scratch, 0, count)
         copied += count
@@ -194,8 +198,14 @@ private fun copyRange(
     if (length == UNKNOWN_LENGTH) {
         checkCopyInterrupted()
         if (input.read() != -1) throw copyLimit(maxBytes)
+        descriptor.checkStreamEnd()
     }
     return copied
+}
+
+private fun ParcelFileDescriptor.checkStreamEnd() {
+    // Older Android stream wrappers can report EOF before surfacing a reliable pipe error.
+    if (canDetectErrors()) checkError()
 }
 
 private fun checkCopyInterrupted() {

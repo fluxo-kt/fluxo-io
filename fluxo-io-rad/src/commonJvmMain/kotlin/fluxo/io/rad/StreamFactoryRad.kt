@@ -6,14 +6,18 @@ import fluxo.io.IOException
 import fluxo.io.internal.AccessorAwareRad
 import fluxo.io.internal.RadHandle
 import fluxo.io.internal.SharedDataAccessor
+import fluxo.io.nio.clearCompat
+import fluxo.io.nio.limitCompat
 import fluxo.io.rad.StreamFactoryRad.StreamFactory
 import fluxo.io.rad.StreamFactoryRad.StreamFactoryAccess
 import fluxo.io.util.EMPTY_AUTO_CLOSEABLE_ARRAY
+import fluxo.io.util.closeOnFailure
 import java.io.DataInput
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.channels.ReadableByteChannel
 import java.util.TreeMap
+import kotlin.math.min
 import javax.annotation.concurrent.ThreadSafe
 
 // FIXME: Use own BufferedInputStream heir to gain better random access performance?
@@ -56,6 +60,10 @@ private constructor(
         private val maxPoolSize: Int,
     ) : SharedDataAccessor(resources = EMPTY_AUTO_CLOSEABLE_ARRAY) {
 
+        init {
+            require(maxPoolSize >= 0) { "maxPoolSize must be nonnegative: $maxPoolSize" }
+        }
+
         /**
          * Pool of opened streams.
          * Also, used as a lock for synchronization.
@@ -76,71 +84,47 @@ private constructor(
         private fun readLeased(bytes: ByteArray, position: Long, offset: Int, length: Int): Int {
             val pool = pool
             var streamOffset = 0L
-            var stream: PooledStream<*>? = synchronized(pool) {
+            val stream = synchronized(pool) {
                 val entry = pool.floorEntry(position) ?: return@synchronized null
                 val key = entry.key!!
                 streamOffset = key
                 pool.remove(key)
                 entry.value
-            }
-            if (stream == null) {
-                stream = factory()
-            }
+            } ?: factory()
 
-            val read: Int
-            var closeStream = true
-            try {
-                // Skip some part of the InputStream
+            val read = stream.closeOnFailure {
                 stream.skipFully(position - streamOffset)
-
-                // Read part
-                read = stream.read(bytes, offset, length)
-
-                // Save remaining back to the pool (if not at the end yet)
-                if (read >= 0) {
-                    val srcLen = size
-                    val newPosition = position + read
-                    if (newPosition < srcLen) {
-                        synchronized(pool) {
-                            val prev = pool.put(newPosition, stream)
-                            closeStream = false
-
-                            // Close another stream with exactly same position (if exists).
-                            // Can't have two streams with the same position in the pool.
-                            prev?.close()
-
-                            // Don't allow pool to overgrow
-                            while (pool.size > maxPoolSize) {
-                                pool.pollLastEntry()?.value?.close()
-                            }
-                        }
-                    }
-                }
-            } finally {
-                if (closeStream) {
-                    stream.close()
-                }
+                stream.read(bytes, offset, length)
+            }
+            val newPosition = position + read
+            if (read <= 0 || newPosition >= size || maxPoolSize == 0) {
+                stream.close()
+                return read
             }
 
+            // A bounded insertion displaces at most one stream. Finish updating the map
+            // before closing it: provider close can block, reenter the pool or fail.
+            val victim = synchronized(pool) {
+                pool.put(newPosition, stream)
+                    ?: if (pool.size > maxPoolSize) pool.pollLastEntry()?.value else null
+            }
+            victim?.close()
             return read
         }
 
         override fun releaseApi() {
-            val pool = pool
-            synchronized(pool) {
-                var t: Throwable? = null
-                val iterator = pool.values.iterator()
-                for (stream in iterator) {
-                    iterator.remove()
-                    try {
-                        stream.close()
-                    } catch (e: Throwable) {
-                        t?.let { e.addSuppressed(it) }
-                        t = e
-                    }
+            // Release starts only after the last read lease ends, so nobody can use the map.
+            var failure: Throwable? = null
+            while (true) {
+                val stream = pool.pollFirstEntry()?.value ?: break
+                try {
+                    stream.close()
+                } catch (e: Throwable) {
+                    val first = failure
+                    if (first == null) failure = e else if (first !== e) first.addSuppressed(e)
                 }
-                t?.let { throw it }
             }
+            failure?.let { throw it }
         }
     }
 
@@ -188,7 +172,7 @@ private constructor(
          * @see skipFully
          */
         @Throws(IOException::class)
-        abstract fun skip(length: Long): Long
+        open fun skip(length: Long): Long = 0
 
         /**
          * Skips over and discards exactly [length] bytes of data from this stream.
@@ -202,18 +186,36 @@ private constructor(
          * @see java.io.RandomAccessFile.skipBytes
          */
         @Throws(IOException::class)
-        open fun skipFully(length: Long) {
+        fun skipFully(length: Long) {
             check(length >= 0L) { "Length must be positive: $length" }
-            var idles = 0
-            var toSkip: Long = length
+            var toSkip = length
             while (toSkip > 0L) {
                 val skipped = skip(toSkip)
-                if (skipped > 0L) {
-                    toSkip -= skipped
-                    idles = 0
-                } else if (++idles >= @Suppress("MagicNumber") 3) {
-                    throw EOFException("Can't skip enough bytes ($length). 3 idle skips")
+                if (skipped == 0L) {
+                    // A zero skip is legal before EOF. A blocking discard read decides
+                    // whether bytes are still available without polling the same skip.
+                    discardFully(toSkip)
+                    return
                 }
+                if (skipped < 0 || skipped > toSkip) throw IOException("Invalid skip count: $skipped")
+                toSkip -= skipped
+            }
+        }
+
+        protected open fun discardFully(length: Long) {
+            val scratch = ByteArray(min(length, DEFAULT_BUFFER_SIZE.toLong()).toInt())
+            discardFully(length, scratch.size) { read(scratch, 0, it) }
+        }
+
+        protected inline fun discardFully(length: Long, capacity: Int, read: (Int) -> Int) {
+            var remaining = length
+            while (remaining > 0) {
+                val requested = min(remaining, capacity.toLong()).toInt()
+                val count = read(requested)
+                if (count < 0) throw EOFException("End of stream with $remaining bytes left to skip")
+                if (count == 0) throw IOException("Blocking stream made no progress while skipping")
+                if (count > requested) throw IOException("Invalid discard read count: $count")
+                remaining -= count
             }
         }
     }
@@ -257,12 +259,13 @@ private constructor(
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
             api.read(ByteBuffer.wrap(buffer, offset, length))
 
-        override fun skip(length: Long): Long {
-            if (length <= 0) {
-                return 0L
+        override fun discardFully(length: Long) {
+            val scratch = ByteBuffer.allocate(min(length, DEFAULT_BUFFER_SIZE.toLong()).toInt())
+            discardFully(length, scratch.capacity()) {
+                scratch.clearCompat()
+                scratch.limitCompat(it)
+                api.read(scratch)
             }
-            val len = if (length >= DEFAULT_BUFFER_SIZE) DEFAULT_BUFFER_SIZE else length.toInt()
-            return read(ByteArray(len), 0, len).toLong()
         }
 
         override fun close() {

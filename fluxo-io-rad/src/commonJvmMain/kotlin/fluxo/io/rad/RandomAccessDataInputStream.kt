@@ -47,6 +47,10 @@ internal class RandomAccessDataInputStream(
      */
     @Throws(IOException::class)
     override fun read(b: ByteArray, off: Int, len: Int): Int {
+        // Java validates even at EOF. RAD's clamping and EOF rules apply only after this check.
+        if (off < 0 || len < 0 || off > b.size - len) {
+            throw IndexOutOfBoundsException("offset=$off, length=$len, buffer size=${b.size}")
+        }
         if (len == 0) {
             return 0
         }

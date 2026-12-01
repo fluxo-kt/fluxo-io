@@ -28,7 +28,7 @@ private const val DEFAULT_MAX_POOL_SIZE = 15
  * @param data the underlying [File]
  * @param offset the offset of the section
  * @param size the length of the section
- * @param maxPoolSize the maximum number of streams to keep open
+ * @param maxPoolSize the maximum number of idle streams to retain, zero to disable reuse
  */
 @Blocking
 @JvmOverloads
@@ -54,6 +54,7 @@ public fun StreamFactoryRadAccessor(
  * @param fullSize the size of the underlying data
  * @param offset the offset of the section
  * @param size the length of the section
+ * @param maxPoolSize the maximum number of idle streams to retain, zero to disable reuse
  * @param factory the [InputStream] factory
  */
 @Blocking
@@ -84,6 +85,7 @@ public fun StreamFactoryRadAccessor(
  * @param fullSize the size of the underlying data
  * @param offset the offset of the section
  * @param size the length of the section
+ * @param maxPoolSize the maximum number of idle streams to retain, zero to disable reuse
  * @param factory the [DataInput] factory
  */
 @Blocking
@@ -106,7 +108,8 @@ public fun DataInputFactoryRadAccessor(
 }
 
 /**
- * Creates a new [RandomAccessData] instance based on the given NIO [ReadableByteChannel] [factory].
+ * Creates a new [RandomAccessData] instance from a blocking [ReadableByteChannel] [factory].
+ * Channels that return zero while waiting for readiness need a different adapter.
  *
  * **WARNING: Remember to close the [RandomAccessData] when finished
  * to properly release resources!*
@@ -114,6 +117,7 @@ public fun DataInputFactoryRadAccessor(
  * @param fullSize the size of the underlying data
  * @param offset the offset of the section
  * @param size the length of the section
+ * @param maxPoolSize the maximum number of idle streams to retain, zero to disable reuse
  * @param factory the NIO [ReadableByteChannel] factory
  */
 @Blocking

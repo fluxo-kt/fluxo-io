@@ -1,4 +1,5 @@
 // The js() helpers below use their parameters inside the JS string, where detekt cannot see them.
+@file:OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
 @file:Suppress("UnusedParameter")
 
 package fluxo.io.rad
@@ -28,8 +29,7 @@ internal class NodeFileRadTest {
     @Test
     fun readsAcrossTheReadChunkIntoABufferOffset() {
         val data = ByteArray(200_000) { (it * 31 + it / 251).toByte() }
-        val path = tempFile(data)
-        try {
+        withTempNodeFile(data) { path ->
             RandomAccessData.open(path).use { rad ->
                 val buf = ByteArray(150_000)
                 assertEquals(buf.size - 7, rad.readFully(buf, position = 30_000, offset = 7))
@@ -37,8 +37,6 @@ internal class NodeFileRadTest {
                 assertContentEquals(expected, buf.copyOfRange(7, buf.size))
                 assertContentEquals(data, rad.readAllBytes())
             }
-        } finally {
-            deleteFile(path)
         }
     }
 
@@ -48,13 +46,27 @@ internal class NodeFileRadTest {
         assertFailsWith<IOException> { RandomAccessData.open(missing) }
         assertFailsWith<IOException> { RandomAccessData.open(tmpDir()) }
     }
+}
 
-    private fun tempFile(bytes: ByteArray): String {
-        val path = tmpDir() + "/fluxo-rad-" + Random.nextLong().toULong() + ".bin"
-        val data = newUint8Array(bytes.size)
-        for (i in bytes.indices) setByte(data, i, bytes[i].toInt())
+internal inline fun withTempNodeFile(bytes: ByteArray, block: (String) -> Unit) {
+    val path = tempFile(bytes)
+    try {
+        block(path)
+    } finally {
+        deleteFile(path)
+    }
+}
+
+private fun tempFile(bytes: ByteArray): String {
+    val path = tmpDir() + "/fluxo-rad-" + Random.nextLong().toULong() + ".bin"
+    val data = newUint8Array(bytes.size)
+    for (i in bytes.indices) setByte(data, i, bytes[i].toInt())
+    return try {
         writeFile(path, data)
-        return path
+        path
+    } catch (failure: Throwable) {
+        deleteFile(path)
+        throw failure
     }
 }
 

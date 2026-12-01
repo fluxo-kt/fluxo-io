@@ -78,7 +78,7 @@ Which one when (JVM/Android):
 |                                        API | Use when                                                         |
 |-------------------------------------------:|:-----------------------------------------------------------------|
 |                 `RandomAccessData.open(…)` | Default for files: safe if the file shrinks, any size            |
-| [ByteBufferMmap]<br>_(memory-mapped file)_ | Hot random reads of a file < 2 GiB that nobody truncates         |
+| [ByteBufferMmap]<br>_(memory-mapped file)_ | Hot random reads of a stable range of at most `Int.MAX_VALUE` bytes |
 |                               [ByteBuffer] | Data already in a `ByteBuffer`                                   |
 |                                [ByteArray] | Data already in memory                                           |
 |                              [FileChannel] | An open channel or descriptor you hand over                      |
@@ -86,7 +86,11 @@ Which one when (JVM/Android):
 |                      [SeekableByteChannel] | Any other seekable channel (e.g. zip file systems)               |
 |                [() -> InputStream] Factory | Only streams exist; each read may reopen and skip                |
 |                  [() -> DataInput] Factory | Same, for `DataInput`                                            |
-|        [() -> ReadableByteChannel] Factory | Same, for channels                                               |
+|        [() -> ReadableByteChannel] Factory | Same, for blocking channels                                      |
+
+Android descriptor opens currently read non-file inputs to EOF into heap.
+This fallback is unbounded and ignores asset bounds. Use the provider's stream
+directly when the consumer reads forward or needs to enforce those bounds.
 
 > [!TIP]
 > On JVM and Android, `ByteBuffer` reads, `transferTo(channel)` and an

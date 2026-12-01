@@ -23,7 +23,12 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 
 - A negative position, a `position > size` for `readFrom`, a negative `maxLength`, or an `offset` outside `[0, buffer.size]` is a bounds error. Positions that do not fit 32 bits behave by their 64-bit value, never truncated.
 - Bounds errors leave the buffer untouched. A successful read writes only the bytes it reports. If a later read fails during `readFully`, the buffer can already contain the prefix copied by earlier reads.
-- A read or transfer that makes no progress (the source returns 0 bytes, or the target accepts none) fails with an I/O error instead of retrying.
+- A blocking read or transfer that still has work to do fails with an I/O error when it cannot make progress. An empty request is valid. In a stream adapter, a zero skip permits a discard read to establish progress or EOF. A nonblocking channel can report temporary lack of readiness.
+
+## Platform adapters
+
+- Validate Java `InputStream.read` arguments before testing length or EOF. This adapter returns zero for a valid empty request. Its delegate uses the positional EOF rule above. The Kotlin adapter currently skips some invalid-argument checks.
+- An Android asset descriptor grants its declared range. Keep the granted handle and preserve the range on both positional and streaming paths. The current non-file fallback reads the raw stream to EOF and ignores the asset range. A replacement must enforce a storage budget and preserve provider error reporting.
 
 ## Slices
 
@@ -39,7 +44,7 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 
 ## Async
 
-- Async reads (`AsyncRandomAccessData`) follow the same rules and must never block the calling thread. An adapter over blocking data runs each call on a caller-chosen executor, rejects a context without one, and takes over the handle it wraps.
+- Async reads (`AsyncRandomAccessData`) follow the same rules and must never block the calling thread. The blocking adapter takes over its handle and requires a caller-supplied dispatcher that actually offloads. The current interceptor check accepts inline dispatchers. Keep the destination and handle alive until the operation stops using them.
 
 ## Fixture
 

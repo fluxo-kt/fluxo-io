@@ -28,6 +28,10 @@ Workflow / release / verification-metadata traps live in
   platforms the default runs on, across several metrics (throughput, latency,
   allocations, syscalls, memory) and devices: one number on one machine decides
   nothing. Until measured, a default is a hypothesis listed in `ROADMAP.md`.
+- **Fix contract failures before tuning.** Preserve range, descriptor ownership
+  and storage budgets on every fallback. Check seekability and progress
+  independently of size and skip counts. Before adding a native path, trace the
+  existing call to the OS and compare equivalent results and validation.
 - **The core has no dependencies; anything needing one is its own module**
   (as `:fluxo-io-rad-okio`). `kotlinx-coroutines` and `androidx-annotation` are
   `compileOnly`: consumers opt in.
@@ -44,7 +48,9 @@ Workflow / release / verification-metadata traps live in
   temp file (`AbstractRandomAccessDataTest.contract`). A new common rule
   goes into that table, never into a per-platform copy; platform-only API
   (streams, `ByteBuffer`, `transferTo`, `readByteAt`, concurrency) is
-  tested in its platform test source set. `docs/spec/random-access-data.md`
+  tested in its platform test source set. Run Android descriptor cases on Android:
+  shared host tests never exercise provider pipes or asset ranges.
+  `docs/spec/random-access-data.md`
   states the same rules for future ports; change both together.
 - **Public API is locked** by JVM/KLIB Binary Compatibility Validator and
   TS API dumps. Dumps under `fluxo-io-rad/api/`. Any intended ABI change
@@ -182,8 +188,10 @@ Workflow / release / verification-metadata traps live in
   `AsyncRandomAccessData`; `rad.asAsync(dispatcher)` runs each blocking
   call as ONE dispatch on that dispatcher using only stdlib intrinsics
   (`startCoroutine`), so kotlinx-coroutines stays `compileOnly`. It rejects
-  a context without a dispatcher and takes over the handle it wraps
-  (`rad.share().asAsync(…)` keeps `rad` usable). The old
+  a context without an interceptor, but that cannot prove offloading. Use a
+  dispatcher that actually moves blocking work off the caller. The adapter
+  takes over the handle it wraps (`rad.share().asAsync(…)` keeps `rad` usable).
+  Keep cancellation, shared-handle survival and buffer reuse separate. The old
   `readAsync`/`readFullyAsync` blocked the caller and are ERROR-deprecated
   for one release; never call them from library code (ERROR level breaks
   our own compile) — use the `…0` hooks.
@@ -268,8 +276,9 @@ Workflow / release / verification-metadata traps live in
 
 ## Conventions and traps (library / build)
 
-- **Mmap limit**: only files < 2 GiB (`Int.MAX_VALUE`) work with
-  `RadByteBufferAccessor(File|FileChannel|FileDescriptor|FileInputStream)`.
+- **Mmap limit**: one `RadByteBufferAccessor` mapping is limited to
+  `Int.MAX_VALUE` bytes. Its long file offset can select a smaller range
+  inside a larger file.
 - **Don't recommend `RadAsyncFileChannelAccessor`**: slowest source in the
   ancestor benchmarks and direct-buffer OOM-prone (its deprecation is not the
   reason). Same for `RadMemoryMappedAccessor` →

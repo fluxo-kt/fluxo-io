@@ -12,13 +12,9 @@ import java.io.InputStream
 /*
  * Android descriptors from ContentResolver/AssetManager become RandomAccessData. A regular file
  * gets positional FileChannel reads; a pipe or socket (content providers may stream, e.g. cloud
- * documents) cannot be read at a position at all, so its bytes are read into memory once.
- * `statSize` tells the two apart up front (-1 for anything but a regular file), so no read is
- * attempted to find out.
- *
- * No device test: this file is glue over the FileChannel and ByteArray implementations that
- * the JVM and common tests already cover. The Android-specific parts are that branch and which
- * stream an asset is read through (see `open(afd)`), both checked against AOSP sources only.
+ * documents) cannot be read at a position at all. The current fallback reads its bytes into
+ * memory. A negative `statSize` also covers a failed stat. It does not prove non-seekability.
+ * Provider pipes, asset bounds and descriptor ownership require Android device coverage.
  */
 
 /**
@@ -45,7 +41,9 @@ public fun RandomAccessData.Companion.open(pfd: ParcelFileDescriptor): RandomAcc
  * end of the file) and takes ownership of it: closing the last handle closes [afd]. Assets must
  * be stored uncompressed in the APK to have a descriptor at all.
  *
- * A non-seekable descriptor (pipe, socket) is read into memory here, once.
+ * When stat size is unavailable, the current fallback reads the raw stream into heap through
+ * EOF without applying the asset offset or declared length. Use the asset's stream if bounds
+ * must be enforced on this path.
  *
  * @throws IOException if reading fails
  */

@@ -48,6 +48,7 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 - **A closed handle never reads, and neither does any slice taken from it**, even while another handle keeps the same data open. Every read, `slice()` and `share()` on it fails with an I/O error that tells the caller to use `share()` for an independent handle. Rationale: otherwise a read-after-close succeeds or fails depending on unrelated handles, which hides the caller's bug.
 - Closing a handle twice is a no-op the second time. It must never give back a second ownership, which would free data other handles still use.
 - Release the resource after the last handle closes and all in-flight accesses to it finish. Closing the last handle stops new accesses and returns without waiting for those already in flight.
+- Report deferred cleanup failures through the diagnostic logger. A logger failure must leave the read result or its I/O error intact.
 
 ## Async
 

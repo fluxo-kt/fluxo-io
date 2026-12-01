@@ -90,9 +90,10 @@ Which one when (JVM/Android):
 |                  [() -> DataInput] Factory | Same, for `DataInput`                                            |
 |        [() -> ReadableByteChannel] Factory | Same, for blocking channels                                      |
 
-On Android, descriptor opens use positional reads for regular files. Pipes
-and sockets copy up to 8 MiB of input into heap by default. To make a larger stream
-seekable, pass an app-private cache directory and a byte limit to
+On Android, `open(File)` and string paths check the opened file and reject named
+pipes without waiting for a writer. Descriptor opens use positional reads for
+regular files. Pipes and sockets copy up to 8 MiB of input into heap by default.
+To make a larger stream seekable, pass an app-private cache directory and a byte limit to
 `RandomAccessData.open(descriptor, cacheDirectory, maxBytes)`. If the caller
 only reads forward, use the provider stream directly. An asset with a known
 length stops at that length.

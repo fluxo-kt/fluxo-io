@@ -6,7 +6,7 @@ The executable form is `conformance-test/src/commonMain/kotlin/fluxo/io/rad/RadC
 ## Model
 
 - **Data** is a read-only view over a fixed logical range `[0, size)`. The view does not freeze the backing bytes. Callers that need a consistent snapshot must supply stable backing.
-- A **handle** is what a factory or `share()` returns. It holds one ownership of the underlying resource and must be closed once. The resource is released when its last handle is closed.
+- A **handle** is what a factory or `share()` returns. It holds one ownership of the underlying resource and must be closed once.
 - A **slice** (`slice(position, length)`) is a view of a sub-range of a handle or of another slice. It copies nothing, owns nothing, and closing it does nothing. It reads only while the handle it came from is open.
 - `share()` returns a new handle over the same range; it keeps the data readable after the original closes.
 
@@ -18,7 +18,7 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 |---|---|
 | `readFrom(position, maxLength)` | a new array of `min(maxLength, size - position)` bytes; empty when `position == size` or `maxLength == 0` |
 | `read(buffer, position, offset, maxLength)` | `-1` when `position >= size` (checked first, even for an empty buffer); otherwise the count of bytes copied into `buffer` at `offset`: at most `n = min(maxLength, buffer.size - offset, size - position)` and at least 1 when `n > 0` (a source may cap one call, e.g. 64 KiB on Wasm), 0 only when `n == 0` |
-| `readFully(...)` | same arguments as `read`; returns exactly `n` (-1 past the end), looping over short reads |
+| `readFully(...)` | same arguments and EOF rule as `read`. Otherwise returns exactly `n`, looping over short reads |
 | `readAllBytes()` | the whole range |
 
 - A negative position, a `position > size` for `readFrom`, a negative `maxLength`, or an `offset` outside `[0, buffer.size]` is a bounds error. Positions that do not fit 32 bits behave by their 64-bit value, never truncated.
@@ -35,7 +35,7 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 
 - **A closed handle never reads, and neither does any slice taken from it**, even while another handle keeps the same data open. Every read, `slice()` and `share()` on it fails with an I/O error that tells the caller to use `share()` for an independent handle. Rationale: otherwise a read-after-close succeeds or fails depending on unrelated handles, which hides the caller's bug.
 - Closing a handle twice is a no-op the second time. It must never give back a second ownership, which would free data other handles still use.
-- A close that races an in-flight read must not free the resource under that read: the release waits until the read ends, and the close itself returns without waiting.
+- Release the resource after the last handle closes and all in-flight accesses to it finish. Closing the last handle stops new accesses and returns without waiting for those already in flight.
 
 ## Async
 

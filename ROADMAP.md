@@ -172,6 +172,7 @@ not exist on Android. Android retains its measured SDK or channel path.
 | H12 | Operation-local hints beat an open-wide random hint on mixed scans | A seek can be followed by sequential chapter reads | Extra policy work or changed readahead worsens the open-to-close workload |
 | H13 | Reusable discard scratch saves channel skip allocation | Current skip allocates for each discard chunk | Discard never dominates or scratch retention outweighs the reduced allocation |
 | H14 | Kotlin/Native Windows synchronous handle serialization limits throughput | Offset reads complete synchronously | Real callers have insufficient independent work, or separate handles and completion cost outweigh the gain |
+| H15 | A seek-aware `BufferedInputStream` subclass or equivalent bounded buffer can reduce replay in `StreamFactoryRad` | The pool only reuses streams at or before the requested offset. Retaining recently consumed bytes could serve a backward seek within that window without reopening the source. | Compare the current pool, ordinary `BufferedInputStream`, and bounded lookback on short backward seeks, forward jumps, and scans. Leave selection open until replay and reopen savings justify prefetch, first-read latency, and retained memory on supported JVM and Android runtimes. |
 
 ## Conditional I/O candidates
 

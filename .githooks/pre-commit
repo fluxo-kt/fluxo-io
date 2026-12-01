@@ -11,34 +11,55 @@ set -eu
 java=
 for candidate in "${JAVA_HOME:-}/bin/java" "$(command -v java 2>/dev/null || true)" \
   "$HOME/.sdkman/candidates/java/current/bin/java" "$(/usr/libexec/java_home 2>/dev/null || true)/bin/java"; do
-  if [ -x "$candidate" ] && "$candidate" -version >/dev/null 2>&1; then java=$candidate; break; fi
+  if [ -x "$candidate" ] &&
+    "$candidate" -XshowSettings:properties -version 2>&1 |
+      grep -Eq 'java\.specification\.version = (1[7-9]|[2-9][0-9])$'; then
+    java=$candidate
+    break
+  fi
 done
 if [ -z "$java" ]; then
-  echo "pre-commit: no working java (tried JAVA_HOME, PATH, SDKMAN current, /usr/libexec/java_home), so the build policy did NOT run on this commit. Before pushing, run it yourself: java scripts/VerifyBuildPolicy.java ." >&2
+  echo "pre-commit: no JDK 17+ found (JAVA_HOME, PATH, SDKMAN current, /usr/libexec/java_home). Before pushing, run: java scripts/VerifyBuildPolicy.java ." >&2
   exit 0
 fi
-staged=$(mktemp -d "${TMPDIR:-/tmp}/fluxo-io-policy.XXXXXX")
-trap 'rm -rf "$staged" "$staged.out"' EXIT
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/fluxo-io-policy.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+staged=$scratch/staged
 git checkout-index --all --prefix="$staged/"
-# The staged copy of the policy judges the staged tree, so a commit that changes a rule is judged by that rule.
-"$java" "$staged/scripts/VerifyBuildPolicy.java" "$staged" >"$staged.out" 2>&1 && exit 0
+
+policy_findings() {
+  tree=$1
+  if "$java" "$tree/scripts/VerifyBuildPolicy.java" "$tree" >"$tree.out" 2>&1; then
+    return 0
+  fi
+  # Java also exits nonzero on compile errors and runtime crashes. Only a completed policy run
+  # emits this heading and a set of findings that can be compared with the base commit.
+  if grep -Fxq 'Build policy violations:' "$tree.out"; then
+    sed -nE 's/^(.+):[0-9]+: /\1: /p' "$tree.out" | LC_ALL=C sort
+  else
+    cat "$tree.out" >&2
+    echo "pre-commit: the build-policy checker could not run for ${tree##*/}. Fix the error above and retry." >&2
+    return 1
+  fi
+}
+
+policy_findings "$staged" >"$scratch/staged.found"
+[ -s "$scratch/staged.found" ] || exit 0
 # Block only on findings this commit adds: a violation that reached HEAD another way (a pull, a clone without this
 # hook) must not refuse every unrelated commit. Findings compare without line numbers (edits above shift them) and as
 # a multiset, so a second copy of an existing finding still counts as added.
-head=$(mktemp -d "${TMPDIR:-/tmp}/fluxo-io-policy-head.XXXXXX")
-trap 'rm -rf "$staged" "$staged.out" "$head"' EXIT
-git archive HEAD | tar -x -C "$head"
-"$java" "$head/scripts/VerifyBuildPolicy.java" "$head" 2>&1 | grep -E '^[^ ]+:[0-9]+: ' | sed -E 's/:[0-9]+:/:/' | sort >"$head.found" || true
-grep -E '^[^ ]+:[0-9]+: ' "$staged.out" | sed -E 's/:[0-9]+:/:/' | sort | comm -23 - "$head.found" >"$head.added" || true
-rm -f "$head.found"
-if [ -s "$head.added" ]; then
+head=$scratch/head
+mkdir "$head"
+git archive -o "$scratch/head.tar" HEAD
+tar -xf "$scratch/head.tar" -C "$head"
+policy_findings "$head" >"$scratch/head.found"
+LC_ALL=C comm -23 "$scratch/staged.found" "$scratch/head.found" >"$scratch/added"
+if [ -s "$scratch/added" ]; then
   cat "$staged.out" >&2
   echo "pre-commit: the build policy REJECTS this commit. Findings it ADDS (line numbers dropped):" >&2
-  cat "$head.added" >&2
+  cat "$scratch/added" >&2
   echo "Fix each one in the files you staged and commit again. The policy owns these rules for workflow AND guide text; changing a rule is a change to scripts/VerifyBuildPolicy.java that the maintainer decides." >&2
-  rm -f "$head.added"
   exit 1
 fi
-rm -f "$head.added"
 echo "pre-commit: this commit adds no build-policy finding, but HEAD already fails the policy (CI rejects it): fix these soon, in their own commit:" >&2
-grep -E '^[^ ]+:[0-9]+: ' "$staged.out" >&2 || true
+cat "$staged.out" >&2

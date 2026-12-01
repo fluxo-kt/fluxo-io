@@ -101,8 +101,7 @@ public final class VerifyBuildPolicy {
     private static void checkRequiredLiterals(File rootDir, List<String> failures) throws IOException {
         for (RequiredLiteral required : REQUIRED_LITERALS) {
             File file = new File(rootDir, required.relativePath());
-            String text = Files.readString(file.toPath());
-            if (!containsLiveLiteral(text, required.value())) {
+            if (!file.isFile() || !containsLiveLiteral(Files.readString(file.toPath()), required.value())) {
                 failures.add(required.relativePath()
                         + ":1: "
                         + required.rationale()
@@ -125,7 +124,7 @@ public final class VerifyBuildPolicy {
             }
         }
 
-        StringBuilder workflowText = new StringBuilder();
+        boolean hasPinnedSetupGradle = false;
         for (File file : workflowFiles) {
             String path = toPolicyPath(file, rootDir);
             List<String> lines = Files.readAllLines(file.toPath());
@@ -133,12 +132,14 @@ public final class VerifyBuildPolicy {
                 String rawLine = lines.get(i);
                 String line = rawLine.trim();
                 if (line.startsWith("uses:") || line.startsWith("- uses:")) {
-                    checkActionRef(file, rootDir, i + 1, rawLine, line, failures);
-                    if (isSetupGradleRef(extractUsesRef(line))) {
+                    String usesRef = extractUsesRef(line);
+                    checkActionRef(file, rootDir, i + 1, rawLine, usesRef, failures);
+                    if (isSetupGradleRef(usesRef)) {
+                        hasPinnedSetupGradle |= rawLine.contains(SETUP_GRADLE_PINNED_REF);
                         checkSetupGradleWrapperValidation(file, rootDir, i, lines, failures);
                     }
                     if (path.equals(".github/workflows/build.yml")
-                            && isCheckoutRef(extractUsesRef(line))) {
+                            && isCheckoutRef(usesRef)) {
                         checkCheckoutCredentialsNotPersisted(file, rootDir, i, lines, failures);
                     }
                 }
@@ -171,27 +172,22 @@ public final class VerifyBuildPolicy {
                     );
                 }
             }
-            String fileText = Files.readString(file.toPath());
-            checkCentralPortalWorkflow(path, fileText, failures);
-            workflowText.append(fileText).append('\n');
         }
 
-        String text = workflowText.toString();
-        if (!containsLiveLiteral(text, SETUP_GRADLE_PINNED_REF)) {
-            failures.add(".github/workflows:1: setup-gradle must use the pinned v6.4.0 commit SHA.");
+        if (!hasPinnedSetupGradle) {
+            failures.add(".github/workflows:1: Setup Gradle must use " + SETUP_GRADLE_PINNED_REF);
         }
-        if (!containsLiveGradleCommand(text, "publishToMavenCentral")) {
-            failures.add(".github/workflows:1: Central Portal publish workflows must call publishToMavenCentral.");
-        }
+        checkCentralPortalWorkflow(rootDir, ".github/workflows/build.yml", failures);
+        checkCentralPortalWorkflow(rootDir, ".github/workflows/release.yml", failures);
     }
 
     private static void checkCentralPortalWorkflow(
+            File rootDir,
             String path,
-            String text,
             List<String> failures
-    ) {
-        if ((path.equals(".github/workflows/build.yml") || path.equals(".github/workflows/release.yml"))
-                && !containsLiveGradleCommand(text, "publishToMavenCentral")) {
+    ) throws IOException {
+        File file = new File(rootDir, path);
+        if (!file.isFile() || !containsLiveGradleCommand(Files.readString(file.toPath()), "publishToMavenCentral")) {
             failures.add(path + ":1: Central Portal publish workflow must call publishToMavenCentral.");
         }
     }
@@ -201,10 +197,9 @@ public final class VerifyBuildPolicy {
             File rootDir,
             int lineNumber,
             String rawLine,
-            String line,
+            String usesRef,
             List<String> failures
     ) {
-        String usesRef = extractUsesRef(line);
         String actionRef = "";
         int atIndex = usesRef.lastIndexOf('@');
         if (atIndex >= 0) {
@@ -220,7 +215,7 @@ public final class VerifyBuildPolicy {
                     file,
                     rootDir,
                     lineNumber,
-                    "setup-gradle must use the pinned v6.4.0 commit SHA."
+                    "Setup Gradle must use " + SETUP_GRADLE_PINNED_REF
             );
         }
         if (usesRef.startsWith("docker://")) {
@@ -273,30 +268,8 @@ public final class VerifyBuildPolicy {
             List<String> lines,
             List<String> failures
     ) {
-        int usesIndent = leadingSpaces(lines.get(usesLineIndex));
-        boolean inWith = false;
-        int withIndent = -1;
-        for (int i = usesLineIndex + 1; i < lines.size(); i++) {
-            String rawLine = lines.get(i);
-            String trimmed = rawLine.trim();
-            if (trimmed.isEmpty() || isCommentLine(trimmed)) {
-                continue;
-            }
-            int indent = leadingSpaces(rawLine);
-            if (indent < usesIndent && trimmed.startsWith("- ")) {
-                break;
-            }
-            if (!inWith && indent == usesIndent && trimmed.equals("with:")) {
-                inWith = true;
-                withIndent = indent;
-                continue;
-            }
-            if (inWith && indent <= withIndent) {
-                inWith = false;
-            }
-            if (inWith && trimmed.equals("validate-wrappers: true")) {
-                return;
-            }
+        if (hasActionInput(usesLineIndex, lines, "validate-wrappers:", "true")) {
+            return;
         }
         addPolicyFailure(
                 failures,

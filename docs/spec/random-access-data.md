@@ -27,8 +27,9 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 
 ## Platform adapters
 
-- Validate Java `InputStream.read` arguments before testing length or EOF. This adapter returns zero for a valid empty request. Its delegate uses the positional EOF rule above. The Kotlin adapter currently skips some invalid-argument checks.
-- An Android asset descriptor grants its declared range. Keep the granted handle and preserve the range on both positional and streaming paths. The current non-file fallback reads the raw stream to EOF and ignores the asset range. A replacement must enforce a storage budget and preserve provider error reporting.
+- Validate Java `InputStream.read` arguments before testing length or EOF. This adapter returns zero for a valid empty request. Its delegate uses the positional EOF rule above.
+- An Android asset descriptor grants its declared range. Open regular files positionally on the granted descriptor. Pipes and sockets must have offset zero. Stop at a finite asset length and report early EOF. Unknown-length streams need actual EOF, so an input exactly at its budget needs one more read to distinguish EOF from overflow.
+- Android stream opens use an 8 MiB byte limit for heap materialization by default. Callers may supply an app-private directory and a per-open disk limit. A spool is unlinked before copying and stays alive through its open handle. Check reliable descriptor errors at actual EOF, independently of platform stream-wrapper behavior. Copying is blocking and checks interruption between reads.
 
 ## Slices
 

@@ -88,9 +88,12 @@ Which one when (JVM/Android):
 |                  [() -> DataInput] Factory | Same, for `DataInput`                                            |
 |        [() -> ReadableByteChannel] Factory | Same, for blocking channels                                      |
 
-Android descriptor opens currently read non-file inputs to EOF into heap.
-This fallback is unbounded and ignores asset bounds. Use the provider's stream
-directly when the consumer reads forward or needs to enforce those bounds.
+On Android, descriptor opens use positional reads for regular files. Pipes
+and sockets use up to 8 MiB of heap by default. To make a larger stream
+seekable, pass an app-private cache directory and a byte limit to
+`RandomAccessData.open(descriptor, cacheDirectory, maxBytes)`. If the caller
+only reads forward, use the provider stream directly. An asset with a known
+length stops at that length.
 
 > [!TIP]
 > On JVM and Android, `ByteBuffer` reads, `transferTo(channel)` and an

@@ -19,6 +19,7 @@ import java.nio.channels.WritableByteChannel
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.BasicFileAttributes
 
 @ThreadSafe
 @SubclassOptInRequired(InternalFluxoIoApi::class)
@@ -309,8 +310,14 @@ internal expect fun openPlatformPath(path: Path): RandomAccessData
 
 @RequiresApi(26)
 internal fun openNioPath(path: Path): RandomAccessData {
-    // Let the provider report missing or inaccessible paths. Reject a known FIFO before open.
-    if (Files.exists(path) && !Files.isRegularFile(path)) throw RandomAccessData.notRegular(path)
+    // One lookup distinguishes a known non-regular file from a path we cannot classify.
+    // The provider's open reports missing or inaccessible paths using its own exceptions.
+    val attributes = try {
+        Files.readAttributes(path, BasicFileAttributes::class.java)
+    } catch (_: IOException) {
+        null
+    }
+    if (attributes?.isRegularFile == false) throw RandomAccessData.notRegular(path)
     return RandomAccessData.openChannel(FileChannel.open(path, StandardOpenOption.READ))
 }
 

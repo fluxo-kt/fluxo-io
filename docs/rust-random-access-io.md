@@ -1,6 +1,6 @@
-# Does Fluxo's random-access I/O design belong in Rust?
+# Random-access I/O in Rust
 
-Build on existing Rust readers first, and extract a shared Fluxo library when two independent consumers can remove substantial I/O code while keeping their fastest paths.
+Share the byte-range contract where callers need the same bounds, lifetime, and consistency guarantees. Keep acquisition, delivery, and scheduling independent so callers can retain the paths their workload needs.
 
 Fluxo's useful promise is that a caller can ask for bytes at a logical offset without knowing how the running device should deliver them. Rust already has good positional reads, bounded views, archive readers, and memory maps. The opportunity is to make them work together when the source, workload, or destination changes. For example, an EPUB reader can seek to the ZIP directory, seek to a chapter, then scan sequentially. The file supports random access throughout. Readahead, decompression, and the best way to deliver bytes can change between those three steps. [Fluxo behaviour contract](spec/random-access-data.md) · [Port and platform hypotheses](../ROADMAP.md#ports-to-other-languages)
 
@@ -35,6 +35,8 @@ The query was “return section names and sizes” for two ARM64 Mach-O builds o
 The general parser loads symbol records during construction. Apple's `otool` reported 47,596 symbols in the Homebrew binary and 134 in the bundled one. Holding the file and I/O backend fixed, the section-only query reduced bytes read by **337×** and **2.02×**, respectively. When the job included all section bodies, the general on-demand reader consumed 5,140,314 B and 3,932,219 B. These counts measure bytes returned to the application. Disk traffic, elapsed time, and behaviour on malformed files were unmeasured. The section-only path also examines less metadata, which matters if the caller needs validation beyond the requested sections. [General Mach-O parser](https://docs.rs/object/0.39.1/src/object/read/macho/file.rs.html) · [ReadCache semantics and memory costs](https://docs.rs/object/0.39.1/object/read/struct.ReadCache.html)
 
 A storage layer can preserve a parser's ability to ask for 2,264 bytes. Once the parser asks for 763,816, the backend has to supply them. Parquet's page index applies the same principle by letting a query skip pages before issuing reads. [Parquet page index](https://parquet.apache.org/docs/file-format/pageindex/)
+
+The general reader remains useful when the caller needs symbols, broad format support, or the validation supplied by reading more metadata. The narrow reader changes that contract. A backend comparison that gives one parser credit for doing less validation or answering a smaller query compares different jobs.
 
 ### Two Android phones give different answers to the same comparison
 
@@ -100,6 +102,8 @@ These choices compose. An index reader can borrow an immutable index, issue posi
 Define the physical limit for a particular result. Count the minimum bytes that must cross storage, network, CPU memory, and destination memory, the requests that must wait for one another, and the CPU work required to produce the result. The slowest of those constraints gives a lower bound. Include opening, probing, allocation, page faults, copying, cache pressure, and closing wherever the application pays for them.
 
 Two sessions can have the same file and identical first read. One closes immediately. The other revisits a chapter a million times. Their best opening strategy can differ, and the information available at open is identical. A caller hint, a batch of future requests, or adaptation after observed reuse supplies information at different costs. Make the ordinary call usable without a hint, and charge any automatic selection overhead to its complete public path.
+
+The format, request order, and API each set a different minimum. Authentication and decoder history set the minimum for a given representation. A genuinely dependent offset sets a minimum for serial requests until an index or speculation changes the available information. A required CPU buffer or constructor-wide readahead hint sets a cost through interface policy, which can be changed independently. Page faults and device transfer sizes belong to the selected backend and machine. A lower bound for one combination does not select a backend for another.
 
 Start with an EPUB navigation trace and an independent sparse metadata or index reader. Two existing Rust workloads illustrate the range of requirements. Aponte's archive classifier reads a six-byte prefix. Its source-protection code has another Unix/Windows positional-read adapter with a different fallback. Either could benefit from removing duplicate platform plumbing. Its encrypted capture reader instead serves logical offsets out of authenticated 64 KiB pages and an in-memory tail. The format decides the minimum work for those reads.
 

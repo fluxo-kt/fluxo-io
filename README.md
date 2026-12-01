@@ -55,11 +55,10 @@ RandomAccessData.open("data.bin").use { rad ->
 }
 ```
 
-Reads block the calling thread. To suspend instead, wrap any instance:
-`rad.asAsync(Dispatchers.IO)` (JS and Wasm have no `Dispatchers.IO`; use
-`Dispatchers.Default`). Sources that are async by nature
-(`AsyncRandomAccessData.open(path)` on Node, `open(blob)` in a browser) never
-block while reading; opening a Node file is one quick synchronous call.
+Reads block the calling thread. On JVM and Android, use
+`rad.asAsync(Dispatchers.IO)` to run a blocking read on a worker. For
+nonblocking reads on JavaScript, use `AsyncRandomAccessData.open(path)` on
+Node or `open(blob)` in a browser. The Node factory opens the file synchronously.
 
 | Platform           | `RandomAccessData.open(path)` reads with  | Also                                                  |
 |:-------------------|:------------------------------------------|:------------------------------------------------------|
@@ -71,7 +70,8 @@ block while reading; opening a Node file is one quick synchronous call.
 | Wasm-WASI          | `fd_pread` under a preopened directory    |                                                       |
 | All                | —                                         | `RadByteArrayAccessor(bytes)`                         |
 
-A browser has no file system, so `open(path)` throws there.
+Fluxo's JS path factory requires Node-compatible `fs`. In a browser, open a
+`Blob` instead.
 
 Which one when (JVM/Android):
 

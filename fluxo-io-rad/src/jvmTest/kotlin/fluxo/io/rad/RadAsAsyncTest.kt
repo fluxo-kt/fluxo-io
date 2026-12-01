@@ -3,16 +3,25 @@ package fluxo.io.rad
 import fluxo.io.IOException
 import java.io.ByteArrayInputStream
 import java.io.InputStream
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 
 /**
  * The [asAsync] adapter's own promises; its read results are covered on every implementation
@@ -65,6 +74,39 @@ internal class RadAsAsyncTest {
             async.close()
         } finally {
             executor.shutdown()
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun cancellationKeepsTheDestinationUntilTheReadSettles() = runTest(timeout = 9.seconds) {
+        val entered = CompletableDeferred<Unit>()
+        val finish = CountDownLatch(1)
+        val rad = StreamFactoryRadAccessor(DATA.size.toLong()) {
+            object : ByteArrayInputStream(DATA) {
+                override fun read(b: ByteArray, off: Int, len: Int): Int {
+                    entered.complete(Unit)
+                    finish.await()
+                    return super.read(b, off, len)
+                }
+            }
+        }
+        Executors.newSingleThreadExecutor().asCoroutineDispatcher().use { worker ->
+            rad.asAsync(worker).use { async ->
+                val destination = ByteArray(DATA.size)
+                val read = launch { async.readFully(destination) }
+                try {
+                    entered.await()
+                    read.cancel()
+                    // Drain any cancellation resumption while the worker still owns the array.
+                    runCurrent()
+                    assertFalse(read.isCompleted, "Cancellation released a destination in use")
+                } finally {
+                    finish.countDown()
+                }
+                read.join()
+                assertContentEquals(DATA, destination)
+            }
         }
     }
 

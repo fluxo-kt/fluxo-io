@@ -12,9 +12,8 @@ import kotlin.coroutines.cancellation.CancellationException
  * must be closed once; a [slice] is a no-copy view that needs no close and reads only
  * while its handle is open. A closed handle (and every slice of it) throws [IOException].
  *
- * Get one from any [RandomAccessData] with [asAsync]. A read already started cannot be
- * aborted (no OS or runtime offers that for positional file reads): a cancelled caller still
- * waits for it, then sees the cancellation at its next cancellable suspension point.
+ * Give each read exclusive access to its destination until it returns or throws, even after
+ * requesting cancellation. See [asAsync] for the blocking adapter's cancellation behavior.
  */
 @ThreadSafe
 @SubclassOptInRequired(InternalFluxoIoApi::class)

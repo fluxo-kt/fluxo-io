@@ -13,11 +13,12 @@ import kotlin.jvm.JvmMultifileClass
 import kotlin.jvm.JvmName
 
 /**
- * Adapts this blocking data to [AsyncRandomAccessData] by running each read on
- * [blockingContext], e.g. `rad.asAsync(Dispatchers.IO)`, so the caller's thread never blocks.
- * That holds only for a dispatcher that really moves work to other threads: one that runs
- * inline (`Dispatchers.Unconfined`, `Main.immediate`) blocks the caller anyway, and the check
- * below cannot tell them apart without kotlinx-coroutines.
+ * Runs each blocking read through [blockingContext], e.g. `rad.asAsync(Dispatchers.IO)`.
+ * Choose a dispatcher that moves blocking work off the caller's thread. The adapter checks
+ * for an interceptor, so an inline dispatcher can still block the caller.
+ *
+ * Queued and in-flight reads can run to completion after caller cancellation. The call stays
+ * suspended until it can safely give the destination back to the caller.
  *
  * The result takes over this handle: closing it closes this data. To keep using this one
  * as well, adapt a separate handle: `rad.share().asAsync(Dispatchers.IO)`.
@@ -64,6 +65,7 @@ private class BlockingAsAsync(
 
     override fun close() = rad.close()
 
+    // The blocking call may still write to the destination after cancellation is requested.
     private suspend inline fun <T> runBlockingCall(crossinline call: () -> T): T =
         suspendCoroutine { caller ->
             suspend { call() }.startCoroutine(Continuation(context, caller::resumeWith))

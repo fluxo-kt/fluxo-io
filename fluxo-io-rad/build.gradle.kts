@@ -95,7 +95,6 @@ fkcSetupMultiplatform(
             implementation(libs.coroutines)
             implementation(libs.kotlin.test.junit)
             implementation(libs.coroutines.test)
-            implementation(libs.assertj)
             implementation(libs.lincheck)
         }
 

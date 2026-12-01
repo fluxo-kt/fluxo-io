@@ -3,6 +3,7 @@ package fluxo.io.rad
 import java.io.ByteArrayInputStream
 import java.io.EOFException
 import java.io.File
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ReadOnlyBufferException
 import java.nio.channels.FileChannel
@@ -31,6 +32,28 @@ internal class StreamAdapterContractTest {
                 assertEquals(0, destination.position())
                 assertEquals(-1, rad.read(destination, 1))
                 assertEquals(0, opened)
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun channelSkipPreservesItsOriginAndChecksPhysicalEof() {
+        val file = File.createTempFile("rad-seek-origin", "tmp")
+        val origin = 3L
+        val gap = 64 * 1024L
+        try {
+            RandomAccessFile(file, "rw").use { writer ->
+                writer.seek(origin + gap)
+                writer.write(byteArrayOf(57, 91))
+                ByteChannelFactoryRadAccessor(gap + 2) {
+                    FileChannel.open(file.toPath()).position(origin)
+                }.use { rad ->
+                    assertEquals(57, rad.readByteAt(gap))
+                    writer.setLength(gap)
+                    assertFailsWith<EOFException> { rad.readByteAt(gap) }
+                }
             }
         } finally {
             file.delete()

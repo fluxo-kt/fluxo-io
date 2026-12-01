@@ -18,6 +18,7 @@ import java.io.DataInput
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.ReadOnlyBufferException
+import java.nio.channels.FileChannel
 import java.nio.channels.ReadableByteChannel
 import java.util.TreeMap
 import kotlin.math.min
@@ -291,12 +292,41 @@ private constructor(
         override fun read(buffer: ByteBuffer): Int = api.read(buffer)
 
         override fun discardFully(length: Long) {
-            val scratch = ByteBuffer.allocate(min(length, DEFAULT_BUFFER_SIZE.toLong()).toInt())
-            discardFully(length, scratch.capacity()) {
+            // Seeking takes three position calls and a read. Keep short gaps on the plain loop.
+            val remaining = if (length > 4L * DEFAULT_BUFFER_SIZE) {
+                seekFilePrefix(length)
+            } else {
+                length
+            }
+            val scratch = ByteBuffer.allocate(min(remaining, DEFAULT_BUFFER_SIZE.toLong()).toInt())
+            discardFully(remaining, scratch.capacity()) {
                 scratch.clearCompat()
                 scratch.limitCompat(it)
                 api.read(scratch)
             }
+        }
+
+        private fun seekFilePrefix(length: Long): Long {
+            val file = api as? FileChannel ?: return length
+            val start = file.probePosition() ?: return length
+            if (length > Long.MAX_VALUE - start) {
+                throw EOFException("Cannot skip $length bytes from channel position $start")
+            }
+            val last = start + length - 1
+            file.position(last)
+            val reached = file.position()
+            if (reached !in start..last) {
+                throw IOException("Channel moved to $reached while seeking from $start to $last")
+            }
+            // Seeking can succeed past EOF. Read at least the last skipped byte to prove it exists.
+            return last - reached + 1
+        }
+
+        private fun FileChannel.probePosition(): Long? = try {
+            position()
+        } catch (e: IOException) {
+            if (!isOpen || Thread.currentThread().isInterrupted) throw e
+            null // A FileChannel can wrap a pipe. The cursor query did not consume bytes.
         }
 
         override fun close() {

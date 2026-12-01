@@ -32,7 +32,18 @@ internal actual fun openLocalFile(file: File): RandomAccessData {
     // Android host tests run on a JVM with stub SDK classes.
     if (!IS_ANDROID) return openJvmFile(file)
     val path = file.path
-    val fd = openPathDescriptor(path)
+    if ('\u0000' in path) throw FileNotFoundException("Invalid file path: $path")
+    return try {
+        openAndroidPathname(path)
+    } catch (e: ErrnoException) {
+        throw FileNotFoundException("$path: ${e.message}").apply { initCause(e) }
+    }
+}
+
+internal fun openAndroidPathname(path: String): RandomAccessData {
+    // A FIFO can replace a checked pathname. O_NONBLOCK lets fstat reject it without a writer.
+    val flags = OsConstants.O_RDONLY or OsConstants.O_CLOEXEC or OsConstants.O_NONBLOCK
+    val fd = Os.open(path, flags, 0)
     val descriptor = Closeable {
         try {
             Os.close(fd)
@@ -42,23 +53,13 @@ internal actual fun openLocalFile(file: File): RandomAccessData {
     }
     return descriptor.closeOnFailure {
         val stat = inspectDescriptor(fd)
-        if (!OsConstants.S_ISREG(stat.st_mode)) throw RandomAccessData.notRegular(file)
+        if (!OsConstants.S_ISREG(stat.st_mode)) throw RandomAccessData.notRegular(path)
         // Android's FileInputStream(FileDescriptor) borrows the descriptor. Close the stream
         // and its channel before releasing the raw descriptor under the last handle's lease.
         FileInputStream(fd).closeOnFailure { stream ->
             val size = stat.st_size
             FileChannelRad(stream.channel, 0L, size, arrayOf(stream, descriptor), size)
         }
-    }
-}
-
-private fun openPathDescriptor(path: String): FileDescriptor {
-    if ('\u0000' in path) throw FileNotFoundException("Invalid file path: $path")
-    return try {
-        // A FIFO can replace a checked pathname. O_NONBLOCK lets fstat reject it without a writer.
-        Os.open(path, OsConstants.O_RDONLY or OsConstants.O_CLOEXEC or OsConstants.O_NONBLOCK, 0)
-    } catch (e: ErrnoException) {
-        throw FileNotFoundException("$path: ${e.message}").apply { initCause(e) }
     }
 }
 

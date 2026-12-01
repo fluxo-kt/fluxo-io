@@ -276,7 +276,9 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
         public fun open(file: File): RandomAccessData = openLocalFile(file)
 
         /**
-         * Opens the file at [path] through its NIO file system provider (including zip or jimfs).
+         * Opens the file at [path], including paths from NIO providers such as zip or jimfs.
+         * Android checks the acquired descriptor for absolute paths on its built-in Linux file
+         * system that can be passed to the SDK without changing their filename bytes.
          * Returns a handle: close it once when finished.
          *
          * @throws IOException if the file cannot be opened or is not a regular file
@@ -285,10 +287,7 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
         @JvmStatic
         @RequiresApi(26)
         @Throws(IOException::class)
-        public fun open(path: Path): RandomAccessData {
-            if (Files.exists(path) && !Files.isRegularFile(path)) throw notRegular(path)
-            return openChannel(FileChannel.open(path, StandardOpenOption.READ))
-        }
+        public fun open(path: Path): RandomAccessData = openPlatformPath(path)
 
         /**
          * Only a regular file has a fixed range that can be read at positions.
@@ -304,6 +303,16 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
 }
 
 internal expect fun openLocalFile(file: File): RandomAccessData
+
+@RequiresApi(26)
+internal expect fun openPlatformPath(path: Path): RandomAccessData
+
+@RequiresApi(26)
+internal fun openNioPath(path: Path): RandomAccessData {
+    // Let the provider report missing or inaccessible paths. Reject a known FIFO before open.
+    if (Files.exists(path) && !Files.isRegularFile(path)) throw RandomAccessData.notRegular(path)
+    return RandomAccessData.openChannel(FileChannel.open(path, StandardOpenOption.READ))
+}
 
 internal fun openJvmFile(file: File): RandomAccessData {
     // A JVM pathname precheck rejects ordinary FIFOs before FileInputStream can wait for a writer.

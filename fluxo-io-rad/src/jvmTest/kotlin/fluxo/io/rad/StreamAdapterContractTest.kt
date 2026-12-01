@@ -2,6 +2,10 @@ package fluxo.io.rad
 
 import java.io.ByteArrayInputStream
 import java.io.EOFException
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ReadOnlyBufferException
+import java.nio.channels.FileChannel
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -12,6 +16,27 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 internal class StreamAdapterContractTest {
+    @Test
+    fun readOnlyDestinationDoesNotOpenAChannel() {
+        val file = File.createTempFile("rad-readonly", "tmp")
+        try {
+            file.writeBytes(byteArrayOf(57))
+            var opened = 0
+            ByteChannelFactoryRadAccessor(1) {
+                opened++
+                FileChannel.open(file.toPath())
+            }.use { rad ->
+                val destination = ByteBuffer.allocate(2).asReadOnlyBuffer()
+                assertFailsWith<ReadOnlyBufferException> { rad.read(destination, 0) }
+                assertEquals(0, destination.position())
+                assertEquals(-1, rad.read(destination, 1))
+                assertEquals(0, opened)
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test
     fun negativeCapacityFailsBeforeOpeningAStream() {
         assertFailsWith<IllegalArgumentException> {

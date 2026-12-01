@@ -63,6 +63,12 @@ internal class RadAccessLeaseTest {
                 this["Raf.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) }
                 this["Raf.readByte"] = { it.readByte(0) }
             }
+            StreamFactoryRad.StreamFactoryAccess(
+                StreamFactoryRad.ByteChannelFactory(file.length(), ::channel), maxPoolSize = 1,
+            ).closed().let {
+                this["StreamFactory.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) }
+                this["StreamFactory.read(buffer)"] = { it.read(ByteBuffer.allocate(1), 0) }
+            }
             AsyncFileChannelRad.AsyncFileChannelAccess(AsynchronousFileChannel.open(file.toPath()))
                 .closed()
                 .let { this["AsyncFileChannel.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) } }

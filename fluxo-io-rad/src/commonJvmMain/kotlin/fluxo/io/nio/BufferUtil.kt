@@ -344,3 +344,16 @@ internal inline fun ByteBuffer.readAtMost(maxLength: Long, read: (ByteBuffer) ->
         limitCompat(limit)
     }
 }
+
+/** Adapt an array-only source without copying when the destination exposes its array. */
+internal inline fun ByteBuffer.readViaArray(read: (ByteArray, Int, Int) -> Int): Int {
+    val start = position()
+    val length = remaining()
+    if (hasArray()) {
+        return read(array(), arrayOffset() + start, length).also {
+            if (it > 0) positionCompat(start + it)
+        }
+    }
+    val scratch = ByteArray(length)
+    return read(scratch, 0, length).also { if (it > 0) put(scratch, 0, it) }
+}

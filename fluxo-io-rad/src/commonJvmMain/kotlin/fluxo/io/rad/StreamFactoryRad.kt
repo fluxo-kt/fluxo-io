@@ -8,6 +8,8 @@ import fluxo.io.internal.RadHandle
 import fluxo.io.internal.SharedDataAccessor
 import fluxo.io.nio.clearCompat
 import fluxo.io.nio.limitCompat
+import fluxo.io.nio.readAtMost
+import fluxo.io.nio.readViaArray
 import fluxo.io.rad.StreamFactoryRad.StreamFactory
 import fluxo.io.rad.StreamFactoryRad.StreamFactoryAccess
 import fluxo.io.util.EMPTY_AUTO_CLOSEABLE_ARRAY
@@ -15,6 +17,7 @@ import fluxo.io.util.closeOnFailure
 import java.io.DataInput
 import java.io.InputStream
 import java.nio.ByteBuffer
+import java.nio.ReadOnlyBufferException
 import java.nio.channels.ReadableByteChannel
 import java.util.TreeMap
 import kotlin.math.min
@@ -53,6 +56,19 @@ private constructor(
         access: StreamFactoryAccess, globalPosition: Long, length: Long, owner: RadHandle?,
     ) = StreamFactoryRad(access, globalPosition, length, owner)
 
+    override fun read0(buffer: ByteBuffer, position: Long): Int {
+        val sourceSize = size
+        if (position < 0L) {
+            throw IndexOutOfBoundsException("srcPos=$position, srcLen=$sourceSize")
+        }
+        if (position >= sourceSize) return -1
+        return buffer.readAtMost(sourceSize - position) {
+            // Seeking a pooled stream can itself consume input, so validate before borrowing it.
+            if (it.isReadOnly) throw ReadOnlyBufferException()
+            access.read(it, offset + position)
+        }
+    }
+
     internal class StreamFactoryAccess(
         private val factory: StreamFactory<*>,
         private val maxPoolSize: Int,
@@ -77,9 +93,12 @@ private constructor(
         // blocks `close` (the drain just runs when the last read ends). The monitor only
         // guards the TreeMap.
         override fun read(bytes: ByteArray, position: Long, offset: Int, length: Int): Int =
-            withLease { readLeased(bytes, position, offset, length) }
+            withLease { readLeased(position) { it.read(bytes, offset, length) } }
 
-        private fun readLeased(bytes: ByteArray, position: Long, offset: Int, length: Int): Int {
+        internal fun read(buffer: ByteBuffer, position: Long): Int =
+            withLease { readLeased(position) { it.read(buffer) } }
+
+        private inline fun readLeased(position: Long, readInto: (PooledStream<*>) -> Int): Int {
             val pool = pool
             var streamOffset = 0L
             val stream = pool?.let {
@@ -92,7 +111,7 @@ private constructor(
 
             val read = stream.closeOnFailure {
                 stream.skipFully(position - streamOffset)
-                val count = stream.read(bytes, offset, length)
+                val count = readInto(stream)
                 if (count == 0) throw IOException("Blocking stream made no progress")
                 count
             }
@@ -156,6 +175,9 @@ private constructor(
          */
         @Throws(IOException::class)
         abstract fun read(buffer: ByteArray, offset: Int, length: Int): Int
+
+        open fun read(buffer: ByteBuffer): Int =
+            buffer.readViaArray { bytes, offset, length -> read(bytes, offset, length) }
 
         /**
          * Skips over and discards [length] bytes of data from this stream.
@@ -265,6 +287,8 @@ private constructor(
 
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
             api.read(ByteBuffer.wrap(buffer, offset, length))
+
+        override fun read(buffer: ByteBuffer): Int = api.read(buffer)
 
         override fun discardFully(length: Long) {
             val scratch = ByteBuffer.allocate(min(length, DEFAULT_BUFFER_SIZE.toLong()).toInt())

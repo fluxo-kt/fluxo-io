@@ -4,7 +4,8 @@ import fluxo.io.IOException
 import fluxo.io.nio.clearCompat
 import fluxo.io.nio.flipCompat
 import fluxo.io.nio.limitCompat
-import fluxo.io.nio.positionCompat
+import fluxo.io.nio.readAtMost
+import fluxo.io.nio.readViaArray
 import fluxo.io.nio.writeFully
 import fluxo.io.nio.releaseCompat
 import fluxo.io.rad.InputStreamFromRad
@@ -164,25 +165,9 @@ internal actual constructor(owner: RadHandle?) : RadHandle(owner) {
             return -1
         }
 
-        val pos = buffer.position()
-        val destLen = buffer.limit() - pos
-
-        // Use an existing array for HeapByteBuffer
-        if (buffer.hasArray()) {
-            // A heap buffer may be a slice of a larger array: index past its arrayOffset.
-            val read = read(buffer.array(), position, buffer.arrayOffset() + pos, destLen)
-            if (read > 0) {
-                buffer.positionCompat(pos + read)
-            }
-            return read
+        return buffer.readAtMost(srcLen - position) {
+            it.readViaArray { bytes, offset, length -> read(bytes, position, offset, length) }
         }
-
-        val bytes = ByteArray(min(destLen.toLong(), srcLen - position).toInt())
-        val read = read(bytes, position, 0, bytes.size)
-        if (read > 0) {
-            buffer.put(bytes, 0, read)
-        }
-        return read
     }
 
     @Blocking

@@ -32,6 +32,7 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 - NIO pathname admission rejects a known non-regular file from one attributes lookup. If the lookup cannot establish the file type, let the provider's open report the result.
 - `FileChannel`, `SeekableByteChannel` and `RandomAccessFile` views derive and validate their ranges from one size observation on the held source. Later truncation can end reads inside that range.
 - The `RandomAccessFile` adapter owns the file cursor. It serializes each seek and read across all handles and returns the underlying EOF immediately.
+- Stream factories validate a nonempty `ByteBuffer` destination before advancing a stream. A channel factory reads into that buffer directly. Array-only streams stage data only when the destination exposes no array.
 - An Android asset descriptor grants its declared range. Open regular files positionally on the granted descriptor. Pipes and sockets must have offset zero. Stop at a finite asset length and report early EOF. Unknown-length streams need actual EOF, so an input exactly at its budget needs one more read to distinguish EOF from overflow.
 - Android stream opens use an 8 MiB byte limit for heap materialization by default. Callers may supply an app-private directory and a per-open disk limit. A spool is unlinked before copying and stays alive through its open handle. Check reliable descriptor errors at actual EOF, independently of platform stream-wrapper behavior. Copying is blocking and checks interruption between reads.
 

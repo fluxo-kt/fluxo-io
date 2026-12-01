@@ -30,8 +30,9 @@ Workflow / release / verification-metadata traps live in
   nothing. Until measured, a default is a hypothesis listed in `ROADMAP.md`.
 - **Fix contract failures before tuning.** Preserve range, descriptor ownership
   and storage budgets on every fallback. Check seekability and progress
-  independently of size and skip counts. Before adding a native path, trace the
-  existing call to the OS and compare equivalent results and validation.
+  independently of size and skip counts. Keep implementation Kotlin-first.
+  Before adding a platform call or FFI, trace the existing call to the OS and
+  compare equivalent results and validation.
 - **The core has no dependencies; anything needing one is its own module**
   (as `:fluxo-io-rad-okio`). `kotlinx-coroutines` and `androidx-annotation` are
   `compileOnly`: consumers opt in.

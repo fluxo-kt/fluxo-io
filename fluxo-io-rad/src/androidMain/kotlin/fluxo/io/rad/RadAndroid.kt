@@ -9,10 +9,15 @@ import android.system.Os
 import android.system.OsConstants
 import fluxo.io.IOException
 import fluxo.io.internal.Blocking
+import fluxo.io.internal.IS_ANDROID
 import fluxo.io.util.closeOnFailure
 import java.io.ByteArrayOutputStream
+import java.io.Closeable
 import java.io.EOFException
 import java.io.File
+import java.io.FileDescriptor
+import java.io.FileInputStream
+import java.io.FileNotFoundException
 import java.io.InputStream
 import java.io.InterruptedIOException
 import java.io.OutputStream
@@ -22,6 +27,40 @@ import kotlin.math.min
 
 private const val HEAP_LIMIT = 8L * 1024 * 1024
 private const val UNKNOWN_LENGTH = -1L
+
+internal actual fun openLocalFile(file: File): RandomAccessData {
+    // Android host tests run on a JVM with stub SDK classes.
+    if (!IS_ANDROID) return openJvmFile(file)
+    val path = file.path
+    val fd = openPathDescriptor(path)
+    val descriptor = Closeable {
+        try {
+            Os.close(fd)
+        } catch (e: ErrnoException) {
+            throw IOException("Cannot close $path", e)
+        }
+    }
+    return descriptor.closeOnFailure {
+        val stat = inspectDescriptor(fd)
+        if (!OsConstants.S_ISREG(stat.st_mode)) throw RandomAccessData.notRegular(file)
+        // Android's FileInputStream(FileDescriptor) borrows the descriptor. Close the stream
+        // and its channel before releasing the raw descriptor under the last handle's lease.
+        FileInputStream(fd).closeOnFailure { stream ->
+            val size = stat.st_size
+            FileChannelRad(stream.channel, 0L, size, arrayOf(stream, descriptor), size)
+        }
+    }
+}
+
+private fun openPathDescriptor(path: String): FileDescriptor {
+    if ('\u0000' in path) throw FileNotFoundException("Invalid file path: $path")
+    return try {
+        // A FIFO can replace a checked pathname. O_NONBLOCK lets fstat reject it without a writer.
+        Os.open(path, OsConstants.O_RDONLY or OsConstants.O_CLOEXEC or OsConstants.O_NONBLOCK, 0)
+    } catch (e: ErrnoException) {
+        throw FileNotFoundException("$path: ${e.message}").apply { initCause(e) }
+    }
+}
 
 /**
  * Opens [pfd] for random-access reads and takes ownership of it: closing the last handle closes
@@ -92,11 +131,7 @@ private fun openDescriptor(
 ): RandomAccessData {
     require(maxBytes >= 0L) { "maxBytes must be nonnegative: $maxBytes" }
     val input = pfd.closeOnFailure {
-        val stat = try {
-            Os.fstat(pfd.fileDescriptor)
-        } catch (e: ErrnoException) {
-            throw IOException("Cannot inspect the Android descriptor", e)
-        }
+        val stat = inspectDescriptor(pfd.fileDescriptor)
         if (OsConstants.S_ISREG(stat.st_mode)) {
             return openRegularDescriptor(pfd, offset, length, stat.st_size)
         }
@@ -120,6 +155,12 @@ private fun openDescriptor(
         }
         FileChannelRad(channel, 0L, size, arrayOf(file), size)
     }
+}
+
+private fun inspectDescriptor(fd: FileDescriptor) = try {
+    Os.fstat(fd)
+} catch (e: ErrnoException) {
+    throw IOException("Cannot inspect the Android descriptor", e)
 }
 
 private fun openRegularDescriptor(

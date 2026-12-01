@@ -255,6 +255,9 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
         /**
          * Opens [file] for random-access reads. Returns a handle: close it once when finished.
          *
+         * Android checks the opened descriptor and rejects named pipes without waiting for a
+         * writer. Other JVMs check the path before opening it.
+         *
          * Reads are positional `FileChannel` reads, safe to run from many threads at once.
          * Memory mapping is not the default: a mapped file truncated by another process
          * fails reads with an `InternalError` instead of an [IOException]. Use
@@ -270,14 +273,10 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
         @Blocking
         @JvmStatic
         @Throws(IOException::class)
-        public fun open(file: File): RandomAccessData {
-            if (file.exists() && !file.isFile) throw notRegular(file)
-            return openChannel(FileInputStream(file).channel)
-        }
+        public fun open(file: File): RandomAccessData = openLocalFile(file)
 
         /**
-         * Opens the file at [path] for random-access reads; same as `open(path.toFile())`
-         * for the default file system, and works for any NIO file system provider (zip, jimfs).
+         * Opens the file at [path] through its NIO file system provider (including zip or jimfs).
          * Returns a handle: close it once when finished.
          *
          * @throws IOException if the file cannot be opened or is not a regular file
@@ -292,9 +291,7 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
         }
 
         /**
-         * Only a regular file has a fixed size to read at positions, as on every other target.
-         * Checked before opening: a FileChannel opens a directory, and opening a FIFO waits for
-         * a writer. A missing file is left to the open, whose exception names the cause.
+         * Only a regular file has a fixed range that can be read at positions.
          */
         // internal, not private: the @JvmStatic open() overloads would otherwise need
         // synthetic accessors (Lint SyntheticAccessor).
@@ -304,4 +301,13 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
         internal fun openChannel(channel: FileChannel): RandomAccessData =
             channel.closeOnFailure { RadFileChannelAccessor(it) }
     }
+}
+
+internal expect fun openLocalFile(file: File): RandomAccessData
+
+internal fun openJvmFile(file: File): RandomAccessData {
+    // A JVM pathname precheck rejects ordinary FIFOs before FileInputStream can wait for a writer.
+    // The path can still change before open. Let the open diagnose missing and inaccessible files.
+    if (file.exists() && !file.isFile) throw RandomAccessData.notRegular(file)
+    return RandomAccessData.openChannel(FileInputStream(file).channel)
 }

@@ -6,7 +6,7 @@ The contract in [`docs/spec/random-access-data.md`](docs/spec/random-access-data
 is written so that ports can pass the same case table.
 
 * Native TypeScript/JavaScript, across runtimes (Node, Bun, Deno, browsers).
-* Rust, including Rust compiled to WASM/WASI.
+* Rust, including Rust compiled to WASM/WASI. See the [Rust random-access I/O research report](docs/rust-random-access-io.md).
 
 ## Plan
 

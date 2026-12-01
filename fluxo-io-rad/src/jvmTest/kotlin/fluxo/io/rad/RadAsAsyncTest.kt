@@ -129,7 +129,8 @@ internal class RadAsAsyncTest {
     /** Slices read relative to their start; a share outlives the adapter it came from. */
     @Test
     fun adapterSlicesAndSharesFollowTheWrappedHandle() = runBlocking {
-        val async = RadByteArrayAccessor(DATA).asAsync(Dispatchers.IO)
+        // An in-memory read can settle inline before the caller's continuation suspends.
+        val async = RadByteArrayAccessor(DATA).asAsync(Dispatchers.Unconfined)
         val out = ByteArray(3)
         assertEquals(3, async.slice(5, 8).readFully(out, position = 2))
         assertEquals(listOf<Byte>(7, 8, 9), out.toList())

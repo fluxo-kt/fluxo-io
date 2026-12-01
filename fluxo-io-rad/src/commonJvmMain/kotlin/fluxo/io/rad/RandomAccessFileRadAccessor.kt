@@ -6,7 +6,6 @@ package fluxo.io.rad
 
 import fluxo.io.internal.Blocking
 import fluxo.io.util.closeOnFailure
-import fluxo.io.util.checkOffsetAndCount
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.RandomAccessFile
@@ -18,8 +17,8 @@ import java.io.RandomAccessFile
  * **WARNING: Remember to close the [RandomAccessData] when finished
  * to properly release resources!*
  *
- * **WARNING:
- * This implementation uses [synchronized] blocks to ensure thread safety!*
+ * Hand over exclusive use of the file cursor. Reads through the same data and its shared handles
+ * are serialized, and closing the last handle releases the file.
  *
  * @param data the underlying [RandomAccessFile]
  * @param offset the offset of the section
@@ -33,10 +32,9 @@ public fun RandomAccessFileRadAccessor(
     offset: Long = 0L,
     size: Long = -1L,
 ): RandomAccessData {
-    val dataLength = data.length()
-    val size0 = if (size == -1L) dataLength - offset else size
-    checkOffsetAndCount(dataLength, offset, size0)
-    return RandomAccessFileRad(data, offset = offset, size = size0)
+    val sourceSize = data.length()
+    val length = if (size == -1L) sourceSize - offset else size
+    return RandomAccessFileRad(data, offset, length, sourceSize)
 }
 
 /**

@@ -55,7 +55,8 @@ internal class RadAccessLeaseTest {
                 this["Seekable.read(buffer)"] = { it.read(ByteBuffer.allocate(1), 0) }
             }
             // These own their resource, so a missing lease fails with the resource's own error.
-            RandomAccessFileRad.RafAccess(RandomAccessFile(file, "r")).closed().let {
+            val raf = RandomAccessFile(file, "r")
+            RandomAccessFileRad.RafAccess(raf, raf.length()).closed().let {
                 this["Raf.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) }
                 this["Raf.readByte"] = { it.readByte(0) }
             }

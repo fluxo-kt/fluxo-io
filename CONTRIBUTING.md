@@ -9,6 +9,10 @@ as readable as possible.
 Please also make sure your code is ready by running:<br>
 `./gradlew build` (what CI runs; `check` alone skips the common-metadata compilation that catches expect/actual mismatches).
 
+For Android descriptor changes, connect a device and run
+`./gradlew :fluxo-io-rad:connectedAndroidDeviceTest`. This exercises real asset
+ranges, pipes, and descriptor cleanup. JVM and Android host tests use SDK stubs.
+
 - If updated dependencies, don't forget to call `./gradlew dependencyGuardBaseline`
 
 - Get working code on a personal branch with all tests before you submit a PR.

@@ -82,6 +82,7 @@ kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.re
 # https://developer.android.com/jetpack/androidx/releases/annotation
 # https://mvnrepository.com/artifact/androidx.annotation/annotation
 androidx-annotation = { module = "androidx.annotation:annotation", version = "1.11.0" }
+androidx-test-runner = { module = "androidx.test:runner", version = "1.7.0" }
 
 # https://mvnrepository.com/artifact/org.jetbrains/annotations
 jetbrains-annotation = { module = "org.jetbrains:annotations", version = "26.1.0" }

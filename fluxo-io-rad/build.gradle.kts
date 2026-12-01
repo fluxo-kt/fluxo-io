@@ -141,8 +141,24 @@ tasks.matching { it.name == "wasmWasiNodeTest" }.configureEach {
     }
 }
 
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>()
+    .matching { it.name == "compileAndroidDeviceTest" }
+    .configureEach {
+        // D8 rewrites test APK metadata and can reject the experimental test language level.
+        val language = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.fromVersion(
+            libs.versions.kotlinLangVersion.get(),
+        )
+        compilerOptions.languageVersion.set(language)
+        compilerOptions.apiVersion.set(language)
+        compilerOptions.progressiveMode.set(false)
+    }
+
 kotlin {
     android {
+        // Host tests use SDK stubs and cannot exercise real ParcelFileDescriptor semantics.
+        withDeviceTest {
+            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        }
         optimization {
             consumerKeepRules.apply {
                 publish = true
@@ -154,6 +170,13 @@ kotlin {
     // `matching`, not `named`: a KMP_TARGETS filter can leave either source set out.
     sourceSets.matching { it.name == "androidMain" }.configureEach {
         dependsOn(sourceSets.getByName("commonJvmMain"))
+    }
+    sourceSets.matching { it.name == "androidDeviceTest" }.configureEach {
+        dependencies {
+            implementation(libs.kotlin.test.junit)
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.annotation)
+        }
     }
     // Node's async fs and Blob reads complete on the event loop, so their tests must suspend;
     // runTest returns the Promise the JS test runners wait for.

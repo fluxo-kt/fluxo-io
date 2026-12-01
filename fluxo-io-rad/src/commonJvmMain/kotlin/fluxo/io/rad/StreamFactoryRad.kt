@@ -197,7 +197,9 @@ private constructor(
                     discardFully(toSkip)
                     return
                 }
-                if (skipped < 0 || skipped > toSkip) throw IOException("Invalid skip count: $skipped")
+                if (skipped !in 0L..toSkip) {
+                    throw IOException("Invalid skip count: $skipped")
+                }
                 toSkip -= skipped
             }
         }
@@ -212,9 +214,13 @@ private constructor(
             while (remaining > 0) {
                 val requested = min(remaining, capacity.toLong()).toInt()
                 val count = read(requested)
-                if (count < 0) throw EOFException("End of stream with $remaining bytes left to skip")
-                if (count == 0) throw IOException("Blocking stream made no progress while skipping")
-                if (count > requested) throw IOException("Invalid discard read count: $count")
+                if (count !in 1..requested) {
+                    throw when (count) {
+                        -1 -> EOFException("End of stream with $remaining bytes left to skip")
+                        0 -> IOException("Blocking stream made no progress while skipping")
+                        else -> IOException("Invalid discard read count: $count")
+                    }
+                }
                 remaining -= count
             }
         }

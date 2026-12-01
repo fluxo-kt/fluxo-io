@@ -83,7 +83,9 @@ public fun RandomAccessData.Companion.open(
 public fun RandomAccessData.Companion.open(
     afd: AssetFileDescriptor, cacheDirectory: File, maxBytes: Long,
 ): RandomAccessData =
-    openDescriptor(afd.parcelFileDescriptor, afd.startOffset, afd.declaredLength, cacheDirectory, maxBytes)
+    openDescriptor(
+        afd.parcelFileDescriptor, afd.startOffset, afd.declaredLength, cacheDirectory, maxBytes,
+    )
 
 private fun openDescriptor(
     pfd: ParcelFileDescriptor, offset: Long, length: Long, cacheDirectory: File?, maxBytes: Long,
@@ -95,23 +97,10 @@ private fun openDescriptor(
         } catch (e: ErrnoException) {
             throw IOException("Cannot inspect the Android descriptor", e)
         }
-        // The raw descriptor stream preserves absolute file positions and owns the PFD.
-        // An asset stream's channel can report a range-relative size on newer Android.
         if (OsConstants.S_ISREG(stat.st_mode)) {
-            val size = if (length == UNKNOWN_LENGTH) stat.st_size - offset else length
-            if (offset < 0 || offset > stat.st_size || size < 0 || size > stat.st_size - offset) {
-                throw IOException("Invalid asset range: offset=$offset, length=$length, size=${stat.st_size}")
-            }
-            val stream = ParcelFileDescriptor.AutoCloseInputStream(pfd)
-            return FileChannelRad(stream.channel, offset, size, arrayOf(stream), stat.st_size)
+            return openRegularDescriptor(pfd, offset, length, stat.st_size)
         }
-        if (!OsConstants.S_ISFIFO(stat.st_mode) && !OsConstants.S_ISSOCK(stat.st_mode)) {
-            throw IOException("Expected a regular file, pipe or socket")
-        }
-        if (offset != 0L || length < UNKNOWN_LENGTH) {
-            throw IOException("Unsupported stream asset range: offset=$offset, length=$length")
-        }
-        if (length > maxBytes) throw copyLimit(maxBytes)
+        validateStreamRange(stat.st_mode, offset, length, maxBytes)
         ParcelFileDescriptor.AutoCloseInputStream(pfd)
     }
 
@@ -126,9 +115,36 @@ private fun openDescriptor(
     val file = input.closeOnFailure { openUnlinkedSpool(cacheDirectory) }
     return file.closeOnFailure {
         val channel = it.channel
-        val size = input.use { source -> copyRange(source, Channels.newOutputStream(channel), length, maxBytes) }
+        val size = input.use { source ->
+            copyRange(source, Channels.newOutputStream(channel), length, maxBytes)
+        }
         FileChannelRad(channel, 0L, size, arrayOf(file), size)
     }
+}
+
+private fun openRegularDescriptor(
+    pfd: ParcelFileDescriptor, offset: Long, length: Long, fullSize: Long,
+): RandomAccessData {
+    val size = if (length == UNKNOWN_LENGTH) fullSize - offset else length
+    if (offset !in 0L..fullSize || size !in 0L..(fullSize - offset)) {
+        throw IOException("Invalid asset range: offset=$offset, length=$length, size=$fullSize")
+    }
+    // The raw descriptor stream owns the PFD and keeps absolute offsets. An asset stream's
+    // channel can report range-relative size on newer Android.
+    val stream = ParcelFileDescriptor.AutoCloseInputStream(pfd)
+    return FileChannelRad(stream.channel, offset, size, arrayOf(stream), fullSize)
+}
+
+private fun validateStreamRange(mode: Int, offset: Long, length: Long, maxBytes: Long) {
+    val failure = when {
+        !OsConstants.S_ISFIFO(mode) && !OsConstants.S_ISSOCK(mode) ->
+            IOException("Expected a regular file, pipe or socket")
+        offset != 0L || length < UNKNOWN_LENGTH ->
+            IOException("Unsupported stream asset range: offset=$offset, length=$length")
+        length > maxBytes -> copyLimit(maxBytes)
+        else -> return
+    }
+    throw failure
 }
 
 private class HeapCopy(capacity: Int) : ByteArrayOutputStream(capacity) {
@@ -146,33 +162,46 @@ private fun openUnlinkedSpool(directory: File): RandomAccessFile {
             it
         }
     } catch (e: Throwable) {
-        if (!path.delete() && path.exists()) e.addSuppressed(IOException("Cannot remove the spool file"))
+        if (!path.delete() && path.exists()) {
+            e.addSuppressed(IOException("Cannot remove the spool file"))
+        }
         throw e
     }
 }
 
-private fun copyRange(input: InputStream, output: OutputStream, length: Long, maxBytes: Long): Long {
+private fun copyRange(
+    input: InputStream, output: OutputStream, length: Long, maxBytes: Long,
+): Long {
     val target = if (length == UNKNOWN_LENGTH) maxBytes else length
     val scratch = ByteArray(min(target, DEFAULT_BUFFER_SIZE.toLong()).toInt())
     var copied = 0L
     while (copied < target) {
-        if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Descriptor copy interrupted")
+        checkCopyInterrupted()
         val count = input.read(scratch, 0, min(scratch.size.toLong(), target - copied).toInt())
-        if (count < 0) {
-            if (length != UNKNOWN_LENGTH) throw EOFException("Asset ended after $copied of $length bytes")
-            return copied
+        if (count <= 0) {
+            if (count < 0 && length == UNKNOWN_LENGTH) return copied
+            throw if (count < 0) {
+                EOFException("Asset ended after $copied of $length bytes")
+            } else {
+                IOException("Descriptor copy made no progress")
+            }
         }
-        if (count == 0) throw IOException("Descriptor copy made no progress")
         output.write(scratch, 0, count)
         copied += count
     }
     // A finite asset ends at its declared range, even if its producer keeps writing.
     // An unknown-length stream needs one EOF check to distinguish exact fit from overflow.
     if (length == UNKNOWN_LENGTH) {
-        if (Thread.currentThread().isInterrupted) throw InterruptedIOException("Descriptor copy interrupted")
+        checkCopyInterrupted()
         if (input.read() != -1) throw copyLimit(maxBytes)
     }
     return copied
+}
+
+private fun checkCopyInterrupted() {
+    if (Thread.currentThread().isInterrupted) {
+        throw InterruptedIOException("Descriptor copy interrupted")
+    }
 }
 
 private fun copyLimit(maxBytes: Long): IOException =

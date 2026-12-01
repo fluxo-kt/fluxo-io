@@ -2,8 +2,13 @@ package fluxo.io.rad
 
 import java.io.ByteArrayInputStream
 import java.io.EOFException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import org.junit.Test
 
 internal class StreamAdapterContractTest {
@@ -23,6 +28,37 @@ internal class StreamAdapterContractTest {
         }.use { rad ->
             assertEquals(4, rad.readByteAt(3))
             assertFailsWith<EOFException> { rad.readByteAt(5) }
+        }
+    }
+
+    @Test
+    fun evictionDoesNotHoldThePoolLockWhileClosingAStream() {
+        val first = AtomicBoolean(true)
+        val evictionStarted = CountDownLatch(1)
+        val finishEviction = CountDownLatch(1)
+        val workers = Executors.newFixedThreadPool(2)
+        val rad = StreamFactoryRadAccessor(8, maxPoolSize = 1) {
+            val waitOnClose = first.getAndSet(false)
+            object : ByteArrayInputStream(ByteArray(8) { it.toByte() }) {
+                override fun close() {
+                    if (waitOnClose) {
+                        evictionStarted.countDown()
+                        finishEviction.await()
+                    }
+                }
+            }
+        }
+        try {
+            assertEquals(5, rad.readByteAt(5))
+            val evict = workers.submit<Int> { rad.readByteAt(0) }
+            assertTrue(evictionStarted.await(5, TimeUnit.SECONDS))
+            assertEquals(1, workers.submit<Int> { rad.readByteAt(1) }.get(5, TimeUnit.SECONDS))
+            finishEviction.countDown()
+            assertEquals(0, evict.get(5, TimeUnit.SECONDS))
+        } finally {
+            finishEviction.countDown()
+            rad.close()
+            workers.shutdownNow()
         }
     }
 

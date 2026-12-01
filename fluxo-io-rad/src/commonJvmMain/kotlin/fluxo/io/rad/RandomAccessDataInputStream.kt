@@ -2,6 +2,7 @@ package fluxo.io.rad
 
 import fluxo.io.IOException
 import fluxo.io.util.MAX_INT_LONG
+import fluxo.io.util.checkOffsetAndCount
 import fluxo.io.util.normIn
 import java.io.InputStream
 import javax.annotation.concurrent.NotThreadSafe
@@ -48,9 +49,7 @@ internal class RandomAccessDataInputStream(
     @Throws(IOException::class)
     override fun read(b: ByteArray, off: Int, len: Int): Int {
         // Java validates even at EOF. RAD's clamping and EOF rules apply only after this check.
-        if (off < 0 || len < 0 || off > b.size - len) {
-            throw IndexOutOfBoundsException("offset=$off, length=$len, buffer size=${b.size}")
-        }
+        checkOffsetAndCount(b.size, off, len)
         if (len == 0) {
             return 0
         }

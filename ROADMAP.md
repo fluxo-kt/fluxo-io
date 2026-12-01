@@ -26,15 +26,15 @@ triggers. None is a prerequisite for fixing the current read paths.
 
 | Task | Failure and completion condition |
 |---|---|
-| [ ] Validate stream-pool capacity | A negative `maxPoolSize` makes eviction loop even after the map empties. Reject it in the shared constructor before opening a stream. Zero keeps no idle streams. |
-| [ ] Recover progress after zero skip | `skipFully` currently guesses EOF after three zero skips. On a blocking stream, a discard read must advance or establish EOF. Reject invalid skip counts. Cover a readable zero-skip stream, genuine truncation and a partial skip. |
-| [ ] Define channel readiness | For a nonblocking channel, zero can be temporary. Make the stream factory's blocking requirement explicit and keep finite failure on an unsupported zero-progress path. A readiness-aware API is a separate choice for a caller that can resume it. |
-| [ ] Remove stream cleanup from the pool lock | Detach victims and restore the idle bound under the lock, then close outside it under the lease. A stalled or throwing close must neither block unrelated pool access nor leave extra idle entries or unclosed victims. |
-| [ ] Separate the idle and active stream budgets | The cap governs retained idle streams. Concurrent misses can open more. Document the distinction and only add admission control if the caller needs a total limit and can tolerate waiting or rejection. |
-| [ ] Honor Android streaming asset ranges | The raw heap fallback ignores `startOffset` and `declaredLength`. Return exactly a finite asset range, fail on premature EOF and reject an offset the source cannot supply. A finite pipe range must finish without waiting for unrelated bytes after it. |
-| [ ] Bound Android materialization | Replace unbounded `readBytes()` on descriptor input with explicit heap and disk limits. Use bounded heap for small data, a quota-bounded app-private spool where random access is needed, and keep forward-only consumers on the provider stream. Cover overflow, cleanup, cancellation limits and provider failure. |
-| [ ] Classify the held Android descriptor | A negative `statSize` can mean a stat failure. Keep the original descriptor and distinguish capability, type, size and failure. Test regular files, bounded assets, pipes, sockets where supported and reliable peer errors on Android. Host conformance does not exercise these paths. |
-| [ ] Enforce Java stream argument rules | `InputStream.read` currently short-circuits zero-length and EOF before validating all arguments. Invalid arguments must throw without touching the source, including at EOF. Valid empty reads return zero. Preserve the underlying RAD EOF convention. |
+| [x] Validate stream-pool capacity | Reject a negative limit before creating a stream. Zero disables pooling. |
+| [x] Recover progress after zero skip | A bounded discard read establishes progress or EOF. Reuse one scratch buffer per discard. |
+| [x] Define blocking channel readiness | A positive read that returns zero fails at the adapter. A readiness-aware API remains conditional on a caller that can resume it. |
+| [x] Remove stream cleanup from the pool lock | Restore the idle bound before closing the evicted stream. A concurrent read proceeds while that close is stalled. |
+| [x] Document the idle-stream limit | The cap bounds retained idle streams. Add active-stream admission only if a caller needs a total cap and can tolerate waiting or rejection. |
+| [x] Honor Android streaming asset ranges | A finite pipe or socket returns only its declared bytes, even while the producer remains open. Early EOF and unsupported nonzero offsets fail. |
+| [x] Bound Android materialization | Default to an 8 MiB heap copy limit. An explicit app-private spool has a per-open byte limit and is unlinked before copying. Forward-only callers can keep the provider stream. |
+| [x] Classify the held Android descriptor | Use `fstat` on the held descriptor. Regular files stay positional. At actual EOF, use reliable peer status even on runtimes whose stream wrapper omits it. |
+| [x] Enforce Java stream argument rules | Invalid ranges throw before I/O, including at EOF. Valid empty reads return zero. RAD keeps its separate positional EOF rule. |
 | [ ] Clarify async offloading and lifetime | A context interceptor can dispatch inline. Preserve one dispatch per blocking operation, document the current caller obligation and test any stricter adapter on queued, running and cancelled work. Specify when buffers are reusable, separately from cancelling a wait or closing a handle. |
 | [ ] Preserve independent handles under interrupt | Interrupting a positional `FileChannel` read can close the channel used by other handles. Keep serialized `RandomAccessFile` as a viable JVM option. Compare Android `Os.pread` against the real cancellation and descriptor-lifetime contract before changing defaults. |
 | [ ] Validate the opened object | JVM pathname prechecks can race replacement before open. Preserve nonblocking FIFO rejection. On Android evaluate the existing Kotlin/Native pattern through SDK calls: nonblocking open, then inspect the held descriptor. Keep NIO provider semantics on the generic JVM route. |
@@ -211,12 +211,12 @@ capability. External dependencies belong in separate modules.
 
 ## Verification gaps
 
-- [ ] Add Android device evidence for provider and asset behavior. The JVM
-  stream fixtures exercise shared implementations but cannot prove descriptor
-  classification, finite pipe bounds, ownership or peer errors.
-- [ ] Keep zero-progress fault injection separate from a valid zero skip.
-  `RadNoProgressTest` exercises broken bulk progress. It does not cover
-  a stream that returns zero from `skip()` and readable data from `read()`.
+- [x] Exercise descriptor opens on Android API 23 and 30 with regular files,
+  bounded pipes and sockets, a reliable peer error, interruption and spool
+  overflow. Compile and lint against the API 21 floor.
+- [x] Keep zero-progress fault injection separate from valid zero skip.
+  `RadNoProgressTest` rejects stalled reads. `StreamAdapterContractTest` covers
+  a stream that can supply bytes after a zero skip.
 
 ### Triggered modernization
 

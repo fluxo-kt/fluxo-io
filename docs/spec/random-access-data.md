@@ -5,7 +5,7 @@ The executable form is `conformance-test/src/commonMain/kotlin/fluxo/io/rad/RadC
 
 ## Model
 
-- **Data** is an immutable byte range `[0, size)`.
+- **Data** is a read-only view over a fixed logical range `[0, size)`. The view does not freeze the backing bytes. Callers that need a consistent snapshot must supply stable backing.
 - A **handle** is what a factory or `share()` returns. It holds one ownership of the underlying resource and must be closed once. The resource is released when its last handle is closed.
 - A **slice** (`slice(position, length)`) is a view of a sub-range of a handle or of another slice. It copies nothing, owns nothing, and closing it does nothing. It reads only while the handle it came from is open.
 - `share()` returns a new handle over the same range; it keeps the data readable after the original closes.
@@ -22,7 +22,7 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 | `readAllBytes()` | the whole range |
 
 - A negative position, a `position > size` for `readFrom`, a negative `maxLength`, or an `offset` outside `[0, buffer.size]` is a bounds error. Positions that do not fit 32 bits behave by their 64-bit value, never truncated.
-- A rejected call writes nothing into the caller's buffer, and a read never writes past the bytes it reports.
+- Bounds errors leave the buffer untouched. A successful read writes only the bytes it reports. If a later read fails during `readFully`, the buffer can already contain the prefix copied by earlier reads.
 - A read or transfer that makes no progress (the source returns 0 bytes, or the target accepts none) fails with an I/O error instead of retrying.
 
 ## Slices

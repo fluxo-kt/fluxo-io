@@ -20,6 +20,8 @@ import java.util.TreeMap
 import kotlin.math.min
 import javax.annotation.concurrent.ThreadSafe
 
+// FIXME: Use own BufferedInputStream heir to gain better random access performance?
+
 /**
  * [RandomAccessData] implementation backed by a [StreamFactory] ([InputStream], [DataInput], etc.).
  * It provides random data access by creating a dynamic pool of data streams.

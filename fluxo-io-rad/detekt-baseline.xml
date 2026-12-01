@@ -3,8 +3,5 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>AbstractClassCanBeConcreteClass:AbstractRandomAccessDataTest.kt:AbstractRandomAccessDataTest$AbstractRandomAccessDataTest</ID>
-    <ID>ForbiddenComment:AsyncFileChannelRad.kt:// TODO: Avoid runBlocking usage, block without coroutine suspension (use Semaphore?)</ID>
-    <ID>ForbiddenComment:RandomAccessFileRad.kt:// TODO: Try to avoiding the excessive `filePointer` usages.</ID>
-    <ID>ForbiddenComment:ReflectionUtils.kt:// TODO: Complex search as for dynamic methods ?</ID>
   </CurrentIssues>
 </SmellBaseline>

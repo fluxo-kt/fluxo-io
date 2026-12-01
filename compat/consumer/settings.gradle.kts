@@ -13,7 +13,13 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
-        mavenLocal()
+        // A missing freshly published variant must fail even if Central has the same version.
+        exclusiveContent {
+            forRepository { mavenLocal() }
+            filter {
+                includeModuleByRegex("io\\.github\\.fluxo-kt", "fluxo-io(?:-.*)?")
+            }
+        }
         mavenCentral()
     }
 }

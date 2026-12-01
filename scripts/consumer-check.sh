@@ -16,25 +16,32 @@ case "$kotlin" in
   *) floor="${kotlin%.*}.0" ;;
 esac
 
-# An unsigned local build must never reach the real ~/.m2: any project on this machine that
-# resolves mavenLocal() would take it instead of the published artifact. Gradle reads
-# maven.repo.local for both publishing and mavenLocal() resolution.
-local_m2="$PWD/build/consumer-check-m2"
+# A fresh repository makes a missing artifact fail even if another run published its version.
+# The consumer also needs fresh Kotlin incremental state when the same version changes.
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/fluxo-io-consumer.XXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+local_m2="$scratch/m2"
 ./gradlew publishToMavenLocal --no-configuration-cache "-Dmaven.repo.local=$local_m2" "$@"
 
 repo="$local_m2/io/github/fluxo-kt"
-modules=$(find "$repo" -path "*/fluxo-io-rad*/$version/*.module")
-test -n "$modules"
+metadata="$repo/fluxo-io-rad/$version/fluxo-io-rad-$version.module"
+if [ ! -f "$metadata" ]; then
+  echo "consumer-check: publishToMavenLocal did not produce $metadata" >&2
+  exit 1
+fi
 # A pre-release coordinate in published metadata would force consumers onto a Beta/RC
 # toolchain library; Kotlin-built klibs otherwise stay consumable by the floor compiler.
 # Dependency versions are rich objects ("version": {"requires": "…"}), so every key is matched.
-if grep -E -n '"(version|requires|strictly|prefers)": *"[^"]*-(Beta|RC|dev|M)[0-9]*"' $modules; then
+if grep -rEn --include='*.module' '"(version|requires|strictly|prefers)": *"[^"]*-(Beta|RC|dev|M)[0-9]*"' "$repo"; then
   echo "consumer-check: published metadata references a pre-release dependency" >&2
   exit 1
+else
+  code=$?
+  [ "$code" -eq 1 ] || exit "$code"
 fi
 
-# The library changes under one version string, and the consumer's Kotlin incremental caches do
-# not survive that (Kotlin/Wasm linking failed with an internal compiler error), so start clean.
-rm -rf compat/consumer/build compat/consumer/.kotlin
+consumer="$scratch/consumer"
+mkdir "$consumer"
+cp -R compat/consumer/build.gradle.kts compat/consumer/settings.gradle.kts compat/consumer/src "$consumer"
 # The yarn lock store is bookkeeping for a committed lock file; this throwaway consumer has none.
-./gradlew -p compat/consumer check -x kotlinStoreYarnLock "-Dmaven.repo.local=$local_m2" -PfluxoIoVersion="$version" -PconsumerKotlin="$floor"
+./gradlew -p "$consumer" check -x kotlinStoreYarnLock "-Dmaven.repo.local=$local_m2" -PfluxoIoVersion="$version" -PconsumerKotlin="$floor"

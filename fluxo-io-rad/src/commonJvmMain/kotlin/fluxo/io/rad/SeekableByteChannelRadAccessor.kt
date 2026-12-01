@@ -7,7 +7,6 @@ package fluxo.io.rad
 import androidx.annotation.RequiresApi
 import fluxo.io.internal.Blocking
 import fluxo.io.util.closeOnFailure
-import fluxo.io.util.checkOffsetAndCount
 import java.io.File
 import java.io.FileDescriptor
 import java.io.FileInputStream
@@ -41,10 +40,10 @@ public fun RadSeekableByteChannelAccessor(
     size: Long = -1L,
     vararg resources: AutoCloseable = arrayOf(data),
 ): RandomAccessData {
-    val dataLength = data.size()
-    val size0 = if (size == -1L) dataLength - offset else size
-    checkOffsetAndCount(dataLength, offset, size0)
-    return SeekableByteChannelRad(data, offset = offset, size = size0, resources = resources)
+    // Both the view and its range check must see the same size if the backing file shrinks.
+    val sourceSize = data.size()
+    val length = if (size == -1L) sourceSize - offset else size
+    return SeekableByteChannelRad(data, offset, length, resources, sourceSize)
 }
 
 /**

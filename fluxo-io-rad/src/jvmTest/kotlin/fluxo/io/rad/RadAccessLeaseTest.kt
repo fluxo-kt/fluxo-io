@@ -50,7 +50,10 @@ internal class RadAccessLeaseTest {
                 this["ByteBuffer.read(buffer)"] = { it.read(ByteBuffer.allocate(1), 0) }
                 this["ByteBuffer.transferTo"] = { it.transferTo(0, 1, sink()) }
             }
-            SeekableByteChannelRad.SeekableChannelAccess(channel(), emptyArray()).closed().let {
+            val seekable = channel()
+            SeekableByteChannelRad.SeekableChannelAccess(
+                seekable, emptyArray(), seekable.size(),
+            ).closed().let {
                 this["Seekable.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) }
                 this["Seekable.read(buffer)"] = { it.read(ByteBuffer.allocate(1), 0) }
             }

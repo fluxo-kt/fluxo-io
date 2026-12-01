@@ -44,7 +44,8 @@ private constructor(
         offset: Long,
         size: Long,
         resources: Array<out AutoCloseable>,
-    ) : this(SeekableChannelAccess(channel, resources), offset, size)
+        sourceSize: Long,
+    ) : this(SeekableChannelAccess(channel, resources, sourceSize), offset, size)
 
 
     override val hasNativeBufferRead: Boolean get() = true
@@ -69,11 +70,10 @@ private constructor(
     internal class SeekableChannelAccess(
         private val api: SeekableByteChannel,
         resources: Array<out AutoCloseable>,
+        override val size: Long,
     ) : SharedDataAccessor(resources) {
 
         private val monitor = Any()
-
-        override val size: Long = api.size()
 
         // The monitor serialises seek+read on the shared channel position; the lease keeps the
         // channel open until the read ends.

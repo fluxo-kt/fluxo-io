@@ -30,7 +30,8 @@ private constructor(access: FileChannelAccess, offset: Long, size: Long, owner: 
         offset: Long,
         size: Long,
         resources: Array<out AutoCloseable>,
-    ) : this(FileChannelAccess(channel, resources), offset, size)
+        sourceSize: Long = channel.size(),
+    ) : this(FileChannelAccess(channel, resources, sourceSize), offset, size)
 
 
     override fun view0(
@@ -84,9 +85,8 @@ private constructor(access: FileChannelAccess, offset: Long, size: Long, owner: 
     internal class FileChannelAccess(
         private val api: FileChannel,
         resources: Array<out AutoCloseable>,
+        override val size: Long = api.size(),
     ) : SharedDataAccessor(resources) {
-
-        override val size: Long = api.size()
 
         @Throws(IOException::class)
         override fun read(bytes: ByteArray, position: Long, offset: Int, length: Int): Int =

@@ -1,6 +1,8 @@
 package fluxo.io.rad
 
+import fluxo.io.JAVA_9_PLUS
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.EOFException
 import java.io.File
 import java.io.RandomAccessFile
@@ -11,6 +13,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -124,6 +127,64 @@ internal class StreamAdapterContractTest {
                 assertFailsWith<IndexOutOfBoundsException> { stream.read(destination, 2, 0) }
                 assertEquals(0, stream.read(destination, 1, 0))
                 assertEquals(-1, stream.read(destination, 0, 1))
+            }
+        }
+    }
+
+    @Test
+    fun streamCursorAndMarkAreIndependentAndRelativeToTheSlice() {
+        RadByteArrayAccessor(byteArrayOf(91, 13, -1, 43, 69, 94)).use { rad ->
+            val view = rad.slice(1, 5).slice(1, 3)
+            val first = view.asInputStream()
+            val second = view.asInputStream()
+
+            assertTrue(first.markSupported())
+            assertEquals(3, first.available())
+            assertEquals(0L, first.skip(-1))
+            assertEquals(0L, first.skip(0))
+            assertEquals(255, first.read())
+            first.mark(0)
+            assertEquals(1L, first.skip(1))
+            assertEquals(69, first.read())
+            assertEquals(-1, first.read())
+            assertEquals(-1, first.read())
+            first.reset()
+            assertEquals(43, first.read())
+            assertEquals(1L, first.skip(Long.MAX_VALUE))
+            assertEquals(0L, first.skip(1))
+            assertEquals(0, first.available())
+            assertEquals(255, second.read())
+            assertEquals(-1, view.slice(1, 0).asInputStream().read())
+        }
+    }
+
+    @Test
+    fun streamBulkReadsRespectDestinationAndSliceBounds() {
+        RadByteArrayAccessor(byteArrayOf(91, 13, -1, 43, 69, 94)).use { rad ->
+            val stream = rad.slice(1, 4).asInputStream()
+            val destination = ByteArray(7) { 75 }
+            assertEquals(0, stream.read(destination, 1, 0))
+            assertEquals(1L, stream.skip(1))
+            assertEquals(1, stream.read(destination, 2, 1))
+            assertEquals(2, stream.read(destination, 3, 4))
+            assertContentEquals(byteArrayOf(75, 75, -1, 43, 69, 75, 75), destination)
+            assertEquals(-1, stream.read(destination))
+        }
+    }
+
+    @Test
+    fun streamBulkConsumersReadOnlyTheView() {
+        val expected = byteArrayOf(13, -1, 43)
+        RadByteArrayAccessor(byteArrayOf(91, 13, -1, 43, 69)).use { rad ->
+            val view = rad.slice(1, 3)
+            assertContentEquals(expected, view.asInputStream().readBytes())
+            // These Java InputStream implementations use the adapter's virtual read methods.
+            if (JAVA_9_PLUS) {
+                assertContentEquals(expected, view.asInputStream().readAllBytes())
+                assertContentEquals(expected, view.asInputStream().readNBytes(5))
+                val sink = ByteArrayOutputStream()
+                assertEquals(3L, view.asInputStream().transferTo(sink))
+                assertContentEquals(expected, sink.toByteArray())
             }
         }
     }

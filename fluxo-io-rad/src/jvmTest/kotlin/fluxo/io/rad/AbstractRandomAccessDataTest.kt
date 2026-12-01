@@ -3,7 +3,6 @@
 package fluxo.io.rad
 
 import fluxo.io.IOException
-import fluxo.io.JAVA_9_PLUS
 import fluxo.io.nio.flipCompat
 import fluxo.io.nio.releaseCompat
 import fluxo.io.toArray
@@ -11,7 +10,6 @@ import fluxo.io.util.EMPTY_BYTE_ARRAY
 import fluxo.io.util.toIntChecked
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.channels.Channels
 import java.nio.channels.ClosedChannelException
@@ -60,7 +58,6 @@ internal abstract class AbstractRandomAccessDataTest(
 
     protected lateinit var tempFile: File
     protected lateinit var rad: RandomAccessData
-    protected lateinit var inputStream: InputStream
     private val extraFiles = ArrayList<File>()
 
     /** Opens [bytes] through [factory] over a temp file deleted after the test. */
@@ -76,13 +73,11 @@ internal abstract class AbstractRandomAccessDataTest(
         tempFile = File.createTempFile("tempFile", "tmp")
         tempFile.writeBytes(BYTES)
         rad = factory(tempFile)
-        inputStream = rad.asInputStream()
     }
 
     @AfterTest
     fun cleanup() {
         try {
-            inputStream.close()
             rad.close()
         } finally {
             tempFile.delete()
@@ -94,84 +89,6 @@ internal abstract class AbstractRandomAccessDataTest(
     /** The cross-platform contract, run against this implementation over a real temp file. */
     @Test
     fun contract() = RadContract.verify(::openFile)
-
-    @Test
-    fun inputStreamRead() = runTest(timeout = DEFAULT_TIMEOUT) {
-        assertEquals(BYTES.size, inputStream.available())
-        for (i in BYTES.indices) {
-            assertEquals(i, inputStream.read())
-        }
-        assertEquals(-1, inputStream.read())
-    }
-
-    @Test
-    fun inputStreamReadBytes() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val b = ByteArray(256)
-        val amountRead = inputStream.read(b)
-        assertEquals(BYTES, b)
-        assertEquals(256, amountRead)
-    }
-
-    @Test
-    fun inputStreamReadOffsetBytes() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val b = ByteArray(7)
-        inputStream.skip(1)
-        val amountRead = inputStream.read(b, 2, 3)
-        assertEquals(byteArrayOf(0, 0, 1, 2, 3, 0, 0), b)
-        assertEquals(3, amountRead)
-    }
-
-    @Test
-    fun inputStreamReadMoreBytesThanAvailable() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val b = ByteArray(257)
-        val amountRead = inputStream.read(b)
-        assertEquals(BYTES, b.copyOf(BYTES.size))
-        assertEquals(256, amountRead)
-    }
-
-    @Test
-    fun inputStreamReadPastEnd() = runTest(timeout = DEFAULT_TIMEOUT) {
-        assertEquals(255L, inputStream.skip(255))
-        assertEquals(0xFF, inputStream.read())
-        assertEquals(-1, inputStream.read())
-        assertEquals(-1, inputStream.read())
-    }
-
-    @Test
-    fun inputStreamReadZeroLength() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val b = byteArrayOf(0x0F)
-        val amountRead = inputStream.read(b, 0, 0)
-        assertEquals(byteArrayOf(0x0F), b)
-        assertEquals(0, amountRead)
-        assertEquals(0, inputStream.read())
-    }
-
-    @Test
-    fun inputStreamSkip() = runTest(timeout = DEFAULT_TIMEOUT) {
-        assertEquals(4L, inputStream.skip(4))
-        assertEquals(4, inputStream.read())
-    }
-
-    @Test
-    fun inputStreamSkipMoreThanAvailable() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val amountSkipped = inputStream.skip(257)
-        assertEquals(-1, inputStream.read())
-        assertEquals(256L, amountSkipped)
-    }
-
-    @Test
-    fun inputStreamSkipPastEnd() = runTest(timeout = DEFAULT_TIMEOUT) {
-        inputStream.skip(256)
-        val amountSkipped = inputStream.skip(1)
-        assertEquals(0L, amountSkipped)
-    }
-
-    @Test
-    fun sliceZeroLength() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val slice = rad.slice(0, 0)
-        assertEquals(-1, slice.asInputStream().read())
-    }
-
 
     /**
      * After its handle closes, every JVM-only read path of the handle and of its slices fails
@@ -198,40 +115,6 @@ internal abstract class AbstractRandomAccessDataTest(
     }
 
     @Test
-    fun inputStreamReadPastSlice() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val slice = rad.slice(1, 2)
-        val inputStream = slice.asInputStream()
-        assertEquals(2, inputStream.available())
-        assertEquals(1, inputStream.read())
-        assertEquals(2, inputStream.read())
-        assertEquals(-1, inputStream.read())
-    }
-
-    @Test
-    fun inputStreamReadBytesPastSlice() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val slice = rad.slice(1, 2)
-        val inputStream = slice.asInputStream()
-        assertEquals(2, inputStream.available())
-        val b = ByteArray(3)
-        assertEquals(2, inputStream.read(b))
-        assertEquals(byteArrayOf(1, 2, 0), b)
-    }
-
-    @Test
-    fun inputStreamSkipPastSlice() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val slice = rad.slice(1, 2)
-        val inputStream = slice.asInputStream()
-        assertEquals(2, inputStream.available())
-        assertEquals(2L, inputStream.skip(3))
-        assertEquals(-1, inputStream.read())
-    }
-
-    @Test
-    fun inputStreamSkipNegative() {
-        assertEquals(0L, inputStream.skip(-1))
-    }
-
-    @Test
     fun testConcurrency() = runTest(timeout = DEFAULT_TIMEOUT) {
         val data = openFile(RadContract.bytes())
         val threadPool = Executors.newFixedThreadPool(30)
@@ -254,80 +137,6 @@ internal abstract class AbstractRandomAccessDataTest(
         }
         threadPool.shutdown()
         data.close()
-    }
-
-    @Test
-    fun testInputStream() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val streams = arrayOf(
-            inputStream,
-            rad.asInputStream(),
-            rad.slice(0, rad.size).asInputStream(),
-            rad.slice(0, rad.size)
-                .slice(0, rad.size).asInputStream(),
-        )
-        for (stream in streams) {
-            assertEquals(true, stream.markSupported())
-            assertEquals(BYTES.size, stream.available())
-            assertEquals(0, stream.read())
-            assertEquals(1, stream.read())
-
-            stream.mark(0)
-            assertEquals(2, stream.read())
-            assertEquals(0, stream.skip(0))
-            assertEquals(3, stream.read())
-            assertEquals(1, stream.skip(1))
-            assertEquals(5, stream.read())
-            assertEquals(2, stream.skip(2))
-            assertEquals(8, stream.read())
-
-            stream.reset()
-            assertEquals(2, stream.read())
-            assertEquals(1, stream.skip(1))
-            assertEquals(4, stream.read())
-            assertEquals(5, stream.read())
-            assertEquals(2, stream.skip(2))
-            assertEquals(8, stream.read())
-
-            assertEquals(BYTES.size - 9, stream.available())
-            assertEquals(BYTES.size - 9L, stream.skip(BYTES.size - 9L))
-            assertEquals(-1, stream.read())
-        }
-    }
-
-    @Test
-    fun testAllBytes() = runTest(timeout = DEFAULT_TIMEOUT) {
-        for (rad in arrayOf(rad, rad.slice(0, rad.size))) {
-            assertEquals(
-                BYTES,
-                rad.asInputStream().let {
-                    assertEquals(BYTES.size, it.available())
-                    it.readBytes()
-                },
-            )
-            // JDK 9+ InputStream defaults over our stream; absent on JDK 8 (NoSuchMethodError).
-            if (JAVA_9_PLUS) {
-                assertEquals(BYTES, rad.asInputStream().readAllBytes())
-                assertEquals(BYTES, rad.asInputStream().readNBytes(rad.size.toInt()))
-                assertEquals(
-                    BYTES,
-                    rad.asInputStream().let {
-                        assertEquals(BYTES.size, it.available())
-                        val out = ByteArrayOutputStream(BYTES.size)
-                        it.transferTo(out)
-                        out.toByteArray()
-                    },
-                )
-            }
-
-            val part = rad.slice(34, 145)
-            assertEquals(
-                BYTES.copyOfRange(34, 179),
-                part.asInputStream().let {
-                    assertEquals(145, it.available())
-                    it.readBytes()
-                },
-            )
-        }
     }
 
     @Test
@@ -453,7 +262,6 @@ internal abstract class AbstractRandomAccessDataTest(
     protected fun assertEmptyRad(empty: RandomAccessData) = empty.use {
         assertEquals(0L, empty.size)
         assertEquals(EMPTY_BYTE_ARRAY, empty.readAllBytes())
-        assertEquals(EMPTY_BYTE_ARRAY, empty.asInputStream().readBytes())
         assertEquals(EMPTY_BYTE_ARRAY, empty.readFrom(0))
 
         assertEquals(-1, empty.read(EMPTY_BYTE_ARRAY, 0))

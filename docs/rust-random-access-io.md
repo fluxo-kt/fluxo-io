@@ -6,22 +6,22 @@ Fluxo's useful promise is that a caller can ask for bytes at a logical offset wi
 
 ## What the measurements establish
 
-The Rust results below come from macOS on ARM64, using `positioned-io` 0.3.5, `zip` 9.8.1, and `object` 0.39.1. Measurements and source references date to 2026-12-01. The Android timings come from Reedy's device runs on 2021-04-09.
+The Rust results below come from macOS on ARM64, using `positioned-io` 0.3.5, `zip` 9.8.1, and `object` 0.39.1. Measurements and source references date to 2026-12-01. The Android timings come from private device runs on 2021-04-09.
 
 ### Existing crates can read an EPUB inside another file
 
-One container held 24 Reedy EPUB fixtures at nonzero offsets with unrelated bytes between books. The same ZIP parser opened each standalone book and read its embedded copy from a bounded region of an already-open file, a bounded region of RAM, and a direct byte slice. The first two views used `positioned_io::Slice` with `SizeCursor`, which supports seeking relative to the end of the book. All 268 ZIP entries matched by name and decompressed contents. The bounded sources returned EOF at the book boundary. Interleaving two cursors over one file region preserved their independent positions in the tested sequence. This is a working starting point for an Android-style subfile reader. [Bounded slice](https://docs.rs/positioned-io/0.3.5/positioned_io/struct.Slice.html) · [Size-aware cursor](https://docs.rs/positioned-io/0.3.5/positioned_io/struct.SizeCursor.html)
+One container held 24 EPUB fixtures at nonzero offsets with unrelated bytes between books. The same ZIP parser opened each standalone book and read its embedded copy from a bounded region of an already-open file, a bounded region of RAM, and a direct byte slice. The first two views used `positioned_io::Slice` with `SizeCursor`, which supports seeking relative to the end of the book. All 268 ZIP entries matched by name and decompressed contents. The bounded sources returned EOF at the book boundary. Interleaving two cursors over one file region preserved their independent positions in the tested sequence. This is a working starting point for an Android-style subfile reader. [Bounded slice](https://docs.rs/positioned-io/0.3.5/positioned_io/struct.Slice.html) · [Size-aware cursor](https://docs.rs/positioned-io/0.3.5/positioned_io/struct.SizeCursor.html)
 
 For seeking *inside* an entry, the compression method changed the result. Directory records are excluded from this table.
 
-| Reedy fixture group | EPUBs | Stored files with a verified tail seek | Deflated files refused by the seek API |
+| Fixture group | EPUBs | Stored files with a verified tail seek | Deflated files refused by the seek API |
 |---|---:|---:|---:|
 | EPUB conformance fixtures | 20 | 20 | 211 |
 | Separate format-corpus fixtures | 4 | 4 | 30 |
 
 Every stored file was the 20-byte `mimetype` marker. The Rust seek test compared each stored entry's tail with a sequential decode. An independent `zipinfo` inventory confirmed the methods and marker sizes. A zero-copy stored-entry benchmark on these books would exercise the marker and miss every chapter. The fixtures establish neither the mix of stored media in commercial books nor how frequently a reader jumps within a chapter. [ZIP seek API](https://docs.rs/zip/9.8.1/zip/read/struct.ZipArchive.html#method.by_index_seek)
 
-Reedy already keeps decompression streams at known positions and resumes one near the next request. Compare that with streaming once, retaining a decoded chapter, or indexing decompressor checkpoints. Measure bytes inflated before the requested text appears, how much decoded data stays resident, and the cost of building any index. A forward-only reading session and repeated jumps back through the same long chapter can justify different choices. [zlib's indexed DEFLATE example](https://github.com/madler/zlib/blob/develop/examples/zran.c)
+The Android reader keeps decompression streams at known positions and resumes one near the next request. Compare that with streaming once, retaining a decoded chapter, or indexing decompressor checkpoints. Measure bytes inflated before the requested text appears, how much decoded data stays resident, and the cost of building any index. A forward-only reading session and repeated jumps back through the same long chapter can justify different choices. [zlib's indexed DEFLATE example](https://github.com/madler/zlib/blob/develop/examples/zran.c)
 
 ### The parser decides how much work reaches the storage layer
 
@@ -40,7 +40,7 @@ The general reader remains useful when the caller needs symbols, broad format su
 
 ### Two Android phones give different answers to the same comparison
 
-Reedy's warmed, single-thread benchmark issued 3,000 random 1 KiB reads against a 7 MB file in internal storage. It mixed heap and direct destination buffers. Each row compares the same two implementations.
+The warmed, single-thread benchmark issued 3,000 random 1 KiB reads against a 7 MB file in internal storage. It mixed heap and direct destination buffers. Each row compares the same two implementations.
 
 | Device | Mapped buffer | Positional `FileChannel` | Channel time / mapped time |
 |---|---:|---:|---:|
@@ -105,11 +105,11 @@ Two sessions can have the same file and identical first read. One closes immedia
 
 The format, request order, and API each set a different minimum. Authentication and decoder history set the minimum for a given representation. A genuinely dependent offset sets a minimum for serial requests until an index or speculation changes the available information. A required CPU buffer or constructor-wide readahead hint sets a cost through interface policy, which can be changed independently. Page faults and device transfer sizes belong to the selected backend and machine. A lower bound for one combination does not select a backend for another.
 
-Start with an EPUB navigation trace and an independent sparse metadata or index reader. Two existing Rust workloads illustrate the range of requirements. Aponte's archive classifier reads a six-byte prefix. Its source-protection code has another Unix/Windows positional-read adapter with a different fallback. Either could benefit from removing duplicate platform plumbing. Its encrypted capture reader instead serves logical offsets out of authenticated 64 KiB pages and an in-memory tail. The format decides the minimum work for those reads.
+An EPUB navigation trace and an independent sparse metadata or index reader expose different demands. An archive classifier needs a six-byte prefix. A positional reader with another Unix/Windows fallback may duplicate platform plumbing. A reader over authenticated 64 KiB pages and an in-memory tail can owe a full page of authentication for a tiny logical request. The format decides the minimum work for those reads.
 
 1. Compare each consumer's best direct implementation with a composition of existing crates, then with the proposed shared interface. Check output equality, boundary handling, source consistency, cancellation, and release of resources.
 2. Record access order, read sizes, reuse, and independent ranges. Include first open, early exit, sustained reading, and repeated jumps. Vary cache residency, file size relative to available RAM, concurrency, storage or provider type, and destination buffer.
 3. Measure time to first useful result, throughput and tail latency, bytes read or decompressed, copies, allocations, syscalls, peak retained memory, and application code the shared path removes. Compare on Android, Windows, Linux, and Apple targets before assigning their defaults. For a WASM/WASI backend, verify the host's actual file capabilities and address-space limits.
 4. If the same contract simplifies both readers and preserves their specialized paths within their performance and memory requirements, extract the portable core. If an adapter already delivers the result, ship the adapter. If format knowledge eliminates the dominant work, place that optimization in the format reader. The macOS byte counts and historical Android timings leave the end-user gain of an adaptive Rust library open.
 
-**Local evidence locators.** The Reedy checkout holds the historical runs in `modules/Anizoptera/src/test/kotlin/azadev/io/rad/RandomAccessDataBenchmark.kt` (`benchmark_randomRead`), the stream pool in `Reedy/src/main/kotlin/azagroup/reedy/core/io/ZipWrapper.kt` (`requestInputStream`), and the books in `Reedy/src/test/resources/{epub,format-corpus}`. In Aponte, see `rust/crates/aponte-agent-preservation/src/{archive,source_protection}.rs` and `rust/crates/aponte-agent-engine/src/capture.rs`. For the two Mach-O inputs, the SHA-256 prefixes are `d7def79c57d0` (Homebrew) and `80a40205d7e4` (bundled).
+The Android runs and EPUB fixture inputs are private. For the two Mach-O inputs, the SHA-256 prefixes are `d7def79c57d0` (Homebrew) and `80a40205d7e4` (bundled).

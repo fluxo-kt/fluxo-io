@@ -30,7 +30,7 @@ private constructor(access: FileChannelAccess, offset: Long, size: Long, owner: 
         offset: Long,
         size: Long,
         resources: Array<out AutoCloseable>,
-        sourceSize: Long = channel.size(),
+        sourceSize: Long,
     ) : this(FileChannelAccess(channel, resources, sourceSize), offset, size)
 
 
@@ -85,7 +85,7 @@ private constructor(access: FileChannelAccess, offset: Long, size: Long, owner: 
     internal class FileChannelAccess(
         private val api: FileChannel,
         resources: Array<out AutoCloseable>,
-        override val size: Long = api.size(),
+        override val size: Long,
     ) : SharedDataAccessor(resources) {
 
         @Throws(IOException::class)

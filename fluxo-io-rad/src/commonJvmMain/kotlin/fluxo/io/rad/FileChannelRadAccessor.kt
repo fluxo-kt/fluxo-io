@@ -32,8 +32,10 @@ public fun RadFileChannelAccessor(
     size: Long = -1L,
     vararg resources: AutoCloseable = arrayOf(data),
 ): RandomAccessData {
-    val size0 = if (size == -1L) data.size() - offset else size
-    return FileChannelRad(data, offset = offset, size = size0, resources = resources)
+    // Derive and validate the range against the same size, even if the file shrinks.
+    val sourceSize = data.size()
+    val length = if (size == -1L) sourceSize - offset else size
+    return FileChannelRad(data, offset, length, resources, sourceSize)
 }
 
 /**

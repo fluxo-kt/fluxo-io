@@ -36,7 +36,10 @@ internal class RadAccessLeaseTest {
     @Suppress("DEPRECATION")
     fun closedAccessorsRefuseEveryRead() {
         val calls = buildMap<String, () -> Any> {
-            FileChannelRad.FileChannelAccess(channel(), emptyArray()).closed().let {
+            val fileChannel = channel()
+            FileChannelRad.FileChannelAccess(
+                fileChannel, emptyArray(), fileChannel.size(),
+            ).closed().let {
                 this["FileChannel.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) }
                 this["FileChannel.read(buffer)"] = { it.read(ByteBuffer.allocate(1), 0) }
                 this["FileChannel.transferTo"] = { it.transferTo(0, 1, sink()) }

@@ -28,7 +28,7 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 ## Platform adapters
 
 - Validate Java `InputStream.read` arguments before testing length or EOF. This adapter returns zero for a valid empty request. Its delegate uses the positional EOF rule above.
-- On Android, `open(File)` and `open(String)` must verify the opened descriptor is a regular file. Opening a FIFO must never wait for a writer, even if the pathname changes during open. `open(Path)` keeps NIO filesystem provider semantics.
+- On Android, `open(File)`, `open(String)`, and absolute default-filesystem `Path` values with a lossless string form verify the acquired descriptor. These opens reject a FIFO without waiting for a writer, even if the pathname changes. Relative paths, paths with filename bytes that do not round-trip through a string, and other providers keep their NIO route.
 - An Android asset descriptor grants its declared range. Open regular files positionally on the granted descriptor. Pipes and sockets must have offset zero. Stop at a finite asset length and report early EOF. Unknown-length streams need actual EOF, so an input exactly at its budget needs one more read to distinguish EOF from overflow.
 - Android stream opens use an 8 MiB byte limit for heap materialization by default. Callers may supply an app-private directory and a per-open disk limit. A spool is unlinked before copying and stays alive through its open handle. Check reliable descriptor errors at actual EOF, independently of platform stream-wrapper behavior. Copying is blocking and checks interruption between reads.
 

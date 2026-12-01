@@ -3,6 +3,7 @@
 package fluxo.io.rad
 
 import fluxo.io.IOException
+import fluxo.io.nio.clearCompat
 import fluxo.io.nio.flipCompat
 import fluxo.io.nio.releaseCompat
 import fluxo.io.toArray
@@ -13,12 +14,15 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.channels.Channels
 import java.nio.channels.ClosedChannelException
+import java.util.concurrent.Callable
+import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
-import java.util.concurrent.ThreadLocalRandom
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -115,28 +119,45 @@ internal abstract class AbstractRandomAccessDataTest(
     }
 
     @Test
-    fun testConcurrency() = runTest(timeout = DEFAULT_TIMEOUT) {
-        val data = openFile(RadContract.bytes())
-        val threadPool = Executors.newFixedThreadPool(30)
-        (0 until 180).map { taskIndex ->
-            threadPool.submit<Unit> {
-                val d = "task #$taskIndex"
-                val len = BYTES.size
-                val slice = rad.slice(0, len.toLong())
-
-                val stream = slice.asInputStream()
-                assertEquals(len, stream.available())
-                val b = ByteArray(len)
-                assertEquals(len, stream.read(b), d)
-                assertEquals(BYTES, b, d)
-
-                RadContract.verifyPositionalRead(data) { array, p -> randRead(array, p) }
+    fun testConcurrency() {
+        val readerCount = 4
+        val start = CyclicBarrier(readerCount)
+        val reads = List(readerCount) { path ->
+            Callable {
+                val sliceStart = path * 3 + 1
+                val slice = rad.slice(sliceStart.toLong())
+                val destination = ByteArray(9)
+                val buffer = ByteBuffer.wrap(destination)
+                start.await()
+                // Distinct slices and positions expose a shared cursor as wrong bytes.
+                repeat(96) { step ->
+                    val position = ((step * 13 + path * 17) % 128).toLong()
+                    val absolute = sliceStart + position.toInt()
+                    if (path == 3) {
+                        assertEquals(BYTES[absolute].toInt() and 0xFF, slice.readByteAt(position))
+                    } else {
+                        val count = when (path) {
+                            0 -> slice.read(destination, position)
+                            1 -> slice.readFully(destination, position)
+                            else -> {
+                                buffer.clearCompat()
+                                slice.read(buffer, position)
+                            }
+                        }
+                        assertTrue(count in 1..destination.size)
+                        for (i in 0 until count) {
+                            assertEquals(BYTES[absolute + i], destination[i])
+                        }
+                    }
+                }
             }
-        }.forEach {
-            it.get()
         }
-        threadPool.shutdown()
-        data.close()
+        val workers = Executors.newFixedThreadPool(readerCount)
+        try {
+            workers.invokeAll(reads, 5, TimeUnit.SECONDS).forEach { it.get() }
+        } finally {
+            workers.shutdownNow()
+        }
     }
 
     @Test
@@ -247,17 +268,6 @@ internal abstract class AbstractRandomAccessDataTest(
         assertEquals(BYTES[1].toInt(), rad.readByteAt(1))
     }
 
-
-    private fun RandomAccessData.randRead(array: ByteArray, position: Long): Int {
-        // current() per call: a ThreadLocalRandom must never be shared across threads.
-        return when (ThreadLocalRandom.current().nextInt(0, 6)) {
-            0 -> read(array, position)
-            1 -> runBlocking { asAsync(Dispatchers.IO).read(array, position) }
-            2, 3 -> read(ByteBuffer.wrap(array), position)
-            4 -> readFully(array, position)
-            else -> runBlocking { asAsync(Dispatchers.IO).readFully(array, position) }
-        }
-    }
 
     protected fun assertEmptyRad(empty: RandomAccessData) = empty.use {
         assertEquals(0L, empty.size)

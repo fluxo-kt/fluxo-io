@@ -21,13 +21,16 @@ internal class StreamAdapterContractTest {
 
     @Test
     fun zeroSkipCanStillReadAndDetectTruncation() {
-        StreamFactoryRadAccessor(8, maxPoolSize = 0) {
-            object : ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)) {
-                override fun skip(n: Long): Long = 0
+        for (partialSkip in booleanArrayOf(false, true)) {
+            StreamFactoryRadAccessor(8, maxPoolSize = 0) {
+                object : ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)) {
+                    override fun skip(n: Long): Long =
+                        if (partialSkip && pos == 0) super.skip(1) else 0
+                }
+            }.use { rad ->
+                assertEquals(4, rad.readByteAt(3))
+                assertFailsWith<EOFException> { rad.readByteAt(5) }
             }
-        }.use { rad ->
-            assertEquals(4, rad.readByteAt(3))
-            assertFailsWith<EOFException> { rad.readByteAt(5) }
         }
     }
 

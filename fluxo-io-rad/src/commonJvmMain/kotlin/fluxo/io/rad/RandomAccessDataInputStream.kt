@@ -37,11 +37,10 @@ internal class RandomAccessDataInputStream(
     /**
      * Perform the actual read.
      *
-     * @param b the bytes to read or `null` when reading a single byte
+     * @param b the destination buffer
      * @param off the offset of the byte array
      * @param len the length of data to read
-     * @return the number of bytes read into `b` or the actual read byte if
-     * `b` is `null`. Returns -1 when the end of the stream is reached.
+     * @return the number of bytes read into `b`, or -1 at the end of the stream.
      *
      * @throws IOException in case of I/O errors
      */

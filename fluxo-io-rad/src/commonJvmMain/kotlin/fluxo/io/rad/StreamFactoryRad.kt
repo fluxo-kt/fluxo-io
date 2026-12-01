@@ -68,7 +68,7 @@ private constructor(
          *
          * Key: the current position of the stream in the source data.
          */
-        private val pool = TreeMap<Long, PooledStream<*>>()
+        private val pool = if (maxPoolSize == 0) null else TreeMap<Long, PooledStream<*>>()
 
         override val size: Long get() = factory.size
 
@@ -82,20 +82,22 @@ private constructor(
         private fun readLeased(bytes: ByteArray, position: Long, offset: Int, length: Int): Int {
             val pool = pool
             var streamOffset = 0L
-            val stream = synchronized(pool) {
-                val entry = pool.floorEntry(position) ?: return@synchronized null
-                val key = entry.key!!
-                streamOffset = key
-                pool.remove(key)
-                entry.value
+            val stream = pool?.let {
+                synchronized(it) {
+                    val entry = it.floorEntry(position) ?: return@synchronized null
+                    streamOffset = entry.key
+                    it.remove(entry.key)
+                }
             } ?: factory()
 
             val read = stream.closeOnFailure {
                 stream.skipFully(position - streamOffset)
-                stream.read(bytes, offset, length)
+                val count = stream.read(bytes, offset, length)
+                if (count == 0) throw IOException("Blocking stream made no progress")
+                count
             }
             val newPosition = position + read
-            if (read <= 0 || newPosition >= size || maxPoolSize == 0) {
+            if (pool == null || read < 0 || newPosition >= size) {
                 stream.close()
                 return read
             }
@@ -112,6 +114,7 @@ private constructor(
 
         override fun releaseApi() {
             // Release starts only after the last read lease ends, so nobody can use the map.
+            val pool = pool ?: return
             var failure: Throwable? = null
             while (true) {
                 val stream = pool.pollFirstEntry()?.value ?: break

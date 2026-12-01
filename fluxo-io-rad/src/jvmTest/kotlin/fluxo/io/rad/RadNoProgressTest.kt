@@ -24,7 +24,7 @@ internal class RadNoProgressTest {
     }
 
     @Test
-    fun everyReadLoopFailsOnSourceThatReturnsNothing() {
+    fun everyReadRouteFailsOnSourceThatReturnsNothing() {
         var calls = 0
         fun nothing(): Int {
             if (++calls > SPIN_GUARD) throw AssertionError("spinning on no progress")
@@ -37,6 +37,7 @@ internal class RadNoProgressTest {
             }
         }
         val loops = listOf<() -> Any>(
+            { rad.read(ByteArray(4)) },
             { rad.readFully(ByteArray(4)) },
             { rad.readFrom(0, 4) },
             { rad.readByteAt(0) },

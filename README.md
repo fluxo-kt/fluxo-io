@@ -91,8 +91,10 @@ Which one when (JVM/Android):
 |        [() -> ReadableByteChannel] Factory | Same, for blocking channels                                      |
 
 On Android, `open(File)` and string paths check the opened file and reject named
-pipes without waiting for a writer. Descriptor opens use positional reads for
-regular files. Pipes and sockets copy up to 8 MiB of input into heap by default.
+pipes without waiting for a writer. This also covers absolute `Path` values on
+Android's built-in Linux file system whose names round-trip through a string.
+Other `Path` values use their NIO provider. Descriptor opens use positional
+reads for regular files. Pipes and sockets copy up to 8 MiB of input into heap by default.
 To make a larger stream seekable, pass an app-private cache directory and a byte limit to
 `RandomAccessData.open(descriptor, cacheDirectory, maxBytes)`. If the caller
 only reads forward, use the provider stream directly. An asset with a known

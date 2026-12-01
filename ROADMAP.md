@@ -37,8 +37,8 @@ triggers. None is a prerequisite for fixing the current read paths.
 | [x] Enforce Java stream argument rules | Invalid ranges throw before I/O, including at EOF. Valid empty reads return zero. RAD keeps its separate positional EOF rule. |
 | [ ] Evaluate stricter async offloading and queued cancellation | `asAsync` requires an offloading dispatcher from the caller. A queued read can start after cancellation. Any stricter adapter must preserve one dispatch per blocking operation and keep the destination exclusive until the call returns or throws. Test queued, running and cancelled work separately from handle closure. |
 | [ ] Preserve independent handles under interrupt | Interrupting a positional `FileChannel` read can close the channel used by other handles. Keep serialized `RandomAccessFile` as a viable JVM option. Compare Android `Os.pread` against the real cancellation and descriptor-lifetime contract before changing defaults. |
-| [x] Validate Android local-file opens | `File` and `String` opens use `O_NONBLOCK` and classify the held descriptor. Regular files keep positional reads, and a FIFO cannot make the open wait for a writer. |
-| [ ] Validate JVM and NIO opened objects | Pathname prechecks can race replacement before open. Preserve Java 8, FIFO rejection and NIO provider semantics. |
+| [x] Validate Android local-file opens | `File`, `String` and losslessly representable absolute paths on Android's built-in Linux provider use `O_NONBLOCK` and classify the held descriptor. Regular files keep positional reads, and a FIFO cannot make the open wait for a writer. |
+| [ ] Validate JVM and remaining NIO opens | Their pathname prechecks can race replacement before open. Preserve Java 8, FIFO rejection and NIO provider semantics. |
 
 ## Reader migration
 
@@ -104,9 +104,9 @@ before comparing speed. Size-only thresholds are retired as a default design.
 
 - [ ] Preserve eligible held handles and existing byte buffers. Avoid reopening
   paths or staging bytes where the caller already supplies the right source.
-- [ ] Compare held-object validation with JVM pathname prechecks while
-  preserving FIFO and provider behavior. Android `File` and `String` opens
-  already read type and size from the acquired descriptor.
+- [ ] Compare held-object validation with the remaining pathname prechecks
+  while preserving FIFO and provider behavior. Android's SDK route already
+  reads type and size from the acquired descriptor.
 - [ ] Compare bounded heap copy with positional reads on small finite sources.
   Charge startup and retained memory, including callers that close early.
 - [ ] Evaluate whole-range mapping and windowed mapping for stable backing.
@@ -220,6 +220,9 @@ capability. External dependencies belong in separate modules.
 - [x] On Android API 31 and 37, reject a pipe despite stale pathname checks,
   read ordinary and symlinked files, and release the descriptor after the last
   shared handle closes.
+- [x] Open Android NIO paths on API 31 and 37, including distinct files whose
+  names render as the same string. Reject a writerless pipe and preserve missing
+  path errors. Read a ZIP NIO provider entry on JVM 17, 21 and 25.
 - [x] Keep zero-progress fault injection separate from valid zero skip.
   `RadNoProgressTest` rejects stalled reads. `StreamAdapterContractTest` covers
   a stream that can supply bytes after a zero skip.

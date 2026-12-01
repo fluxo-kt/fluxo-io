@@ -49,24 +49,6 @@ internal class RadByteBufferAccessorTest(
         }
     }
 
-    @Test
-    fun creationBoundaries() {
-        val emptyFile = File.createTempFile("tempFile123", "tmp").apply { deleteOnExit() }
-        assertEmptyRad(RadByteBufferAccessor(emptyFile))
-        assertEmptyRad(RadByteBufferAccessor(emptyFile, 0, 0))
-
-        assertEmptyRad(RadByteBufferAccessor(tempFile, BYTES.size.toLong()))
-        assertEmptyRad(RadByteBufferAccessor(tempFile, BYTES.size.toLong(), 0))
-
-        assertIOB { RadByteBufferAccessor(tempFile, -1, 0) }
-        assertIOB { RadByteBufferAccessor(tempFile, -1, 1) }
-        assertIOB { RadByteBufferAccessor(tempFile, 0, -2) }
-        assertIOB { RadByteBufferAccessor(tempFile, 1, -2) }
-        assertIOB { RadByteBufferAccessor(tempFile, BYTES.size + 1L) }
-        assertIOB { RadByteBufferAccessor(tempFile, BYTES.size.toLong(), 1) }
-        assertIOB { RadByteBufferAccessor(tempFile, BYTES.size + 1L, 1) }
-        assertIOB { RadByteBufferAccessor(tempFile, 0L, BYTES.size + 1) }
-    }
 }
 
 internal class RadByteBufferAccessorResourceTest {

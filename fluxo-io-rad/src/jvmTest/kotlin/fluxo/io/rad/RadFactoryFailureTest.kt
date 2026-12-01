@@ -6,10 +6,15 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.fail
 import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 /**
  * A factory that opens the file itself must close it when setup fails: the caller never gets a
@@ -19,31 +24,90 @@ import org.junit.Assume.assumeTrue
  */
 internal class RadFactoryFailureTest {
 
-    @Test
+    @Rule
+    @JvmField
+    val temporary = TemporaryFolder()
+
     @Suppress("DEPRECATION")
+    private val factories = mapOf<String, (File, Long, Int?) -> RandomAccessData>(
+        "FileChannel" to { file, offset, size ->
+            if (size == null) RadFileChannelAccessor(file, offset)
+            else RadFileChannelAccessor(file, offset, size.toLong())
+        },
+        "SeekableByteChannel" to { file, offset, size ->
+            if (size == null) RadSeekableByteChannelAccessor(file, offset)
+            else RadSeekableByteChannelAccessor(file, offset, size.toLong())
+        },
+        "RandomAccessFile" to { file, offset, size ->
+            if (size == null) RandomAccessFileRadAccessor(file, offset)
+            else RandomAccessFileRadAccessor(file, offset, size.toLong())
+        },
+        "ByteBuffer" to { file, offset, size ->
+            if (size == null) RadByteBufferAccessor(file, offset)
+            else RadByteBufferAccessor(file, offset, size)
+        },
+        "AsyncFileChannel" to { file, offset, size ->
+            if (size == null) RadAsyncFileChannelAccessor(file, offset)
+            else RadAsyncFileChannelAccessor(file, offset, size.toLong())
+        },
+    )
+
+    @Test
+    fun fileFactoriesEnforceTheRequestedRange() {
+        val bytes = byteArrayOf(91, 13, -1, 43)
+        val file = temporary.newFile().also { it.writeBytes(bytes) }
+        val empty = temporary.newFile()
+        val end = bytes.size.toLong()
+        for ((name, open) in factories) {
+            for ((source, offset, length) in listOf(
+                Triple(empty, 0L, null), Triple(empty, 0L, 0),
+                Triple(file, end, null), Triple(file, end, 0),
+            )) {
+                open(source, offset, length).use {
+                    assertEquals(0L, it.size, name)
+                    assertEquals(-1, it.read(ByteArray(1)), name)
+                }
+            }
+            open(file, 1, null).use {
+                assertContentEquals(byteArrayOf(13, -1, 43), it.readAllBytes(), name)
+            }
+            open(file, 1, 2).use {
+                assertContentEquals(byteArrayOf(13, -1), it.readAllBytes(), name)
+            }
+            val invalidRanges =
+                listOf(-1L to 0, 0L to -2, end to 1, end + 1 to null, 0L to 5, Long.MAX_VALUE to 1)
+            for ((offset, length) in invalidRanges) {
+                assertFailsWith<IndexOutOfBoundsException>("$name offset=$offset length=$length") {
+                    open(file, offset, length).close()
+                }
+            }
+        }
+    }
+
+    @Test
     fun fileFactoriesCloseTheFileWhenTheRangeIsInvalid() {
         val badOffset = 17L
-        val factories = mapOf<String, (File) -> RandomAccessData>(
-            "FileChannel" to { RadFileChannelAccessor(it, offset = badOffset) },
-            "SeekableByteChannel" to { RadSeekableByteChannelAccessor(it, offset = badOffset) },
-            "RandomAccessFile" to { RandomAccessFileRadAccessor(it, offset = badOffset) },
-            "ByteBuffer" to { RadByteBufferAccessor(it, offset = badOffset) },
-            "AsyncFileChannel" to { RadAsyncFileChannelAccessor(it, offset = badOffset) },
-        )
         val files = mutableMapOf<String, File>()
         try {
             for ((name, open) in factories) {
                 val file = File.createTempFile("rad-factory-$name", ".bin")
                 files[name] = file
                 file.writeBytes(ByteArray(16))
-                val result = runCatching { open(file) }
+                val result = runCatching { open(file, badOffset, null) }
                 result.onSuccess { it.use { fail("$name accepted an offset past EOF") } }
                 assertIs<IndexOutOfBoundsException>(result.exceptionOrNull(), name)
             }
-            val open = openFiles()
-            assumeTrue("no way to list this process's open files", open != null)
-            val leaked = files.filterValues { it.canonicalPath in open.orEmpty() }.keys
-            assertEquals(emptySet(), leaked, "these factories leaked the file they opened")
+            val control = temporary.newFile()
+            control.inputStream().use { _ ->
+                val open = openFiles()
+                assumeTrue("no way to list this process's open files", open != null)
+                val observed = checkNotNull(open)
+                assertContains(
+                    observed, control.canonicalPath, "descriptor scan missed an open file",
+                )
+                val leaked = files.filterValues { file -> file.canonicalPath in observed }.keys
+                assertEquals(emptySet(), leaked, "these factories leaked the file they opened")
+            }
         } finally {
             files.values.forEach(File::delete)
         }

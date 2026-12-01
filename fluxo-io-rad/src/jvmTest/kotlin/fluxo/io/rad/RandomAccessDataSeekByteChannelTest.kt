@@ -40,22 +40,4 @@ internal class RadSeekableByteChannelAccessorTest(
         }
     }
 
-    @Test
-    fun creationBoundaries() {
-        val emptyFile = File.createTempFile("tempFile123", "tmp").apply { deleteOnExit() }
-        assertEmptyRad(RadSeekableByteChannelAccessor(emptyFile))
-        assertEmptyRad(RadSeekableByteChannelAccessor(emptyFile, 0, 0))
-
-        assertEmptyRad(RadSeekableByteChannelAccessor(tempFile, BYTES.size.toLong()))
-        assertEmptyRad(RadSeekableByteChannelAccessor(tempFile, BYTES.size.toLong(), 0L))
-
-        assertIOB { RadSeekableByteChannelAccessor(tempFile, -1, 0) }
-        assertIOB { RadSeekableByteChannelAccessor(tempFile, -1, 1) }
-        assertIOB { RadSeekableByteChannelAccessor(tempFile, 0, -2) }
-        assertIOB { RadSeekableByteChannelAccessor(tempFile, 1, -2) }
-        assertIOB { RadSeekableByteChannelAccessor(tempFile, BYTES.size + 1L) }
-        assertIOB { RadSeekableByteChannelAccessor(tempFile, BYTES.size.toLong(), 1L) }
-        assertIOB { RadSeekableByteChannelAccessor(tempFile, BYTES.size + 1L, 1L) }
-        assertIOB { RadSeekableByteChannelAccessor(tempFile, 0L, BYTES.size + 1L) }
-    }
 }

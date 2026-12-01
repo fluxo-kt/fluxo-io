@@ -39,22 +39,4 @@ internal class RandomAccessDataFileChannelTest(
         }
     }
 
-    @Test
-    fun creationBoundaries() {
-        val emptyFile = File.createTempFile("tempFile123", "tmp").apply { deleteOnExit() }
-        assertEmptyRad(RadFileChannelAccessor(emptyFile))
-        assertEmptyRad(RadFileChannelAccessor(emptyFile, 0, 0))
-
-        assertEmptyRad(RadFileChannelAccessor(tempFile, BYTES.size.toLong()))
-        assertEmptyRad(RadFileChannelAccessor(tempFile, BYTES.size.toLong(), 0L))
-
-        assertIOB { RadFileChannelAccessor(tempFile, -1, 0) }
-        assertIOB { RadFileChannelAccessor(tempFile, -1, 1) }
-        assertIOB { RadFileChannelAccessor(tempFile, 0, -2) }
-        assertIOB { RadFileChannelAccessor(tempFile, 1, -2) }
-        assertIOB { RadFileChannelAccessor(tempFile, BYTES.size + 1L) }
-        assertIOB { RadFileChannelAccessor(tempFile, BYTES.size.toLong(), 1L) }
-        assertIOB { RadFileChannelAccessor(tempFile, BYTES.size + 1L, 1L) }
-        assertIOB { RadFileChannelAccessor(tempFile, 0L, BYTES.size + 1L) }
-    }
 }

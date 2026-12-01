@@ -49,22 +49,4 @@ internal class RandomAccessDataRafTest(
         assertFailsWith<EOFException> { slice.readFully(destination, 0L) }
     }
 
-    @Test
-    fun creationBoundaries() {
-        val emptyFile = File.createTempFile("tempFile123", "tmp").apply { deleteOnExit() }
-        assertEmptyRad(RandomAccessFileRadAccessor(emptyFile))
-        assertEmptyRad(RandomAccessFileRadAccessor(emptyFile, 0, 0))
-
-        assertEmptyRad(RandomAccessFileRadAccessor(tempFile, BYTES.size.toLong()))
-        assertEmptyRad(RandomAccessFileRadAccessor(tempFile, BYTES.size.toLong(), 0L))
-
-        assertIOB { RandomAccessFileRadAccessor(tempFile, -1, 0) }
-        assertIOB { RandomAccessFileRadAccessor(tempFile, -1, 1) }
-        assertIOB { RandomAccessFileRadAccessor(tempFile, 0, -2) }
-        assertIOB { RandomAccessFileRadAccessor(tempFile, 1, -2) }
-        assertIOB { RandomAccessFileRadAccessor(tempFile, BYTES.size + 1L) }
-        assertIOB { RandomAccessFileRadAccessor(tempFile, BYTES.size.toLong(), 1L) }
-        assertIOB { RandomAccessFileRadAccessor(tempFile, BYTES.size + 1L, 1L) }
-        assertIOB { RandomAccessFileRadAccessor(tempFile, 0L, BYTES.size + 1L) }
-    }
 }

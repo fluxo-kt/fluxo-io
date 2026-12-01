@@ -10,6 +10,8 @@ is written so that ports can pass the same case table.
 
 ## Plan
 
+- [ ] **Replay handle interruption while a sibling is reading.** Extend the existing independent-handles work. Use scripted read completion, interrupt and close order to check that one handle's interruption cannot invalidate another still-usable handle or publish a short read as complete. Put the seam beneath the production ownership logic. Keep real FileChannel tests for the platform rule that interruption can close the shared channel. A deterministic adapter that does not model that rule cannot expose the original case. Source: [Deterministic Simulation Testing](https://martinfowler.com/articles/deterministic-simulation-testing.html). Vault: `06-topics/programming/Replay fault interleavings by controlling when effects become visible.md`.
+
 The first Android reader must be able to replace its random-access, source
 factory and ZIP plumbing with Fluxo. Keep the implementation Kotlin-first.
 Evaluate Android SDK calls and JVM FFM at the platform boundary when they

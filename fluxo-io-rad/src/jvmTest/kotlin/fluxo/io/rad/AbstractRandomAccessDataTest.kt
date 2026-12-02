@@ -35,6 +35,7 @@ import org.junit.Test
  *
  * @see org.springframework.boot.loader.data.RandomAccessDataFile
  */
+@Suppress("AbstractClassCanBeConcreteClass") // JUnit runs only concrete fixtures with a factory.
 internal abstract class AbstractRandomAccessDataTest(
     @JvmField
     protected val factory: (File) -> RandomAccessData,

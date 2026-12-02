@@ -7,9 +7,7 @@ if [ -z "${GRADLE_USER_HOME}" ]; then
   export GRADLE_USER_HOME="${PWD}/.gradle/update-baseline"
 fi
 
-# `detektBaselineMerge` is intentionally NOT listed: no such task exists under the
-# current fluxo-kmp-conf / Detekt setup (only per-target `detektBaselineXxx`).
-# The repo does not adopt detekt baselines; if it does later, wire the merge here.
+# Run detektBaselineMerge separately so dependency or API refreshes cannot baseline new findings.
 BASELINE_TASKS="apiDump dependencyGuardBaseline"
 VERIFICATION_BASELINE_TASKS="dependencyGuardBaseline"
 COMMON_TASKS="${BASELINE_TASKS} --continue -Dlint.baselines.continue=true"

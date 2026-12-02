@@ -28,8 +28,9 @@ One job per target family runs the slow toolchains in parallel. A
 Kotlin/Native target compiles and runs tests only on its own host OS, so Apple
 families get several macOS jobs.
 
-- `jvm` (COMMON_JVM): `build koverLog -Pkover` (Kover instruments only with `-Pkover`) — JVM tests (no Android test source set exists), kover, Android
+- `jvm` (COMMON_JVM): `build koverLog -Pkover` (Kover instruments only with `-Pkover`) — JVM tests, kover, Android
   lint, verifyBuildPolicy, dependencyGuard.
+  Run Android descriptor tests on a device with the command in [CONTRIBUTING.md](../CONTRIBUTING.md).
   The Lint SARIF upload runs only if `build/lint-merged.sarif` exists.
 - `codeql` (COMMON_JVM): compiles JVM and Android code with `--no-build-cache`
   for CodeQL, which extracts Kotlin only from compiles it sees: a compile

@@ -10,8 +10,11 @@ Please also make sure your code is ready by running:<br>
 `./gradlew build` (what CI runs; `check` alone skips the common-metadata compilation that catches expect/actual mismatches).
 
 For Android descriptor changes, connect a device and run
-`./gradlew :fluxo-io-rad:connectedAndroidDeviceTest`. This exercises real asset
+`KMP_TARGETS=COMMON_JVM ./gradlew :fluxo-io-rad:connectedAndroidDeviceTest`. This exercises real asset
 ranges, pipes, and descriptor cleanup. JVM and Android host tests use SDK stubs.
+
+To compare JVM coverage, run `KMP_TARGETS=JVM ./gradlew jvmTest koverXmlReport -Pkover`
+on each revision. The report task alone can succeed without running the tests.
 
 - If updated dependencies, don't forget to call `./gradlew dependencyGuardBaseline`
 

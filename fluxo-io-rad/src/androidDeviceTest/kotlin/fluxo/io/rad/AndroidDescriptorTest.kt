@@ -1,6 +1,7 @@
 package fluxo.io.rad
 
 import android.content.res.AssetFileDescriptor
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.system.Os
 import android.system.OsConstants
@@ -22,6 +23,30 @@ internal class AndroidDescriptorTest {
     @Rule
     @JvmField
     val temporary = TemporaryFolder(InstrumentationRegistry.getInstrumentation().context.cacheDir)
+
+    @Test
+    fun pathnameOpenReadsARegularFile() {
+        val payload = byteArrayOf(91, 13, -1, 43)
+        val file = temporary.newFile().also { it.writeBytes(payload) }
+        RandomAccessData.open(file).use {
+            assertContentEquals(payload, it.readAllBytes())
+            // fdinfo exposes the kernel's close-on-exec flag without relying on the SDK field.
+            val path = file.canonicalPath
+            val descriptor = File("/proc/self/fd").listFiles().orEmpty().single { link ->
+                runCatching { Os.readlink(link.path) }.getOrNull() == path
+            }
+            val flags = File("/proc/self/fdinfo", descriptor.name).useLines { lines ->
+                lines.first { it.startsWith("flags:") }.substringAfter(':').trim().toLong(8)
+            }
+            assertTrue(flags and 0x80000L != 0L, "pathname descriptor survives exec")
+        }
+        RandomAccessData.open(file.path).use { assertContentEquals(payload, it.readAllBytes()) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            RandomAccessData.open(file.toPath()).use {
+                assertContentEquals(payload, it.readAllBytes())
+            }
+        }
+    }
 
     @Test
     fun regularAssetReadsOnlyItsRangeAndClosesAfterTheLastShare() {

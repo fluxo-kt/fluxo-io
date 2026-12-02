@@ -27,6 +27,9 @@ import kotlin.math.min
 
 private const val HEAP_LIMIT = 8L * 1024 * 1024
 private const val UNKNOWN_LENGTH = -1L
+// Bionic's Linux ABI exposes O_CLOEXEC on API 21. The SDK field was added in API 27.
+// Set it at open time so the descriptor is never inheritable between syscalls.
+private const val O_CLOEXEC = 0x80000
 
 internal actual fun openLocalFile(file: File): RandomAccessData {
     // Android host tests run on a JVM with stub SDK classes.
@@ -42,7 +45,7 @@ internal actual fun openLocalFile(file: File): RandomAccessData {
 
 internal fun openAndroidPathname(path: String): RandomAccessData {
     // A FIFO can replace a checked pathname. O_NONBLOCK lets fstat reject it without a writer.
-    val flags = OsConstants.O_RDONLY or OsConstants.O_CLOEXEC or OsConstants.O_NONBLOCK
+    val flags = OsConstants.O_RDONLY or O_CLOEXEC or OsConstants.O_NONBLOCK
     val fd = Os.open(path, flags, 0)
     val descriptor = Closeable {
         try {

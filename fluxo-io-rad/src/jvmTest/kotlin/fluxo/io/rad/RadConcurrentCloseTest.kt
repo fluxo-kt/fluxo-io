@@ -7,16 +7,13 @@ import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.channels.WritableByteChannel
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
-import java.util.concurrent.atomic.AtomicReference
-import kotlin.concurrent.thread
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -32,7 +29,34 @@ internal class RadConcurrentCloseTest {
         private val DATA = ByteArray(64) { it.toByte() }
         // < DATA.size, so the read leaves data and the stream is re-pooled (not closed at EOF)
         private const val PARTIAL = 32
-        private const val TIMEOUT_S = 2L
+        private const val TIMEOUT_S = 5L
+    }
+
+    private fun closeDuringRead(
+        rad: RandomAccessData,
+        entered: CountDownLatch,
+        proceed: CountDownLatch,
+        whileParked: () -> Unit = {},
+        read: () -> Unit,
+    ) {
+        val workers = Executors.newFixedThreadPool(2) { task ->
+            // A broken backend must fail the test without keeping the test JVM alive.
+            Thread(task, "rad-close-test").apply { isDaemon = true }
+        }
+        try {
+            val reader = workers.submit { read() }
+            try {
+                assertTrue(entered.await(TIMEOUT_S, TimeUnit.SECONDS), "read never entered")
+                // Await real close completion while the read is still parked.
+                workers.submit { rad.close() }.get(TIMEOUT_S, TimeUnit.SECONDS)
+                whileParked()
+            } finally {
+                proceed.countDown()
+            }
+            reader.get(TIMEOUT_S, TimeUnit.SECONDS)
+        } finally {
+            workers.shutdownNow()
+        }
     }
 
     /**
@@ -47,8 +71,6 @@ internal class RadConcurrentCloseTest {
         val closed = AtomicInteger()
         val readEntered = CountDownLatch(1)
         val proceed = CountDownLatch(1)
-        val readerError = AtomicReference<Throwable?>()
-
         val rad = StreamFactoryRadAccessor(DATA.size.toLong()) {
             opened.incrementAndGet()
             object : InputStream() {
@@ -66,26 +88,9 @@ internal class RadConcurrentCloseTest {
             }
         }
 
-        val reader = thread {
-            try {
-                rad.readFrom(0, PARTIAL)
-            } catch (e: Throwable) {
-                readerError.set(e)
-            }
+        closeDuringRead(rad, readEntered, proceed) {
+            assertContentEquals(DATA.copyOf(PARTIAL), rad.readFrom(0, PARTIAL))
         }
-
-        try {
-            assertTrue(readEntered.await(TIMEOUT_S, TimeUnit.SECONDS), "read never entered")
-            rad.close() // drains the empty pool (stream is checked out); resource now freed
-        } finally {
-            // Always release the reader so a failed pre-close assertion doesn't strand the
-            // thread blocked on `proceed.await()` past the test method return.
-            proceed.countDown()
-        }
-        reader.join(TIMEOUT_S * 1000)
-
-        assertFalse(reader.isAlive, "reader did not finish")
-        assertNull(readerError.get())
         assertTrue(opened.get() >= 1, "no stream was opened")
         assertEquals(opened.get(), closed.get(), "a re-pooled stream leaked after concurrent close")
     }
@@ -94,7 +99,7 @@ internal class RadConcurrentCloseTest {
      * Concurrent `close` while a read is mid-`factory()` must (a) NOT wait for it: a slow or
      * hostile user factory cannot DoS close; (b) let that read, which started before the close,
      * complete normally; (c) still close the stream it opened once it ends, never leaking it
-     * past the pool drain. RED if close waits for the factory (`closeDone` never flips), or if
+     * past the pool drain. RED if close waits for the factory, or if
      * the opened stream outlives the release (`opened != closed`).
      */
     @Test
@@ -103,8 +108,6 @@ internal class RadConcurrentCloseTest {
         val closed = AtomicInteger()
         val factoryEntered = CountDownLatch(1)
         val proceedFactory = CountDownLatch(1)
-        val readerError = AtomicReference<Throwable?>()
-
         val rad = StreamFactoryRadAccessor(DATA.size.toLong()) {
             factoryEntered.countDown()
             proceedFactory.await()
@@ -120,37 +123,10 @@ internal class RadConcurrentCloseTest {
             }
         }
 
-        val reader = thread {
-            try {
-                rad.readFrom(0, PARTIAL)
-            } catch (e: Throwable) {
-                readerError.set(e)
-            }
+        closeDuringRead(rad, factoryEntered, proceedFactory) {
+            assertContentEquals(DATA.copyOf(PARTIAL), rad.readFrom(0, PARTIAL))
         }
-        // Closer started only after the reader is parked INSIDE factory: a closer that runs
-        // first makes the read fail before the factory is entered, which would hide the
-        // invariant under a misleading "factory never entered" failure.
-        assertTrue(factoryEntered.await(TIMEOUT_S, TimeUnit.SECONDS), "factory never entered")
-        val closeDone = AtomicBoolean(false)
-        val closer = thread {
-            rad.close()
-            closeDone.set(true)
-        }
-        try {
-            // Close only drops the last owner; the drain runs when the in-flight read ends, so
-            // the closer finishes while the factory is still parked. A close that waited for the
-            // factory never finishes before `proceedFactory`: the bound only stops that hang, it
-            // is not a speed budget, so a slow machine cannot fail a correct close.
-            closer.join(TIMEOUT_S * 1000)
-            assertTrue(closeDone.get(), "close parked on factory (DoS-on-close band-aid)")
-        } finally {
-            proceedFactory.countDown()
-        }
-        reader.join(TIMEOUT_S * 1000)
-        closer.join(TIMEOUT_S * 1000)
 
-        assertFalse(reader.isAlive, "reader did not finish")
-        assertNull(readerError.get(), "a read that started before close must complete")
         assertEquals(1, opened.get(), "factory ran exactly once")
         assertEquals(1, closed.get(), "orphan stream was leaked after concurrent close")
         assertFailsWith<IOException> { rad.readFrom(0, PARTIAL) }
@@ -167,7 +143,6 @@ internal class RadConcurrentCloseTest {
     fun unmapWaitsForInFlightRead() {
         val writeEntered = CountDownLatch(1)
         val proceed = CountDownLatch(1)
-        val transferError = AtomicReference<Throwable?>()
         val released = AtomicInteger()
         val resource = AutoCloseable { released.incrementAndGet() }
         val rad = RadByteBufferAccessor(ByteBuffer.wrap(DATA), resources = arrayOf(resource))
@@ -184,27 +159,12 @@ internal class RadConcurrentCloseTest {
             override fun close() = Unit
         }
 
-        val transfer = thread {
-            try {
-                rad.transferTo(channel)
-            } catch (e: Throwable) {
-                transferError.set(e)
-            }
-        }
-        // Close only after the transfer is mid-write: a close that runs first makes the
-        // transfer fail on entry instead of demonstrating the in-flight case.
-        try {
-            assertTrue(writeEntered.await(TIMEOUT_S, TimeUnit.SECONDS), "transfer never entered")
-            rad.close() // returns at once: close never waits for readers
+        closeDuringRead(rad, writeEntered, proceed, whileParked = {
             assertEquals(0, released.get(), "resource released mid-read: release not deferred")
-        } finally {
-            // Always release the transfer so a failed assertion doesn't strand its thread.
-            proceed.countDown()
+        }) {
+            assertEquals(DATA.size.toLong(), rad.transferTo(channel))
         }
-        transfer.join(TIMEOUT_S * 1000)
 
-        assertFalse(transfer.isAlive, "transfer did not finish")
-        assertNull(transferError.get())
         assertEquals(1, released.get(), "release must run exactly once, when the read ends")
         assertFailsWith<IOException> { rad.readByteAt(0) }
     }

@@ -7,11 +7,15 @@ import java.nio.ByteBuffer
 import java.nio.channels.AsynchronousFileChannel
 import java.nio.channels.AsynchronousServerSocketChannel
 import java.nio.channels.AsynchronousSocketChannel
+import java.nio.channels.FileChannel
+import java.nio.channels.OverlappingFileLockException
 import java.nio.file.StandardOpenOption
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.cancelAndJoin
@@ -60,6 +64,29 @@ class CoroutineAsynchronousChannelTest {
             }
         }
         assertContentEquals(byteArrayOf(5, 6, 13, -1, 43), outputFile.readBytes())
+    }
+
+    @Test
+    fun fileLocksExcludeOverlappingRangesUntilReleased(): Unit = runBlocking {
+        val file = tmpDir.newFile().toPath()
+        withTimeout(5_000) {
+            AsynchronousFileChannel.open(file, StandardOpenOption.WRITE).use { channel ->
+                FileChannel.open(file, StandardOpenOption.WRITE).use { other ->
+                    channel.aLock().use {
+                        assertFailsWith<OverlappingFileLockException> {
+                            other.tryLock(0, 1, false)?.close()
+                        }
+                    }
+                    channel.aLock(4, 2, shared = false).use {
+                        assertNotNull(other.tryLock(0, 4, false)).close()
+                        assertFailsWith<OverlappingFileLockException> {
+                            other.tryLock(5, 1, false)?.close()
+                        }
+                    }
+                    assertNotNull(other.tryLock(4, 2, false)).close()
+                }
+            }
+        }
     }
 
     @Test

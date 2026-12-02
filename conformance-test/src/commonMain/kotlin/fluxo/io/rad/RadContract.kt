@@ -1,6 +1,8 @@
 package fluxo.io.rad
 
 import fluxo.io.IOException
+import fluxo.io.internal.InternalFluxoIoApi
+import fluxo.io.internal.radOf
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -33,6 +35,16 @@ public object RadContract {
 
     /** A fresh copy of the fixture data, for tests outside this table. */
     public fun bytes(): ByteArray = BYTES.copyOf()
+
+    /** A source that forces short reads independently of the consumer's buffer segment size. */
+    @OptIn(InternalFluxoIoApi::class)
+    public fun shortReadingData(): RandomAccessData =
+        radOf(BYTES.size.toLong(), {}) { destination, position, offset, length ->
+            val count = minOf(length, 3)
+            val start = position.toInt()
+            BYTES.copyInto(destination, offset, start, start + count)
+            count
+        }
 
     private const val LONG_GIVES_INT_MINUS_2: Long = Int.MAX_VALUE.toLong() + Int.MAX_VALUE
     private const val LONG_GIVES_INT_0: Long = LONG_GIVES_INT_MINUS_2 + 2

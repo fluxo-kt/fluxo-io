@@ -55,16 +55,18 @@ internal class RadRawSourceTest {
         assertEquals("head", sink.readString())
     }
 
-    /** A partly filled tail segment leaves less room than byteCount: position advances by n. */
     @Test
-    fun consecutiveReadsIntoAPartlyFilledSegmentStayContiguous() {
-        val data = ByteArray(20_000) { (it * 31 + 7).toByte() }
+    fun consecutiveShortReadsStayContiguous() {
         val sink = Buffer().apply { writeByte(0) }
-        val source = RadByteArrayAccessor(data).asRawSource()
-        val n1 = source.readAtMostTo(sink, 8192)
-        val n2 = source.readAtMostTo(sink, 8192)
-        assertTrue(n1 < 8192, "the first read must be capped by the segment")
-        assertContentEquals(byteArrayOf(0) + data.copyOf((n1 + n2).toInt()), sink.readByteArray())
+        RadContract.shortReadingData().use { data ->
+            data.asRawSource().use { source ->
+                val n1 = source.readAtMostTo(sink, 8)
+                val n2 = source.readAtMostTo(sink, 8)
+                assertTrue(n1 in 1..8 && n2 in 1..8)
+                val expected = byteArrayOf(0) + BYTES.copyOf((n1 + n2).toInt())
+                assertContentEquals(expected, sink.readByteArray())
+            }
+        }
     }
 
     @Test

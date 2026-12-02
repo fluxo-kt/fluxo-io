@@ -24,8 +24,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -268,38 +266,6 @@ internal abstract class AbstractRandomAccessDataTest(
         assertEquals(BYTES[1].toInt(), rad.readByteAt(1))
     }
 
-
-    protected fun assertEmptyRad(empty: RandomAccessData) = empty.use {
-        assertEquals(0L, empty.size)
-        assertEquals(EMPTY_BYTE_ARRAY, empty.readAllBytes())
-        assertEquals(EMPTY_BYTE_ARRAY, empty.readFrom(0))
-
-        assertEquals(-1, empty.read(EMPTY_BYTE_ARRAY, 0))
-        assertEquals(-1, empty.read(ByteArray(1), 0))
-        assertEquals(-1, empty.read(EMPTY_BYTE_ARRAY, 1))
-        assertEquals(-1, empty.read(ByteArray(1), 1))
-
-        assertEquals(-1, empty.read(ByteBuffer.wrap(EMPTY_BYTE_ARRAY), 0))
-        assertEquals(-1, empty.read(ByteBuffer.wrap(ByteArray(1)), 0))
-        assertEquals(-1, empty.read(ByteBuffer.wrap(EMPTY_BYTE_ARRAY), 1))
-        assertEquals(-1, empty.read(ByteBuffer.wrap(ByteArray(1)), 1))
-
-        assertEquals(-1, empty.readByteAt(0))
-        assertEquals(-1, empty.readByteAt(1L))
-
-        assertIOB { empty.readFrom(1) }
-        assertIOB { empty.readByteAt(-1L) }
-
-        runBlocking {
-            val async = empty.asAsync(Dispatchers.IO)
-            assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 0))
-            assertEquals(-1, async.read(ByteArray(1), 0))
-            assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 1))
-            assertEquals(-1, async.read(ByteArray(1), 1))
-            assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 0, maxLength = 0))
-            assertEquals(-1, async.readFully(ByteArray(1), 0))
-        }
-    }
 
     protected fun assertIOB(description: String? = null, throwingCallable: () -> Unit) {
         assertFailsWith<IndexOutOfBoundsException>(description, throwingCallable)

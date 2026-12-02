@@ -1,7 +1,9 @@
 package fluxo.io.rad
 
+import fluxo.io.util.EMPTY_BYTE_ARRAY
 import java.io.File
 import java.lang.management.ManagementFactory
+import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -12,6 +14,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.fail
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -59,8 +63,10 @@ internal class RadFactoryFailureTest {
         val empty = temporary.newFile()
         val end = bytes.size.toLong()
         for ((name, open) in factories) {
+            // Every backend must support JVM buffer, scalar and async reads on an empty file.
+            assertEmptyRad(open(empty, 0, null))
             for ((source, offset, length) in listOf(
-                Triple(empty, 0L, null), Triple(empty, 0L, 0),
+                Triple(empty, 0L, 0),
                 Triple(file, end, null), Triple(file, end, 0),
             )) {
                 open(source, offset, length).use {
@@ -137,4 +143,36 @@ internal class RadFactoryFailureTest {
         check(lsof.waitFor() == 0 || names.isNotEmpty()) { "lsof failed" }
         names.filter { it.startsWith('n') }.mapTo(HashSet()) { it.substring(1) }
     }.getOrNull()
+}
+
+internal fun assertEmptyRad(empty: RandomAccessData) = empty.use {
+    assertEquals(0L, empty.size)
+    assertContentEquals(EMPTY_BYTE_ARRAY, empty.readAllBytes())
+    assertContentEquals(EMPTY_BYTE_ARRAY, empty.readFrom(0))
+
+    assertEquals(-1, empty.read(EMPTY_BYTE_ARRAY, 0))
+    assertEquals(-1, empty.read(ByteArray(1), 0))
+    assertEquals(-1, empty.read(EMPTY_BYTE_ARRAY, 1))
+    assertEquals(-1, empty.read(ByteArray(1), 1))
+
+    assertEquals(-1, empty.read(ByteBuffer.wrap(EMPTY_BYTE_ARRAY), 0))
+    assertEquals(-1, empty.read(ByteBuffer.wrap(ByteArray(1)), 0))
+    assertEquals(-1, empty.read(ByteBuffer.wrap(EMPTY_BYTE_ARRAY), 1))
+    assertEquals(-1, empty.read(ByteBuffer.wrap(ByteArray(1)), 1))
+
+    assertEquals(-1, empty.readByteAt(0))
+    assertEquals(-1, empty.readByteAt(1L))
+
+    assertFailsWith<IndexOutOfBoundsException> { empty.readFrom(1) }
+    assertFailsWith<IndexOutOfBoundsException> { empty.readByteAt(-1L) }
+
+    runBlocking {
+        val async = empty.asAsync(Dispatchers.IO)
+        assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 0))
+        assertEquals(-1, async.read(ByteArray(1), 0))
+        assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 1))
+        assertEquals(-1, async.read(ByteArray(1), 1))
+        assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 0, maxLength = 0))
+        assertEquals(-1, async.readFully(ByteArray(1), 0))
+    }
 }

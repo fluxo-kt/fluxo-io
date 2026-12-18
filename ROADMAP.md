@@ -238,6 +238,11 @@ capability. External dependencies belong in separate modules.
   consumers need at least the compiler minor the klibs were built with. Kotlin
   2.5 drops `watchosArm32`; drop it and the deprecated x64 Apple targets (now
   declared explicitly in each module) together, listed under Removed.
+  Blocked on a fluxo-kmp-conf release newer than 0.23.1: with 0.23.1,
+  `./updateBaseline` on Kotlin 2.5.0 fails writing verification metadata
+  ("Could not find kotlin-native-prebuilt-2.5.0-macos-x86_64.tar.gz"), as
+  fluxo-kmp-conf pinned a fixed host list and Kotlin 2.5 publishes no Intel
+  macOS archive. The fix is on fluxo-kmp-conf `dev`, unreleased.
 * Migrate to Kotlin's built-in ABI validation only after fluxo-kmp-conf supports
   it for this project shape.
 * Consider stdlib atomics only after `ExperimentalAtomicApi` is no longer

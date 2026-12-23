@@ -213,6 +213,15 @@ capability. External dependencies belong in separate modules.
 * Consider a progressive cache only for callers that can act before a final
   size is known. A one-shot source cannot offer arbitrary seeks without storing
   bytes or independently retrieving them.
+* Wasm size in the consumer's app: measure one `wasmJs` reader using only
+  `byteArrayRad` against one using `open()`. Today `open()` reaches one file
+  source on Wasm, so little should be avoidable. Each source added to its
+  choice (OPFS, `Blob`) is linked into every app that calls it, so take this
+  measurement as the baseline before adding one. Shrinking the
+  linked file afterwards is not available: [wasmshake](https://github.com/sudo-kw/wasmshake)
+  has no WasmGC support (read at `4941b31`), so it cannot read Kotlin/Wasm
+  output. fluxo-kmp-conf's roadmap tracks that. Evidence: Vault
+  `02-library/01-oss/dev-and-build-tooling/wasmshake.md`.
 
 ## Verification gaps
 

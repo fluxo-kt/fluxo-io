@@ -3,6 +3,7 @@ package fluxo.io.rad
 import fluxo.io.Closeable
 import fluxo.io.EOFException
 import fluxo.io.IOException
+import fluxo.io.LOGGER
 import fluxo.io.internal.AccessorAwareRad
 import fluxo.io.internal.RadHandle
 import fluxo.io.internal.SharedDataAccessor
@@ -118,7 +119,7 @@ private constructor(
             }
             val newPosition = position + read
             if (pool == null || read < 0 || newPosition >= size) {
-                stream.close()
+                stream.closeAfterRead()
                 return read
             }
 
@@ -128,7 +129,7 @@ private constructor(
                 pool.put(newPosition, stream)
                     ?: if (pool.size > maxPoolSize) pool.pollLastEntry()?.value else null
             }
-            victim?.close()
+            victim?.closeAfterRead()
             return read
         }
 
@@ -176,6 +177,15 @@ private constructor(
          */
         @Throws(IOException::class)
         abstract fun read(buffer: ByteArray, offset: Int, length: Int): Int
+
+        /** The read already has its result, which a failed cleanup must not replace. */
+        fun closeAfterRead() {
+            try {
+                close()
+            } catch (e: IOException) {
+                LOGGER?.invoke("Failed to close a pooled stream", e)
+            }
+        }
 
         open fun read(buffer: ByteBuffer): Int =
             buffer.readViaArray { bytes, offset, length -> read(bytes, offset, length) }
@@ -252,8 +262,21 @@ private constructor(
 
     private class PooledInputStream(api: InputStream) : PooledStream<InputStream>(api) {
 
-        override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
-            api.read(buffer, offset, length)
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            val count = api.read(buffer, offset, length)
+            return if (count == 0 && length > 0) readOne(buffer, offset) else count
+        }
+
+        /**
+         * A broken stream can return nothing from a bulk read. Its one-byte read has no such
+         * answer: it waits for a byte or reports the end.
+         */
+        private fun readOne(buffer: ByteArray, offset: Int): Int {
+            val byte = api.read()
+            if (byte < 0) return -1
+            buffer[offset] = byte.toByte()
+            return 1
+        }
 
         override fun skip(length: Long): Long =
             api.skip(length)

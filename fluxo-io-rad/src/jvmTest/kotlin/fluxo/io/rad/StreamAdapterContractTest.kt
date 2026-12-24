@@ -5,6 +5,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.EOFException
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ReadOnlyBufferException
@@ -82,6 +83,40 @@ internal class StreamAdapterContractTest {
                 assertEquals(4, rad.readByteAt(3))
                 assertFailsWith<EOFException> { rad.readByteAt(5) }
             }
+        }
+    }
+
+    /** `InputStream.read()` must block for a byte, so it tells an empty bulk read from the end. */
+    @Test
+    fun emptyBulkReadCanStillReadAndDetectTheEnd() {
+        val source = byteArrayOf(91, 0, -1, 43)
+        for (poolSize in intArrayOf(0, 1)) {
+            StreamFactoryRadAccessor(6, maxPoolSize = poolSize) {
+                object : ByteArrayInputStream(source) {
+                    override fun read(b: ByteArray, off: Int, len: Int): Int = 0
+                    override fun skip(n: Long): Long = 0
+                }
+            }.use { rad ->
+                assertContentEquals(source, rad.readFrom(0, 4))
+                assertEquals(43, rad.readByteAt(3))
+                assertFailsWith<EOFException> { rad.readAllBytes() }
+            }
+        }
+    }
+
+    /** The bytes were delivered: a stream that cannot close must not take them back. */
+    @Test
+    fun failingToCloseAPooledStreamKeepsTheReadResult() {
+        val source = byteArrayOf(91, 13, -1, 43)
+        for (poolSize in intArrayOf(0, 1)) {
+            val rad = StreamFactoryRadAccessor(4, maxPoolSize = poolSize) {
+                object : ByteArrayInputStream(source) {
+                    override fun close() = throw IOException("cannot close")
+                }
+            }
+            assertEquals(255, rad.readByteAt(2), "pool=$poolSize")
+            assertEquals(91, rad.readByteAt(0), "evicts the first stream, pool=$poolSize")
+            assertEquals(43, rad.readByteAt(3), "closes at the end, pool=$poolSize")
         }
     }
 

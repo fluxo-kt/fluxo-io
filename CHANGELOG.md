@@ -80,6 +80,12 @@ Central; its changes ship here.
 - `Rad.forAsyncFileChannel` blocking reads no longer need `kotlinx-coroutines` at runtime: without
   that optional library they crashed with `NoClassDefFoundError`. Interrupting such a read fails
   only that read with `InterruptedIOException`; it closed the channel for every handle.
+- `Rad.forByteBuffer(File)` closes the file once it is mapped. It held a descriptor until close,
+  and a process can run out of them.
+- Stream-factory sources read on when a stream returns 0 bytes from a bulk read but still answers
+  its one-byte `read()`. A pooled stream that fails to close no longer fails a read that succeeded.
+- `Rad.forAsyncFileChannel` blocking reads wrap a checked exception that is not an `IOException`
+  in one: Java callers could not catch it.
 - Android: releasing a direct buffer (`releaseCompat()`, or the buffer of a `transferTo`) failed on
   some versions, Android 11 among them, logged an error and forced a garbage collection each time.
 - `readByteAt` returns `-1` on every source when the file became shorter after it was

@@ -3,9 +3,9 @@ package fluxo.io.rad
 import fluxo.io.IOException
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.channels.Channels
+import java.nio.channels.ReadableByteChannel
 import java.nio.channels.WritableByteChannel
 import kotlin.test.assertContains
 import kotlin.test.assertFailsWith
@@ -30,10 +30,11 @@ internal class RadNoProgressTest {
             if (++calls > SPIN_GUARD) throw AssertionError("spinning on no progress")
             return 0
         }
-        val rad = StreamFactoryRadAccessor(DATA.size.toLong()) {
-            object : InputStream() {
-                override fun read(): Int = nothing()
-                override fun read(b: ByteArray, off: Int, len: Int): Int = nothing()
+        val rad = ByteChannelFactoryRadAccessor(DATA.size.toLong()) {
+            object : ReadableByteChannel {
+                override fun read(dst: ByteBuffer): Int = nothing()
+                override fun isOpen() = true
+                override fun close() = Unit
             }
         }
         val loops = listOf<() -> Any>(

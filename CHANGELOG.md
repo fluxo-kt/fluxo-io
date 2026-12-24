@@ -24,7 +24,10 @@ Central; its changes ship here.
   `fd_pread` on Wasm-WASI. A browser has no file system: `open(path)` throws.
   On JVM and Native, only regular files open: a directory, FIFO or device throws.
 - Android: `RandomAccessData.open(ParcelFileDescriptor)` and
-  `open(AssetFileDescriptor)`; a pipe or socket is read into memory once.
+  `open(AssetFileDescriptor)`. A pipe or socket is copied into memory once, up to
+  8 MiB; more fails with `IOException`. For larger input, pass an app-private
+  directory and a byte limit to copy into a temporary file instead, e.g.
+  `open(pfd, context.cacheDir, maxBytes)`.
 - `AsyncRandomAccessData.open(path)` on JS and Wasm-JS (Node's async `fs`: reads
   never block the event loop; the open is one quick synchronous call) and
   `AsyncRandomAccessData.open(Blob)` on JS (browser `Blob`/`File`).
@@ -50,7 +53,7 @@ Central; its changes ship here.
 - **Artifact coordinate renamed** to `io.github.fluxo-kt:fluxo-io-rad` (was
   `fluxo-io` / `fluxo-io-jvm` / platform klibs in 0.1.0). Migrate the
   dependency coord; the old artifacts are no longer published.
-- Toolchain: built with Kotlin 2.4.20 at language 2.2, AGP 9, JVM target 8 (as in 0.1.0),
+- Toolchain: built with Kotlin 2.4.21 at language 2.2, AGP 9, JVM target 8 (as in 0.1.0),
   Android minSdk 21. Consumers need Kotlin 2.1+ on the JVM and Kotlin 2.4+ on
   Native/JS/Wasm (a klib is readable only by its compiler's minor or newer).
 - Publishing via Maven Central Portal (vanniktech); Sonatype S01/OSSRH retired.
@@ -66,6 +69,14 @@ Central; its changes ship here.
 - Reads and transfers no longer spin forever when the source returns 0 bytes, the
   file shrinks under `transferTo`, or a non-blocking target channel accepts nothing:
   they now throw `IOException` naming the cause.
+- `readByteAt` returns `-1` on every source when the file became shorter after it was
+  opened; file-channel, byte-channel and stream sources threw instead.
+- Opening a file channel or `SeekableByteChannel` no longer fails when the file changes
+  size at that moment: the size is read once.
+- An exception thrown by the `setFluxoIoLogger` callback no longer replaces the result
+  of the read that reported to it.
+- Streams from `asInputStream()` check the `read` arguments as `InputStream` requires,
+  even for an empty read.
 - `transferTo` on implementations without a native `ByteBuffer` read (random-access
   file, stream factory) no longer allocates a temporary array per chunk.
 - Read-after-(last-)close on direct/mmap `ByteBuffer` (was: JVM `SIGABRT`)

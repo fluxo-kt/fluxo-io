@@ -12,17 +12,10 @@ One release uses the whole monthly Maven Central file budget, and the next two m
 ([`.github/AGENTS.md`](.github/AGENTS.md), Release publication). A defect found after the tag waits that long, so every
 task here comes before the tag.
 
-- [ ] **1. Update every dependency** to its latest stable version, except Kotlin (held, see "Build on Kotlin 2.5").
-  Done when `./updateBaseline` and `./gradlew build detektAll` pass, and strict verification passes from an empty
-  `GRADLE_USER_HOME`.
-- [ ] **2. Repair the dependency report workflow.** `gradle/actions/dependency-submission` always turns dependency
-  verification off, and fluxo-kmp-conf rejects that on CI. Set `ALLOW_LENIENT_CI_VERIFICATION` for that job only: it
-  publishes no artifact, and every other job stays strict.
-- [ ] **3. Cover the missing read scenarios** on every file-backed source: positions beyond 4 GiB; a file overwritten,
-  grown, truncated or deleted while open; non-zero offsets through every channel, stream, descriptor and buffer
-  factory; transfers into a real file at a non-zero position; random sequences of slice, share, close and read checked
-  against a plain array.
-- [ ] **4. Stop one interrupted reader from closing the file for the others.** A `FileChannel` closes itself when a
+- [ ] **1. Confirm on CI what no local run can show**, on the first push of `dev`: the `mingw` job passes
+  `WindowsFileRadTest` (reads past 4 GB on Windows), and the Dependency Submission workflow is green. A failure is fixed
+  before any later task.
+- [ ] **2. Stop one interrupted reader from closing the file for the others.** A `FileChannel` closes itself when a
   thread reading it is interrupted, so on JVM and Android `RandomAccessData.open` loses the data for every handle
   that shares it.
   - Required result: the interrupted read fails, and every other open handle keeps reading the same file.
@@ -35,15 +28,13 @@ task here comes before the tag.
     channel the caller passed in has no path.
   - Tests: interrupt one real reader mid-read while another reads. Add a scripted order of completion, interrupt and
     close beneath the ownership code. The script must model the channel closing itself, or it cannot show the defect.
-- [ ] **5. Close the race between checking and opening a path on the JVM.** `openJvmFile` and `openNioPath` check the
+- [ ] **3. Close the race between checking and opening a path on the JVM.** `openJvmFile` and `openNioPath` check the
   path, then open it, so the path can change in between and the open can wait forever on a named pipe. Android already
   checks the opened descriptor. Preserve Java 8, named-pipe rejection and NIO providers such as ZIP. If no JVM API can
   close it, state the limit in KDoc and the contract, and delete this task.
-- [ ] **6. Build a real Android app on the release candidate**, replacing its own random-access code with this library,
+- [ ] **4. Build a real Android app on the release candidate**, replacing its own random-access code with this library,
   and pass its I/O tests. Procedure: `AGENTS.md`, "Before tagging ANY release".
-- [ ] **7. Bring `CHANGELOG.md` up to date** with every published change since its last edit. Known gap: the Android
-  copy limit for pipes and sockets, and the overload that copies to disk.
-- [ ] **8. Count the real upload, then release.** Publish to a scratch Maven repository and count files with their
+- [ ] **5. Count the real upload, then release.** Publish to a scratch Maven repository and count files with their
   signatures and checksums. The estimate is 73 publications and about 1,600 files against a monthly threshold of about
   1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
   - Maintainer decisions, with the count in hand: whether to spend one validation-only deployment
@@ -61,6 +52,14 @@ Neither task blocks 0.2.0.
   plugin asks for an Intel macOS compiler archive that Kotlin 2.5 does not publish. Kotlin 2.5 also drops
   `watchosArm32`; drop it and the deprecated x64 Apple targets (declared explicitly in each module) together, listed
   under Removed. Native, JS and Wasm consumers then need Kotlin 2.5, so never build a release on a Beta.
+
+### Any time, blocking nothing
+
+- [ ] **Move the Apple jobs to the `macos-26` runner** (`build.yml` and `release.yml`) before GitHub retires `macos-15`. Its default Xcode must be one the current
+  Kotlin supports, and all four Apple shards must pass.
+- [ ] **Clear the remaining npm alerts** (`minimatch`, `glob`, `serialize-javascript` in `.kotlin-js-store/yarn.lock`)
+  when the Kotlin plugin ships a Mocha that allows the fixed versions. They reach only the test runner, never an
+  artifact.
 
 ## After 0.2.0: ZIP entries as sources
 

@@ -184,12 +184,12 @@ Workflow / release / verification-metadata traps live in
   suspend wrappers, `Java8BufferCompat`-based buffer handling.
 - **`Thread.interrupt()` cooperation**: `BasicRad.readFully` and
   `readByteAt` check `Thread.currentThread().isInterrupted` (the flag stays
-  set) and throw `IOException("Thread interrupted")`. Bare `read()` does not.
-  A `FileChannel` (the `open(File|Path)` default, Android descriptors) closes
-  itself when a reader thread is interrupted mid-read, for every handle that
-  shares it; later reads throw `IOException` saying so. Use
-  `Rad.forRandomAccessFile` (serialised, uninterruptible reads) where threads
-  get interrupted (`Future.cancel(true)`, `shutdownNow()`).
+  set) and throw `IOException("Thread interrupted")`; `FileChannel` reads throw
+  `ClosedByInterruptException`. An interrupt during a read closes the `FileChannel`
+  for everyone sharing it and can deadlock them, so **NEVER let two readers share a
+  `FileChannel` the library opened: files go through `ChannelPerReader`** (`fileRad`,
+  Android descriptors), whose KDoc holds the reasons. Only a channel or stream the
+  caller passed in, and paths of other NIO providers, stay unrecoverable.
 - **No suspend function may block its caller.** Async reads go through
   `AsyncRandomAccessData`; `rad.asAsync(dispatcher)` runs each blocking
   call as ONE dispatch on that dispatcher using only stdlib intrinsics

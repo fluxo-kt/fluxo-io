@@ -69,6 +69,10 @@ Central; its changes ship here.
 - Reads and transfers no longer spin forever when the source returns 0 bytes, the
   file shrinks under `transferTo`, or a non-blocking target channel accepts nothing:
   they now throw `IOException` naming the cause.
+- Interrupting a thread that reads a file (`Future.cancel(true)`, `shutdownNow()`) no
+  longer closes the file for every other handle: only that read fails. Applies to files
+  opened by `open(…)`, `Rad.forFileChannel(File)` and `Rad.forFileChannel(FileDescriptor)`;
+  a `FileChannel` or stream passed in by the caller still closes.
 - `readByteAt` returns `-1` on every source when the file became shorter after it was
   opened; file-channel, byte-channel and stream sources threw instead.
 - Opening a file channel or `SeekableByteChannel` no longer fails when the file changes

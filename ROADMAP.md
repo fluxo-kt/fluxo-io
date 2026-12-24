@@ -12,29 +12,9 @@ One release uses the whole monthly Maven Central file budget, and the next two m
 ([`.github/AGENTS.md`](.github/AGENTS.md), Release publication). A defect found after the tag waits that long, so every
 task here comes before the tag.
 
-- [ ] **1. Confirm on CI what no local run can show**, on the first push of `dev`: the `mingw` job passes
-  `WindowsFileRadTest` (reads past 4 GB on Windows), and the Dependency Submission workflow is green. A failure is fixed
-  before any later task.
-- [ ] **2. Stop one interrupted reader from closing the file for the others.** A `FileChannel` closes itself when a
-  thread reading it is interrupted, so on JVM and Android `RandomAccessData.open` loses the data for every handle
-  that shares it.
-  - Required result: the interrupted read fails, and every other open handle keeps reading the same file.
-    No read reports a short result as complete.
-  - Structure to build: one owner in the shared accessor for "the current channel of this file". A read borrows the
-    channel from it. After an interrupt the owner replaces the channel once, and only with the same file.
-  - `open:` how the replacement is obtained. Candidates: Android `Os.pread` on the held descriptor (no channel to
-    close); on the JVM, reopening by path with a file-identity check, a second descriptor opened together with the
-    first, or serialized `RandomAccessFile` reads. A path can name another file by the time it is reopened, and a
-    channel the caller passed in has no path.
-  - Tests: interrupt one real reader mid-read while another reads. Add a scripted order of completion, interrupt and
-    close beneath the ownership code. The script must model the channel closing itself, or it cannot show the defect.
-- [ ] **3. Close the race between checking and opening a path on the JVM.** `openJvmFile` and `openNioPath` check the
-  path, then open it, so the path can change in between and the open can wait forever on a named pipe. Android already
-  checks the opened descriptor. Preserve Java 8, named-pipe rejection and NIO providers such as ZIP. If no JVM API can
-  close it, state the limit in KDoc and the contract, and delete this task.
-- [ ] **4. Build a real Android app on the release candidate**, replacing its own random-access code with this library,
+- [ ] **1. Build a real Android app on the release candidate**, replacing its own random-access code with this library,
   and pass its I/O tests. Procedure: `AGENTS.md`, "Before tagging ANY release".
-- [ ] **5. Count the real upload, then release.** Publish to a scratch Maven repository and count files with their
+- [ ] **2. Count the real upload, then release.** Publish to a scratch Maven repository and count files with their
   signatures and checksums. The estimate is 73 publications and about 1,600 files against a monthly threshold of about
   1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
   - Maintainer decisions, with the count in hand: whether to spend one validation-only deployment

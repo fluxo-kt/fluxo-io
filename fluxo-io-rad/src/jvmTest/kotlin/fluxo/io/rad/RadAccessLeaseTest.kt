@@ -38,7 +38,7 @@ internal class RadAccessLeaseTest {
         val calls = buildMap<String, () -> Any> {
             val fileChannel = channel()
             FileChannelRad.FileChannelAccess(
-                fileChannel, emptyArray(), fileChannel.size(),
+                PassedChannel(fileChannel), emptyArray(), fileChannel.size(),
             ).closed().let {
                 this["FileChannel.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) }
                 this["FileChannel.read(buffer)"] = { it.read(ByteBuffer.allocate(1), 0) }

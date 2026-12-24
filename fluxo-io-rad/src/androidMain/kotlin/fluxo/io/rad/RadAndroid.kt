@@ -16,7 +16,6 @@ import java.io.Closeable
 import java.io.EOFException
 import java.io.File
 import java.io.FileDescriptor
-import java.io.FileInputStream
 import java.io.FileNotFoundException
 import java.io.InputStream
 import java.io.InterruptedIOException
@@ -57,12 +56,8 @@ internal fun openAndroidPathname(path: String): RandomAccessData {
     return descriptor.closeOnFailure {
         val stat = inspectDescriptor(fd)
         if (!OsConstants.S_ISREG(stat.st_mode)) throw RandomAccessData.notRegular(path)
-        // Android's FileInputStream(FileDescriptor) borrows the descriptor. Close the stream
-        // and its channel before releasing the raw descriptor under the last handle's lease.
-        FileInputStream(fd).closeOnFailure { stream ->
-            val size = stat.st_size
-            FileChannelRad(stream.channel, 0L, size, arrayOf(stream, descriptor), size)
-        }
+        val size = stat.st_size
+        FileChannelRad(ChannelPerReader(fd), 0L, size, arrayOf(descriptor), size)
     }
 }
 
@@ -157,7 +152,7 @@ private fun openDescriptor(
         val size = input.use { source ->
             copyRange(source, Channels.newOutputStream(channel), pfd, length, maxBytes)
         }
-        FileChannelRad(channel, 0L, size, arrayOf(file), size)
+        FileChannelRad(ChannelPerReader(file.fd), 0L, size, arrayOf(file), size)
     }
 }
 
@@ -174,10 +169,10 @@ private fun openRegularDescriptor(
     if (offset !in 0L..fullSize || size !in 0L..(fullSize - offset)) {
         throw IOException("Invalid asset range: offset=$offset, length=$length, size=$fullSize")
     }
-    // The raw descriptor stream owns the PFD and keeps absolute offsets. An asset stream's
-    // channel can report range-relative size on newer Android.
-    val stream = ParcelFileDescriptor.AutoCloseInputStream(pfd)
-    return FileChannelRad(stream.channel, offset, size, arrayOf(stream), fullSize)
+    // A channel over the raw descriptor keeps absolute offsets. An asset stream's channel can
+    // report range-relative size on newer Android.
+    val channels = ChannelPerReader(pfd.fileDescriptor)
+    return FileChannelRad(channels, offset, size, arrayOf(pfd), fullSize)
 }
 
 private fun validateStreamRange(mode: Int, offset: Long, length: Long, maxBytes: Long) {

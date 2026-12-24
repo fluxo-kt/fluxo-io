@@ -258,17 +258,17 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
          * Opens [file] for random-access reads. Returns a handle: close it once when finished.
          *
          * Android checks the opened descriptor and rejects named pipes without waiting for a
-         * writer. Other JVMs check the path before opening it.
+         * writer. Other JVMs check the path first, because Java has no open that does not wait:
+         * if a named pipe replaces the file between the check and the open, the open waits for
+         * a writer.
          *
          * Reads are positional `FileChannel` reads, safe to run from many threads at once.
          * Memory mapping is not the default: a mapped file truncated by another process
          * fails reads with an `InternalError` instead of an [IOException]. Use
          * `Rad.forByteBuffer(file)` to choose mmap explicitly.
          *
-         * A `FileChannel` closes itself when a thread reading it is interrupted, which ends
-         * the data for every handle sharing it. Where reader threads get interrupted
-         * (`Future.cancel(true)`, `shutdownNow()`), use `Rad.forRandomAccessFile(file)`: its
-         * reads are uninterruptible but run one at a time.
+         * Interrupting a reading thread (`Future.cancel(true)`, `shutdownNow()`) fails only that
+         * read. Every other handle, and later reads on this one, keep reading the same file.
          *
          * @throws IOException if the file cannot be opened or is not a regular file
          */
@@ -325,6 +325,6 @@ internal fun openNioPath(path: Path): RandomAccessData {
 internal fun openJvmFile(file: File): RandomAccessData {
     // A JVM pathname precheck rejects ordinary FIFOs before FileInputStream can wait for a writer.
     // The path can still change before open. Let the open diagnose missing and inaccessible files.
-    if (file.exists() && !file.isFile) throw RandomAccessData.notRegular(file)
-    return RandomAccessData.openChannel(FileInputStream(file).channel)
+    if (!file.isFile && file.exists()) throw RandomAccessData.notRegular(file)
+    return FileInputStream(file).closeOnFailure { fileRad(it) }
 }

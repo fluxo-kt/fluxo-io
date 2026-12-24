@@ -10,6 +10,8 @@ import java.io.EOFException
 import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -166,6 +168,45 @@ internal class AndroidDescriptorTest {
             assertContentEquals(byteArrayOf(-1, 43), it.slice(2).readAllBytes())
         }
         assertFalse(fd.valid(), "the last handle must close the duplicate")
+    }
+
+    /**
+     * Real interrupts at random moments: old and new Android close the channel at different
+     * points. The descriptor and every other handle must survive all of them.
+     */
+    @Test
+    fun interruptedReaderLeavesTheFileReadable() {
+        val payload = ByteArray(100_000) { (it * 31 + it / 251).toByte() }
+        val readOnly = ParcelFileDescriptor.MODE_READ_ONLY
+        for (open in listOf<(File) -> RandomAccessData>(
+            { RandomAccessData.open(it) },
+            { RandomAccessData.open(ParcelFileDescriptor.open(it, readOnly)) },
+        )) {
+            val file = temporary.newFile().also { it.writeBytes(payload) }
+            open(file).use { rad ->
+                assertTrue(file.delete())
+                val stop = AtomicBoolean()
+                val victim = thread {
+                    val buffer = ByteArray(payload.size)
+                    while (!stop.get()) {
+                        try {
+                            rad.read(buffer, 0)
+                        } catch (_: IOException) {
+                            Thread.interrupted()
+                        }
+                    }
+                }
+                try {
+                    repeat(300) {
+                        victim.interrupt()
+                        assertContentEquals(payload, rad.readAllBytes())
+                    }
+                } finally {
+                    stop.set(true)
+                    victim.join()
+                }
+            }
+        }
     }
 
     @Test

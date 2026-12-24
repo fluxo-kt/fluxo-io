@@ -15,6 +15,9 @@ import java.nio.channels.FileChannel
 /**
  * Creates a new [RandomAccessData] instance backed by the given [FileChannel].
  *
+ * Interrupting a thread during a read closes [data] for every handle, and a channel passed in
+ * cannot be opened again. Prefer `RandomAccessData.open(file)`, which survives that.
+ *
  * **WARNING: Remember to close the [RandomAccessData] when finished
  * to properly release resources!*
  *
@@ -35,12 +38,27 @@ public fun RadFileChannelAccessor(
     // Derive and validate the range against the same size, even if the file shrinks.
     val sourceSize = data.size()
     val length = if (size == -1L) sourceSize - offset else size
-    return FileChannelRad(data, offset, length, resources, sourceSize)
+    return FileChannelRad(
+        PassedChannel(data), offset, length, resources, sourceSize,
+    )
+}
+
+/** Reads the open file of [owner], which the last handle closes. Survives interrupted readers. */
+internal fun fileRad(
+    owner: FileInputStream, offset: Long = 0L, size: Long = -1L,
+): RandomAccessData {
+    val sourceSize = owner.channel.size()
+    val length = if (size == -1L) sourceSize - offset else size
+    val channels = ChannelPerReader(owner.fd)
+    return FileChannelRad(channels, offset, length, arrayOf(owner), sourceSize)
 }
 
 /**
  * Creates a new [FileChannel]-based [RandomAccessData] instance
  * from the given [FileInputStream].
+ *
+ * Interrupting a thread during a read closes the stream's channel for every handle. Prefer
+ * `RandomAccessData.open(file)`, which survives that.
  *
  * **WARNING: Remember to close the [RandomAccessData] when finished
  * to properly release resources!*
@@ -79,9 +97,7 @@ public fun RadFileChannelAccessor(
     data: File,
     offset: Long = 0L,
     size: Long = -1L,
-): RandomAccessData = FileInputStream(data).closeOnFailure {
-    RadFileChannelAccessor(it, offset = offset, size = size)
-}
+): RandomAccessData = FileInputStream(data).closeOnFailure { fileRad(it, offset, size) }
 
 /**
  * Creates a new [FileChannel]-based [RandomAccessData] instance
@@ -101,4 +117,4 @@ public fun RadFileChannelAccessor(
     data: FileDescriptor,
     offset: Long = 0L,
     size: Long = -1L,
-): RandomAccessData = RadFileChannelAccessor(FileInputStream(data), offset = offset, size = size)
+): RandomAccessData = fileRad(FileInputStream(data), offset, size)

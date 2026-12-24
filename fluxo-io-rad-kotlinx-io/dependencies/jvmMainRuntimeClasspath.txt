@@ -1,8 +1,8 @@
 :fluxo-io-bom
 :fluxo-io-rad
 org.jetbrains.kotlin:kotlin-stdlib:2.3.0
-org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.9.1
-org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.1
-org.jetbrains.kotlinx:kotlinx-io-core-jvm:0.9.1
-org.jetbrains.kotlinx:kotlinx-io-core:0.9.1
+org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:0.9.3
+org.jetbrains.kotlinx:kotlinx-io-bytestring:0.9.3
+org.jetbrains.kotlinx:kotlinx-io-core-jvm:0.9.3
+org.jetbrains.kotlinx:kotlinx-io-core:0.9.3
 org.jetbrains:annotations:13.0

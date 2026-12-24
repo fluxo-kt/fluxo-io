@@ -1,7 +1,7 @@
 :fluxo-io-bom
 :fluxo-io-rad
-com.squareup.okio:okio-wasm-wasi:3.18.2
-com.squareup.okio:okio:3.18.2
+com.squareup.okio:okio-wasm-wasi:3.19.0
+com.squareup.okio:okio:3.19.0
 org.jetbrains.kotlin:kotlin-stdlib-wasm-wasi:2.4.21
 org.jetbrains.kotlin:kotlin-stdlib:2.4.21
 org.jetbrains.kotlinx:atomicfu-wasm-wasi:0.33.0

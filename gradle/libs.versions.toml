@@ -36,11 +36,11 @@ coroutines = "1.11.0"
 
 # https://github.com/square/okio/tags
 # https://mvnrepository.com/artifact/com.squareup.okio/okio
-okio = "3.18.2"
+okio = "3.19.0"
 
 # https://github.com/Kotlin/kotlinx-io/releases
 # https://mvnrepository.com/artifact/org.jetbrains.kotlinx/kotlinx-io-core
-kotlinx-io = "0.9.1"
+kotlinx-io = "0.9.3"
 
 # Android Plugin for Gradle.
 # Note: R8 version can be updated independently in settings.gradle.kts
@@ -52,7 +52,7 @@ android-gradle-plugin = "9.5.3"
 # Dokka is a documentation engine for Kotlin/Java
 # https://github.com/Kotlin/dokka/releases
 # https://mvnrepository.com/artifact/org.jetbrains.dokka/dokka-gradle-plugin?repo=space-kotlin-dokka-dev
-dokka = "2.3.0"
+dokka = "2.3.1"
 
 # AtomicFU: The idiomatic way to use atomic operations in Kotlin
 # https://github.com/Kotlin/kotlinx-atomicfu/releases.
@@ -63,7 +63,7 @@ atomicfu = "0.33.0"
 jmh = "1.37"
 
 # Lincheck: concurrency model checking for JVM tests.
-lincheck = "3.7"
+lincheck = "4.0"
 
 
 [libraries]

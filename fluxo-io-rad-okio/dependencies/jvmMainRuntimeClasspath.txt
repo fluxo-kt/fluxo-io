@@ -1,6 +1,6 @@
 :fluxo-io-bom
 :fluxo-io-rad
-com.squareup.okio:okio-jvm:3.18.2
-com.squareup.okio:okio:3.18.2
+com.squareup.okio:okio-jvm:3.19.0
+com.squareup.okio:okio:3.19.0
 org.jetbrains.kotlin:kotlin-stdlib:2.2.21
 org.jetbrains:annotations:13.0

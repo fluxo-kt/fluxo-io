@@ -25,7 +25,7 @@ pluginManagement {
 
 plugins {
     // https://plugins.gradle.org/plugin/com.gradle.develocity
-    id("com.gradle.develocity") version "4.6.1"
+    id("com.gradle.develocity") version "4.6.2"
     // https://github.com/Kotlin/kotlinx-kover/releases
     // Coverage of every module, aggregated at the root. It instruments only with -Pkover (the CI
     // jvm lane, updateBaseline), so ordinary builds pay nothing; then check runs koverVerify, and

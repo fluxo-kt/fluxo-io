@@ -106,7 +106,7 @@ Anything with a dependency goes in its own module.
   `SharedMemory` (API 27) through the `ByteBuffer` source; several sources joined into one.
 - **Open options:** storage budget, forced mechanism or access hints for `open()`, which otherwise stays argument-free.
 - **Compressed assets:** a stream that can be reopened can replay; a one-shot provider descriptor needs a bounded copy.
-- **One-shot streams:** `open()` for any `InputStream`, and a copy that stays in memory while small and moves to the cache
+- **One-shot streams:** `open()` for any `InputStream` (reading a regular file behind it in place, without a copy), and a copy that stays in memory while small and moves to the cache
   directory only when it grows, by bytes read, never by the length a provider reports. Today a call with a cache directory
   always writes a file, even for a few bytes. Catch: a wrong cache directory would then fail only on large input.
 - **Stricter async adapter:** `asAsync` can start a queued read after cancellation. A stricter adapter keeps one dispatch

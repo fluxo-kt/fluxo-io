@@ -12,14 +12,11 @@ One release uses the whole monthly Maven Central file budget, and the next two m
 ([`.github/AGENTS.md`](.github/AGENTS.md), Release publication). A defect found after the tag waits that long, so every
 task here comes before the tag.
 
-- [ ] **1. Build a real Android app on the release candidate**, replacing its own random-access code with this library,
-  and pass its I/O tests. Procedure: `AGENTS.md`, "Before tagging ANY release".
-- [ ] **2. Count the real upload, then release.** Publish to a scratch Maven repository and count files with their
-  signatures and checksums. The estimate is 73 publications and about 1,600 files against a monthly threshold of about
-  1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
+- [ ] **Tag and publish** (`RELEASING.md`). The upload is 73 publications and 1,616 files with signatures and
+  checksums (44 MB), against a monthly threshold of about 1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
   - Maintainer decisions, with the count in hand: whether to spend one validation-only deployment
     (`automaticRelease = false`, dropped afterwards) to learn if Central accepts klib targets without their empty
-    `-javadoc.jar` (about 200 files fewer; kotlinx and Ktor ship them); whether to ask Sonatype for a higher limit; whether any fluxo-kt artifact
+    `-javadoc.jar` (up to 288 files fewer, still over the threshold; kotlinx and Ktor ship them); whether to ask Sonatype for a higher limit; whether any fluxo-kt artifact
     counts as commercial.
 
 ### Waiting for a fluxo-kmp-conf release newer than 0.23.1

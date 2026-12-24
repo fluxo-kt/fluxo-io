@@ -100,43 +100,44 @@ private constructor(
 
         @Throws(IOException::class)
         fun read(buffer: ByteBuffer, position: Long): Int =
-            withLease { api.readBlocking(buffer, position) }
+            withLease { readBlocking(buffer, position) }
 
         // The lease spans the suspension, so the channel cannot be closed under a pending read.
         @Throws(IOException::class)
         suspend fun readSuspending(buffer: ByteBuffer, position: Long): Int =
             withLease { api.aRead(buffer, position) }
-    }
-}
 
-/**
- * Waits on the channel's own future, not `runBlocking`: coroutines are an optional dependency, and
- * cancelling [aRead] on an interrupt would close the channel for every handle.
- *
- * An interrupt fails the read only after the system has finished it. Returning earlier would let
- * the system write into [buffer] after the caller has reused it, and end the lease too soon.
- */
-@RequiresApi(26) // The one on the class does not cover top-level functions.
-@Throws(IOException::class)
-private fun AsynchronousFileChannel.readBlocking(buffer: ByteBuffer, position: Long): Int {
-    val start = buffer.position()
-    var interrupted = Thread.interrupted() // Cleared for the wait, set again at the end.
-    try {
-        var pending = if (interrupted) null else read(buffer, position)
-        while (pending != null) {
+        /**
+         * Waits on the channel's own future, not `runBlocking`: coroutines are an optional
+         * dependency, and cancelling [aRead] on an interrupt would close the channel for every
+         * handle. Call it inside the lease.
+         *
+         * An interrupt fails the read only after the system has finished it. Returning earlier
+         * would let the system write into [buffer] after the caller has reused it, and end the
+         * lease too soon.
+         */
+        @Throws(IOException::class)
+        private fun readBlocking(buffer: ByteBuffer, position: Long): Int {
+            val start = buffer.position()
+            var interrupted = Thread.interrupted() // Cleared for the wait, set again at the end.
             try {
-                val count = pending.get()
-                if (!interrupted) return count
-                buffer.positionCompat(start)
-                pending = null
-            } catch (_: InterruptedException) {
-                interrupted = true
+                var pending = if (interrupted) null else api.read(buffer, position)
+                while (pending != null) {
+                    try {
+                        val count = pending.get()
+                        if (!interrupted) return count
+                        buffer.positionCompat(start)
+                        pending = null
+                    } catch (_: InterruptedException) {
+                        interrupted = true
+                    }
+                }
+                throw InterruptedIOException("Thread interrupted")
+            } catch (e: ExecutionException) {
+                throw e.cause ?: e
+            } finally {
+                if (interrupted) Thread.currentThread().interrupt()
             }
         }
-        throw InterruptedIOException("Thread interrupted")
-    } catch (e: ExecutionException) {
-        throw e.cause ?: e
-    } finally {
-        if (interrupted) Thread.currentThread().interrupt()
     }
 }

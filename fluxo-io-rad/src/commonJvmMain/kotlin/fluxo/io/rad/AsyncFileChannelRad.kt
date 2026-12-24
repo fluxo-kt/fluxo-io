@@ -7,17 +7,17 @@ import fluxo.io.internal.AccessorAwareRad
 import fluxo.io.internal.RadHandle
 import fluxo.io.internal.SharedDataAccessor
 import fluxo.io.nio.aRead
+import fluxo.io.nio.positionCompat
 import fluxo.io.nio.readAtMost
 import fluxo.io.rad.AsyncFileChannelRad.AsyncFileChannelAccess
 import fluxo.io.util.checkPosOffsetAndMaxLength
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.nio.ByteBuffer
 import java.nio.channels.AsynchronousFileChannel
+import java.util.concurrent.ExecutionException
 import javax.annotation.concurrent.ThreadSafe
 import kotlin.math.min
-import kotlinx.coroutines.runBlocking
-
-// TODO: Avoid runBlocking usage, block without coroutine suspension (use Semaphore?)
 
 /**
  * [RandomAccessData] implementation backed by a [AsynchronousFileChannel].
@@ -68,13 +68,15 @@ private constructor(
     }
 
 
-    override fun read0(buffer: ByteBuffer, position: Long): Int {
-        return runBlocking {
-            readAsync0(buffer, position)
-        }
-    }
+    override fun read0(buffer: ByteBuffer, position: Long): Int =
+        readInRange(buffer, position) { access.read(it, offset + position) }
 
-    override suspend fun readAsync0(buffer: ByteBuffer, position: Long): Int {
+    override suspend fun readAsync0(buffer: ByteBuffer, position: Long): Int =
+        readInRange(buffer, position) { access.readSuspending(it, offset + position) }
+
+    private inline fun readInRange(
+        buffer: ByteBuffer, position: Long, read: (ByteBuffer) -> Int,
+    ): Int {
         val srcLen = size
         if (position < 0L) {
             throw IndexOutOfBoundsException("srcPos=$position, srcLen=$srcLen")
@@ -82,7 +84,7 @@ private constructor(
         if (position >= srcLen) {
             return -1
         }
-        return buffer.readAtMost(srcLen - position) { access.read(it, offset + position) }
+        return buffer.readAtMost(srcLen - position, read)
     }
 
 
@@ -94,11 +96,47 @@ private constructor(
 
         @Throws(IOException::class)
         override fun read(bytes: ByteArray, position: Long, offset: Int, length: Int): Int =
-            runBlocking { read(ByteBuffer.wrap(bytes, offset, length), position) }
+            read(ByteBuffer.wrap(bytes, offset, length), position)
+
+        @Throws(IOException::class)
+        fun read(buffer: ByteBuffer, position: Long): Int =
+            withLease { api.readBlocking(buffer, position) }
 
         // The lease spans the suspension, so the channel cannot be closed under a pending read.
         @Throws(IOException::class)
-        suspend fun read(buffer: ByteBuffer, position: Long): Int =
+        suspend fun readSuspending(buffer: ByteBuffer, position: Long): Int =
             withLease { api.aRead(buffer, position) }
+    }
+}
+
+/**
+ * Waits on the channel's own future, not `runBlocking`: coroutines are an optional dependency, and
+ * cancelling [aRead] on an interrupt would close the channel for every handle.
+ *
+ * An interrupt fails the read only after the system has finished it. Returning earlier would let
+ * the system write into [buffer] after the caller has reused it, and end the lease too soon.
+ */
+@RequiresApi(26) // The one on the class does not cover top-level functions.
+@Throws(IOException::class)
+private fun AsynchronousFileChannel.readBlocking(buffer: ByteBuffer, position: Long): Int {
+    val start = buffer.position()
+    var interrupted = Thread.interrupted() // Cleared for the wait, set again at the end.
+    try {
+        var pending = if (interrupted) null else read(buffer, position)
+        while (pending != null) {
+            try {
+                val count = pending.get()
+                if (!interrupted) return count
+                buffer.positionCompat(start)
+                pending = null
+            } catch (_: InterruptedException) {
+                interrupted = true
+            }
+        }
+        throw InterruptedIOException("Thread interrupted")
+    } catch (e: ExecutionException) {
+        throw e.cause ?: e
+    } finally {
+        if (interrupted) Thread.currentThread().interrupt()
     }
 }

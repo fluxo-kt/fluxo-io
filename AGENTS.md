@@ -294,7 +294,8 @@ Workflow / release / verification-metadata traps live in
   JDK 9 covariant-override `NoSuchMethodError`. It's intentionally kept
   for source compatibility — see `ROADMAP.md` "Triggered modernization".
 - **Coroutines is `compileOnly`** in lib code. Consumers using suspend
-  APIs must depend on `kotlinx-coroutines-core`.
+  APIs must depend on `kotlinx-coroutines-core`. Blocking code MUST NOT call it (no `runBlocking`):
+  a Java project without it crashes. `RadWithoutCoroutinesTest` reads every file factory that way.
 - **AGP 9 Android-KMP trap:** `androidMain` must explicitly depend on
   `commonJvmMain` here, otherwise Android compilation cannot see JVM
   actuals. Consumer keep rules are not published by default; use

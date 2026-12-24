@@ -70,8 +70,10 @@ internal class RadAccessLeaseTest {
                 this["StreamFactory.read(buffer)"] = { it.read(ByteBuffer.allocate(1), 0) }
             }
             AsyncFileChannelRad.AsyncFileChannelAccess(AsynchronousFileChannel.open(file.toPath()))
-                .closed()
-                .let { this["AsyncFileChannel.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) } }
+                .closed().let {
+                    this["AsyncFileChannel.read(bytes)"] = { it.read(ByteArray(1), 0, 0, 1) }
+                    this["AsyncFileChannel.read(buffer)"] = { it.read(ByteBuffer.allocate(1), 0) }
+                }
         }
         val unleased = calls.filter { (_, call) ->
             val e = try {

@@ -4,10 +4,17 @@ import fluxo.io.IOException
 import fluxo.io.nio.positionCompat
 import java.io.File
 import java.io.FileInputStream
+import java.io.InterruptedIOException
 import java.nio.ByteBuffer
+import java.nio.channels.AsynchronousFileChannel
 import java.nio.channels.ClosedByInterruptException
 import java.nio.channels.FileChannel
 import java.nio.channels.WritableByteChannel
+import java.nio.file.StandardOpenOption
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
@@ -17,10 +24,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.junit.Assume.assumeFalse
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
 /** An interrupted reader fails alone: everyone else keeps reading the same file. */
+@Suppress("DEPRECATION")
 internal class RadInterruptedReaderTest {
 
     @Rule
@@ -82,8 +91,15 @@ internal class RadInterruptedReaderTest {
 
     /** Real interrupts at random moments, while other threads read through one shared file. */
     @Test
-    fun concurrentReadersSurviveRepeatedInterrupts() {
-        RandomAccessData.open(newFile()).use { rad ->
+    fun concurrentReadersSurviveRepeatedInterrupts() =
+        readersSurviveInterruptsOf(RandomAccessData.open(newFile()))
+
+    @Test
+    fun concurrentAsyncChannelReadersSurviveRepeatedInterrupts() =
+        readersSurviveInterruptsOf(RadAsyncFileChannelAccessor(newFile()))
+
+    private fun readersSurviveInterruptsOf(data: RandomAccessData) {
+        data.use { rad ->
             val stop = AtomicBoolean()
             val failure = AtomicReference<Throwable>()
             val readers = List(3) { index ->
@@ -107,6 +123,9 @@ internal class RadInterruptedReaderTest {
                         rad.read(buffer, 0)
                     } catch (_: IOException) {
                         Thread.interrupted()
+                    } catch (e: Throwable) {
+                        failure.compareAndSet(null, e)
+                        return@thread
                     }
                 }
             }
@@ -116,7 +135,61 @@ internal class RadInterruptedReaderTest {
             }
             stop.set(true)
             (readers + victim).forEach { it.join() }
-            assertNull(failure.get(), "a reader nobody interrupted failed: ${failure.get()}")
+            assertNull(failure.get(), "a reader failed for good: ${failure.get()}")
+        }
+    }
+
+    @Test
+    fun anInterruptedAsyncChannelReadLeavesTheChannelAndBufferUsable() {
+        RadAsyncFileChannelAccessor(newFile()).use { rad ->
+            val buffer = ByteBuffer.allocate(4)
+            Thread.currentThread().interrupt()
+            try {
+                assertFailsWith<InterruptedIOException> { rad.read(buffer, 0) }
+            } finally {
+                assertTrue(Thread.interrupted(), "the interrupt must stay visible to the caller")
+            }
+            assertEquals(0, buffer.position())
+            assertContentEquals(bytes, rad.readAllBytes())
+        }
+    }
+
+    /** Failing at once would let the system write into the array after its owner reuses it. */
+    @Test
+    fun anInterruptedAsyncChannelReadEndsBeforeItsArrayIsGivenBack() {
+        // Windows runs its completion loop on this executor, so holding it there proves nothing.
+        assumeFalse(System.getProperty("os.name").startsWith("Windows"))
+        val held = CountDownLatch(1)
+        val queue = LinkedBlockingQueue<Runnable>()
+        val executor = ThreadPoolExecutor(1, 1, 0L, TimeUnit.SECONDS, queue)
+        try {
+            executor.execute { held.await() }
+            val path = newFile().toPath()
+            val options = setOf(StandardOpenOption.READ)
+            val channel = AsynchronousFileChannel.open(path, options, executor)
+            RadAsyncFileChannelAccessor(channel).use { rad ->
+                val array = ByteArray(4096)
+                val failure = AtomicReference<Throwable>()
+                val reader = thread {
+                    try {
+                        rad.read(array, 0)
+                    } catch (e: Throwable) {
+                        failure.set(e)
+                    }
+                }
+                while (queue.isEmpty()) Thread.yield()
+                reader.interrupt()
+                reader.join(200)
+                assertTrue(reader.isAlive, "the read is still pending: ${failure.get()}")
+                held.countDown()
+                reader.join()
+                assertTrue(failure.get() is InterruptedIOException, "${failure.get()}")
+                assertContentEquals(bytes.copyOf(array.size), array)
+                assertContentEquals(bytes, rad.readAllBytes())
+            }
+        } finally {
+            held.countDown()
+            executor.shutdown()
         }
     }
 

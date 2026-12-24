@@ -77,6 +77,11 @@ Central; its changes ship here.
   longer closes the file for every other handle: only that read fails. Applies to files
   opened by `open(…)`, `Rad.forFileChannel(File)` and `Rad.forFileChannel(FileDescriptor)`;
   a `FileChannel` or stream passed in by the caller still closes.
+- `Rad.forAsyncFileChannel` blocking reads no longer need `kotlinx-coroutines` at runtime: without
+  that optional library they crashed with `NoClassDefFoundError`. Interrupting such a read fails
+  only that read with `InterruptedIOException`; it closed the channel for every handle.
+- Android: releasing a direct buffer (`releaseCompat()`, or the buffer of a `transferTo`) failed on
+  some versions, Android 11 among them, logged an error and forced a garbage collection each time.
 - `readByteAt` returns `-1` on every source when the file became shorter after it was
   opened; file-channel, byte-channel and stream sources threw instead.
 - Opening a file channel or `SeekableByteChannel` no longer fails when the file changes

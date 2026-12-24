@@ -134,7 +134,10 @@ private constructor(
                 }
                 throw InterruptedIOException("Thread interrupted")
             } catch (e: ExecutionException) {
-                throw e.cause ?: e
+                throw when (val cause = e.cause ?: e) {
+                    is IOException, is RuntimeException, is Error -> cause
+                    else -> IOException("Asynchronous read failed", cause)
+                }
             } finally {
                 if (interrupted) Thread.currentThread().interrupt()
             }

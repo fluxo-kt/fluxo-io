@@ -1,6 +1,7 @@
 package fluxo.io.rad
 
 import fluxo.io.IOException
+import fluxo.io.nio.positionCompat
 import java.io.File
 import java.io.FileInputStream
 import java.nio.ByteBuffer
@@ -53,7 +54,7 @@ internal class RadInterruptedReaderTest {
             override fun close() = Unit
             override fun write(src: ByteBuffer): Int {
                 Thread.currentThread().interrupt()
-                return src.remaining().also { src.position(src.limit()) }
+                return src.remaining().also { src.positionCompat(src.limit()) }
             }
         }
         try {

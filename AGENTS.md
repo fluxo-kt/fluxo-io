@@ -290,7 +290,7 @@ Workflow / release / verification-metadata traps live in
   reason). Same for `RadMemoryMappedAccessor` →
   `RadByteBufferAccessor`.
 - **`fluxo.io.nio.Java8BufferCompat`** (`flipCompat`, `clearCompat`, …)
-  must be used in JVM source instead of raw `Buffer.flip()` to dodge the
+  must be used in JVM source, tests included, instead of raw `Buffer.flip()` to dodge the
   JDK 9 covariant-override `NoSuchMethodError`. It's intentionally kept
   for source compatibility — see `ROADMAP.md` "Triggered modernization".
 - **Coroutines is `compileOnly`** in lib code. Consumers using suspend

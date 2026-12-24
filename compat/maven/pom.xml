@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A plain Java project on Maven, which reads no Gradle metadata: it must work from the BOM and
+     the `-jvm` artifacts alone. Driven by scripts/consumer-check.sh. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>consumer</groupId>
+  <artifactId>maven</artifactId>
+  <version>1</version>
+  <properties>
+    <maven.compiler.source>8</maven.compiler.source>
+    <maven.compiler.target>8</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.github.fluxo-kt</groupId>
+        <artifactId>fluxo-io-bom</artifactId>
+        <version>${fluxoIoVersion}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>io.github.fluxo-kt</groupId>
+      <artifactId>fluxo-io-rad-jvm</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.fluxo-kt</groupId>
+      <artifactId>fluxo-io-rad-okio-jvm</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.fluxo-kt</groupId>
+      <artifactId>fluxo-io-rad-kotlinx-io-jvm</artifactId>
+    </dependency>
+  </dependencies>
+</project>

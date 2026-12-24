@@ -1,8 +1,8 @@
 #!/bin/sh
 # Proves the published consumer floor: a consumer on the oldest Kotlin able to read this build's
 # klibs (the library compiler's major.minor.0; see compat/consumer/build.gradle.kts) resolves,
-# compiles, links and runs fluxo-io-rad on every target it builds, and the published metadata
-# names no pre-release (Beta/RC) dependency.
+# compiles, links and runs fluxo-io-rad on every target it builds, the published metadata
+# names no pre-release (Beta/RC) dependency, and a plain Java project works through Maven.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -45,3 +45,16 @@ mkdir "$consumer"
 cp -R compat/consumer/build.gradle.kts compat/consumer/settings.gradle.kts compat/consumer/src "$consumer"
 # The yarn lock store is bookkeeping for a committed lock file; this throwaway consumer has none.
 ./gradlew -p "$consumer" check -x kotlinStoreYarnLock "-Dmaven.repo.local=$local_m2" -PfluxoIoVersion="$version" -PconsumerKotlin="$floor"
+
+# The image runs Java 8, the library's floor. The project and repository travel through stdin
+# because Docker cannot mount every scratch directory (a macOS RAM disk, for one).
+maven="$scratch/maven"
+cp -R compat/maven "$maven"
+mkdir -p "$maven/repo/io/github"
+cp -R "$repo" "$maven/repo/io/github/"
+COPYFILE_DISABLE=1 tar -C "$maven" -cf "$scratch/maven.tar" .
+docker run --rm -i maven:3-eclipse-temurin-8 sh -c '
+  mkdir /consumer && cd /consumer && tar xf - &&
+  mvn -q -B -Dmaven.repo.local=/consumer/repo "-DfluxoIoVersion=$1" compile \
+    org.codehaus.mojo:exec-maven-plugin:3.6.3:java -Dexec.mainClass=MavenConsumer' \
+  sh "$version" < "$scratch/maven.tar"

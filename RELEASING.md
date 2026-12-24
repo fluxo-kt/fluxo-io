@@ -67,7 +67,8 @@ repositories {
 Before publishing a release deployment, verify:
 
 - `scripts/consumer-check.sh` passes: a consumer on the oldest supported Kotlin
-  resolves, compiles, links and runs the locally published build, and no
+  resolves, compiles, links and runs the locally published build, a plain Java
+  project does the same with Maven on Java 8 (needs Docker), and no
   published metadata names a Beta/RC dependency. CI does not run it.
 - Root metadata coordinates are `io.github.fluxo-kt:fluxo-io-rad:<version>`,
   `fluxo-io-rad-okio:<version>`, `fluxo-io-rad-kotlinx-io:<version>` and

@@ -107,7 +107,10 @@ length stops at that length.
 Adapter modules, which keep Okio and kotlinx-io out of the core (it depends
 only on the Kotlin stdlib, plus AtomicFU off the JVM). Adapters call the core's internal API,
 so they must match its version: Gradle aligns them on its own (every module depends on
-`io.github.fluxo-kt:fluxo-io-bom`); with Maven, import that BOM.
+`io.github.fluxo-kt:fluxo-io-bom`).
+
+With Maven, import that BOM and add `-jvm` to each artifact name, e.g. `fluxo-io-rad-jvm`: the names
+without it hold no JVM classes, and Maven cannot follow them to the right artifact as Gradle does.
 
 - `io.github.fluxo-kt:fluxo-io-rad-okio`: `RandomAccessData.open(FileHandle)`,
   `RandomAccessData.asFileHandle()` and `RandomAccessData.source(position)`.

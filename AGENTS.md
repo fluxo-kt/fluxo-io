@@ -16,7 +16,10 @@ Workflow / release / verification-metadata traps live in
   result the running device allows.** `RandomAccessData.open(…)` MUST pick the
   mechanism itself; `Rad.forX` is the explicit override, never the required path.
   An Android app that reads documents must be able to replace its own random-access
-  and archive I/O with this library. Order of work and untested claims: `ROADMAP.md`.
+  and archive I/O with this library. Before saying it can, compare every commit on that
+  code, newest first, with ours and name the line here that covers each fix: its own
+  passing tests miss a failure we only log and a library the test classpath supplies.
+  Order of work and untested claims: `ROADMAP.md`.
 - **Best mechanism per runtime, with a fallback ladder** from the oldest
   supported runtime (JDK 8, Android API 21, every KMP target) up to the newest,
   experimental APIs included behind runtime detection. Choose by what works best

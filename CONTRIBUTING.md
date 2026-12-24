@@ -9,7 +9,7 @@ as readable as possible.
 Please also make sure your code is ready by running:<br>
 `./gradlew build` (what CI runs; `check` alone skips the common-metadata compilation that catches expect/actual mismatches).
 
-For Android descriptor changes, connect a device and run
+For Android descriptor or `BufferUtil` changes, connect a device and run
 `KMP_TARGETS=COMMON_JVM ./gradlew :fluxo-io-rad:connectedAndroidDeviceTest`. This exercises real asset
 ranges, pipes, and descriptor cleanup. JVM and Android host tests use SDK stubs.
 

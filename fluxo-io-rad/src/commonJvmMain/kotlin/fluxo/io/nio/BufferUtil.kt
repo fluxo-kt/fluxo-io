@@ -42,6 +42,10 @@ private const val ANDROID_P = 28
 /** `Build.VERSION_CODES.O_MR1`. */
 private const val ANDROID_O_MR1 = 27
 
+/**
+ * A failed release is only logged, so reads and closes still pass. Prove any change here with
+ * `AndroidBufferReleaseTest` on several Android versions, because each takes different branches.
+ */
 private object BufferUtil0 {
 
     /** @see sun.nio.ch.DirectBuffer */
@@ -190,7 +194,8 @@ private object BufferUtil0 {
             // https://android.googlesource.com/platform/frameworks/base/+/0f9429b/core/java/android/os/SharedMemory.java#235
             if (UNMAP_METHOD != null) {
                 try {
-                    UNMAP_METHOD.invoke(buffer)
+                    // Static: the buffer is the argument, not the receiver.
+                    UNMAP_METHOD.invoke(null, buffer)
                     return true
                 } catch (e: Throwable) {
                     throwables.add(e)
@@ -202,7 +207,8 @@ private object BufferUtil0 {
             // https://android.googlesource.com/platform/libcore/+/bacbadb/luni/src/main/java/java/nio/NioUtils.java#44
             if (FREE_DIRECT_BUFFER_METHOD != null) {
                 try {
-                    FREE_DIRECT_BUFFER_METHOD.invoke(buffer)
+                    // Static, as above.
+                    FREE_DIRECT_BUFFER_METHOD.invoke(null, buffer)
                     return true
                 } catch (e: Throwable) {
                     throwables.add(e)

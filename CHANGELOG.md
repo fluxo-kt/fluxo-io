@@ -42,6 +42,9 @@ Central; its changes ship here.
 
 ### Changed
 
+- **The license is now [MITNC 1.1](LICENSE) (MIT + No Capture), was Apache-2.0.** Everyone may
+  use, change and sell the library except the AI labs that section 2(a) excludes.
+  Version 0.1.0 stays under Apache-2.0.
 - **A closed handle never reads**: every read of a closed `RandomAccessData`, or
   of a slice taken from it, throws `IOException`, even while another handle keeps
   the data open. Before, such reads succeeded until the last handle closed, and

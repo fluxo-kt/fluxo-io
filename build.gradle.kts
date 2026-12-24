@@ -10,6 +10,9 @@ plugins {
     alias(libs.plugins.fluxo.kmp.conf)
 }
 
+// The release workflow sets SCM_TAG. `publicationConfig` has its own `scmTag`, but it is still null while the block runs.
+val scmRef = providers.environmentVariable("SCM_TAG").orElse("dev")
+
 // Setup project defaults.
 fkcSetupRaw {
     explicitApi()
@@ -23,6 +26,9 @@ fkcSetupRaw {
         developerId = "amal"
         developerName = "Art Shendrik"
         developerEmail = "artyom.shendrik@gmail.com"
+        licenseName = "MIT + No Capture License (MITNC-1.1)"
+        // The release tag, not a branch: a published version keeps the license it was released with.
+        licenseUrl = "https://github.com/fluxo-kt/fluxo-io/blob/${scmRef.get()}/LICENSE"
         inceptionYear = "2024"
         // Central Portal release stays manual (.github/AGENTS.md "Release publication").
         automaticRelease = false
@@ -53,9 +59,17 @@ fkcSetupRaw {
 // fails input validation ("build/wasm/yarn.lock doesn't exist"). The JS lock stays stored.
 tasks.matching { it.name == "kotlinWasmStoreYarnLock" }.configureEach { enabled = false }
 
-val dokkaSourceLinkRef = providers.environmentVariable("SCM_TAG").orElse("dev")
+// Every copy must carry the license texts, and consumers get only the published files (each target has a sources jar).
+// Only these two names: Android packaging drops their duplicates by default and fails on any other.
+val licenseFiles = layout.projectDirectory.files("LICENSE", "NOTICE")
 
 allprojects {
+    // The supertype: Kotlin registers sources jars as `org.gradle.jvm.tasks.Jar`, not as the script-default `Jar`.
+    tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach { metaInf { from(licenseFiles) } }
+    tasks.withType<Zip>().named { it.startsWith("bundle") && it.endsWith("Aar") }.configureEach {
+        from(licenseFiles) { into("META-INF") }
+    }
+
     plugins.withId("org.jetbrains.dokka") {
         extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension>("dokka") {
             dokkaSourceSets.configureEach {
@@ -65,7 +79,7 @@ allprojects {
 
                 sourceLink {
                     localDirectory.set(rootDir)
-                    remoteUrl("https://github.com/fluxo-kt/fluxo-io/blob/${dokkaSourceLinkRef.get()}")
+                    remoteUrl("https://github.com/fluxo-kt/fluxo-io/blob/${scmRef.get()}")
                     remoteLineSuffix.set("#L")
                 }
             }

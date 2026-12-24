@@ -2,7 +2,7 @@
 
 Kotlin Multiplatform read-only random-access I/O lib. Core module
 `:fluxo-io-rad`, plus Okio/kotlinx-io adapters and a BOM. **Alpha** — public API
-may shift. Apache-2.0.
+may shift. Open source under MITNC 1.1.
 
 Workflow / release / verification-metadata traps live in
 [`.github/AGENTS.md`](.github/AGENTS.md). Auxiliary docs:

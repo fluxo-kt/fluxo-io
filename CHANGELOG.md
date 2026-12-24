@@ -67,6 +67,9 @@ Central; its changes ship here.
 
 ### Fixed
 
+- A file factory given `size = -1` now throws `IndexOutOfBoundsException`, as any negative size
+  does. It opened everything after the offset, so a wrong length calculation went unnoticed. Leave
+  `size` out for the rest of the file.
 - Reads and transfers no longer spin forever when the source returns 0 bytes, the
   file shrinks under `transferTo`, or a non-blocking target channel accepts nothing:
   they now throw `IOException` naming the cause.

@@ -57,7 +57,7 @@ internal class RadFactoryFailureTest {
                 assertContentEquals(byteArrayOf(13, -1), it.readAllBytes(), name)
             }
             val invalidRanges =
-                listOf(-1L to 0, 0L to -2, end to 1, end + 1 to null, 0L to 5, Long.MAX_VALUE to 1)
+                listOf(-1L to 0, 0L to -1, end to 1, end + 1 to null, 0L to 5, Long.MAX_VALUE to 1)
             for ((offset, length) in invalidRanges) {
                 assertFailsWith<IndexOutOfBoundsException>("$name offset=$offset length=$length") {
                     open(file, offset, length).close()

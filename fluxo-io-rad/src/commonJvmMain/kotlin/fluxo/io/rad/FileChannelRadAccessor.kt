@@ -23,7 +23,7 @@ import java.nio.channels.FileChannel
  *
  * @param data the underlying [FileChannel]
  * @param offset the offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  * @param resources the optional resources to close when finished
  */
 @Blocking
@@ -32,12 +32,12 @@ import java.nio.channels.FileChannel
 public fun RadFileChannelAccessor(
     data: FileChannel,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
     vararg resources: AutoCloseable = arrayOf(data),
 ): RandomAccessData {
     // Derive and validate the range against the same size, even if the file shrinks.
     val sourceSize = data.size()
-    val length = if (size == -1L) sourceSize - offset else size
+    val length = if (size == REST_OF_DATA) sourceSize - offset else size
     return FileChannelRad(
         PassedChannel(data), offset, length, resources, sourceSize,
     )
@@ -45,10 +45,10 @@ public fun RadFileChannelAccessor(
 
 /** Reads the open file of [owner], which the last handle closes. Survives interrupted readers. */
 internal fun fileRad(
-    owner: FileInputStream, offset: Long = 0L, size: Long = -1L,
+    owner: FileInputStream, offset: Long = 0L, size: Long = REST_OF_DATA,
 ): RandomAccessData {
     val sourceSize = owner.channel.size()
-    val length = if (size == -1L) sourceSize - offset else size
+    val length = if (size == REST_OF_DATA) sourceSize - offset else size
     val channels = ChannelPerReader(owner.fd)
     return FileChannelRad(channels, offset, length, arrayOf(owner), sourceSize)
 }
@@ -65,7 +65,7 @@ internal fun fileRad(
  *
  * @param data the underlying [FileInputStream]
  * @param offset the optional offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  */
 @Blocking
 @JvmOverloads
@@ -73,7 +73,7 @@ internal fun fileRad(
 public fun RadFileChannelAccessor(
     data: FileInputStream,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
 ): RandomAccessData {
     val channel = data.channel
     return RadFileChannelAccessor(channel, offset = offset, size = size, channel, data)
@@ -88,7 +88,7 @@ public fun RadFileChannelAccessor(
  *
  * @param data the underlying [File]
  * @param offset the optional offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  */
 @Blocking
 @JvmOverloads
@@ -96,7 +96,7 @@ public fun RadFileChannelAccessor(
 public fun RadFileChannelAccessor(
     data: File,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
 ): RandomAccessData = FileInputStream(data).closeOnFailure { fileRad(it, offset, size) }
 
 /**
@@ -108,7 +108,7 @@ public fun RadFileChannelAccessor(
  *
  * @param data the underlying [FileDescriptor]
  * @param offset the optional offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  */
 @Blocking
 @JvmOverloads
@@ -116,5 +116,5 @@ public fun RadFileChannelAccessor(
 public fun RadFileChannelAccessor(
     data: FileDescriptor,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
 ): RandomAccessData = fileRad(FileInputStream(data), offset, size)

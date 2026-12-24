@@ -62,7 +62,7 @@ private fun byteBufferMmapRad0(
     vararg resources: AutoCloseable,
 ): RandomAccessData {
     val dataLength = channel.size()
-    val size0 = if (size == -1) (dataLength - offset).toIntChecked() else size
+    val size0 = if (size == REST_OF_MAPPING) (dataLength - offset).toIntChecked() else size
     checkOffsetAndCount(dataLength, offset, size0.toLong())
     val byteBuffer = channel.map(MapMode.READ_ONLY, offset, size0.toLong())
     // Mapped here, so closing unmaps it; a caller's buffer is never freed (see ByteBufferAccess).
@@ -83,7 +83,7 @@ private fun byteBufferMmapRad0(
  *
  * @param data the underlying [FileInputStream]
  * @param offset the optional offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  *
  * @see java.nio.channels.FileChannel.map
  */
@@ -93,7 +93,7 @@ private fun byteBufferMmapRad0(
 public fun RadByteBufferAccessor(
     data: FileInputStream,
     offset: Long = 0L,
-    size: Int = -1,
+    size: Int = REST_OF_MAPPING,
 ): RandomAccessData {
     val channel = data.channel
     return byteBufferMmapRad0(channel, offset = offset, size = size, channel, data)
@@ -113,7 +113,7 @@ public fun RadByteBufferAccessor(
  *
  * @param data the underlying [FileChannel]
  * @param offset the offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  *
  * @see java.nio.channels.FileChannel.map
  */
@@ -123,7 +123,7 @@ public fun RadByteBufferAccessor(
 public fun RadByteBufferAccessor(
     data: FileChannel,
     offset: Long = 0L,
-    size: Int = -1,
+    size: Int = REST_OF_MAPPING,
 ): RandomAccessData = byteBufferMmapRad0(data, offset = offset, size = size, data)
 
 /**
@@ -140,7 +140,7 @@ public fun RadByteBufferAccessor(
  *
  * @param data the underlying [File]
  * @param offset the offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  *
  * @see java.nio.channels.FileChannel.map
  */
@@ -150,7 +150,7 @@ public fun RadByteBufferAccessor(
 public fun RadByteBufferAccessor(
     data: File,
     offset: Long = 0L,
-    size: Int = -1,
+    size: Int = REST_OF_MAPPING,
 ): RandomAccessData {
     return FileInputStream(data).closeOnFailure { stream ->
         val channel = stream.channel
@@ -172,7 +172,7 @@ public fun RadByteBufferAccessor(
  *
  * @param data the underlying [FileDescriptor]
  * @param offset the offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  *
  * @see java.nio.channels.FileChannel.map
  */
@@ -182,7 +182,7 @@ public fun RadByteBufferAccessor(
 public fun RadByteBufferAccessor(
     data: FileDescriptor,
     offset: Long = 0L,
-    size: Int = -1,
+    size: Int = REST_OF_MAPPING,
 ): RandomAccessData {
     val stream = FileInputStream(data)
     val channel = stream.channel
@@ -200,7 +200,7 @@ public fun RadByteBufferAccessor(
 public fun RadMemoryMappedAccessor(
     data: FileChannel,
     offset: Long = 0L,
-    size: Int = -1,
+    size: Int = REST_OF_MAPPING,
 ): RandomAccessData = RadByteBufferAccessor(data, offset = offset, size = size)
 
 @Blocking
@@ -213,5 +213,5 @@ public fun RadMemoryMappedAccessor(
 public fun RadMemoryMappedAccessor(
     data: File,
     offset: Long = 0L,
-    size: Int = -1,
+    size: Int = REST_OF_MAPPING,
 ): RandomAccessData = RadByteBufferAccessor(data, offset = offset, size = size)

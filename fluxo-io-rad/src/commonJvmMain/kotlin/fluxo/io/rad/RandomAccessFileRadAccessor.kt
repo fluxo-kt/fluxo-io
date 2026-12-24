@@ -22,7 +22,7 @@ import java.io.RandomAccessFile
  *
  * @param data the underlying [RandomAccessFile]
  * @param offset the offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  */
 @Blocking
 @JvmOverloads
@@ -30,10 +30,10 @@ import java.io.RandomAccessFile
 public fun RandomAccessFileRadAccessor(
     data: RandomAccessFile,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
 ): RandomAccessData {
     val sourceSize = data.length()
-    val length = if (size == -1L) sourceSize - offset else size
+    val length = if (size == REST_OF_DATA) sourceSize - offset else size
     return RandomAccessFileRad(data, offset, length, sourceSize)
 }
 
@@ -49,7 +49,7 @@ public fun RandomAccessFileRadAccessor(
  *
  * @param data the underlying [File]
  * @param offset the optional offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  *
  * @throws IllegalArgumentException if the file doesn't exist
  */
@@ -60,7 +60,7 @@ public fun RandomAccessFileRadAccessor(
 public fun RandomAccessFileRadAccessor(
     data: File,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
 ): RandomAccessData = RandomAccessFile(data, "r").closeOnFailure {
     RandomAccessFileRadAccessor(it, offset = offset, size = size)
 }

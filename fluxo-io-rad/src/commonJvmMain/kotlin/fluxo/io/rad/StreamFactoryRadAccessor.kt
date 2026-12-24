@@ -36,11 +36,11 @@ private const val DEFAULT_MAX_POOL_SIZE = 15
 public fun StreamFactoryRadAccessor(
     data: File,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
     maxPoolSize: Int = DEFAULT_MAX_POOL_SIZE,
 ): RandomAccessData {
     val fullSize = data.length()
-    val size0 = if (size == -1L) fullSize - offset else size
+    val size0 = if (size == REST_OF_DATA) fullSize - offset else size
     val factory = InputStreamFactory(fullSize, data::inputStream)
     return StreamFactoryRad(factory, offset = offset, size = size0, maxPoolSize = maxPoolSize)
 }

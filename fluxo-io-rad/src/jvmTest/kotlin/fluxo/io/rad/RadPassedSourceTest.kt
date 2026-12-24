@@ -27,45 +27,47 @@ internal class RadPassedSourceTest {
 
     private val bytes = byteArrayOf(10, 20, 30, 40, 50, 60)
 
-    /** A caller's source, and the factory call under test. A size of -1 means the rest. */
+    /** A caller's source, and the factory call under test. [REST_OF_MAPPING] asks for the rest. */
     private class Passed(
         val isOpen: () -> Boolean,
         val open: (offset: Long, size: Int) -> RandomAccessData,
     )
+
+    private fun Int.asSize() = if (this == REST_OF_MAPPING) REST_OF_DATA else toLong()
 
     /** Each source arrives with its cursor moved: positions must never depend on it. */
     @Suppress("DEPRECATION")
     private val sources: Map<String, (File) -> Passed> = mapOf(
         "FileChannel" to {
             val channel = it.inputStream().channel.position(3)
-            Passed(channel::isOpen) { o, s -> RadFileChannelAccessor(channel, o, s.toLong()) }
+            Passed(channel::isOpen) { o, s -> RadFileChannelAccessor(channel, o, s.asSize()) }
         },
         "FileChannel of a stream" to {
             val stream = it.inputStream().apply { channel.position(3) }
             Passed(stream.channel::isOpen) { o, s ->
-                RadFileChannelAccessor(stream, o, s.toLong())
+                RadFileChannelAccessor(stream, o, s.asSize())
             }
         },
         "FileChannel of a descriptor" to {
             val stream = it.inputStream().apply { channel.position(3) }
-            Passed(stream.fd::valid) { o, s -> RadFileChannelAccessor(stream.fd, o, s.toLong()) }
+            Passed(stream.fd::valid) { o, s -> RadFileChannelAccessor(stream.fd, o, s.asSize()) }
         },
         "SeekableByteChannel" to {
             val channel = it.inputStream().channel.position(3)
             Passed(channel::isOpen) { o, s ->
-                RadSeekableByteChannelAccessor(channel, o, s.toLong())
+                RadSeekableByteChannelAccessor(channel, o, s.asSize())
             }
         },
         "SeekableByteChannel of a stream" to {
             val stream = it.inputStream().apply { channel.position(3) }
             Passed(stream.channel::isOpen) { o, s ->
-                RadSeekableByteChannelAccessor(stream, o, s.toLong())
+                RadSeekableByteChannelAccessor(stream, o, s.asSize())
             }
         },
         "SeekableByteChannel of a descriptor" to {
             val stream = it.inputStream().apply { channel.position(3) }
             Passed(stream.fd::valid) { o, s ->
-                RadSeekableByteChannelAccessor(stream.fd, o, s.toLong())
+                RadSeekableByteChannelAccessor(stream.fd, o, s.asSize())
             }
         },
         "mapped FileChannel" to {
@@ -82,13 +84,13 @@ internal class RadPassedSourceTest {
         },
         "RandomAccessFile" to {
             val file = RandomAccessFile(it, "r").apply { seek(3) }
-            Passed(file.fd::valid) { o, s -> RandomAccessFileRadAccessor(file, o, s.toLong()) }
+            Passed(file.fd::valid) { o, s -> RandomAccessFileRadAccessor(file, o, s.asSize()) }
         },
         "AsynchronousFileChannel" to {
             val channel = AsynchronousFileChannel.open(it.toPath())
             Passed(channel::isOpen) { o, s ->
-                if (s == -1) RadAsyncFileChannelAccessor(channel, o)
-                else RadAsyncFileChannelAccessor(channel, o, s.toLong())
+                if (s == REST_OF_MAPPING) RadAsyncFileChannelAccessor(channel, o)
+                else RadAsyncFileChannelAccessor(channel, o, s.asSize())
             }
         },
     )
@@ -110,10 +112,10 @@ internal class RadPassedSourceTest {
     @Test
     fun theRangeStartsAtTheRequestedOffset() {
         assertRange(byteArrayOf(30, 40, 50), offset = 2, size = 3)
-        assertRange(byteArrayOf(30, 40, 50, 60), offset = 2, size = -1)
-        assertRange(bytes, offset = 0, size = -1)
+        assertRange(byteArrayOf(30, 40, 50, 60), offset = 2, size = REST_OF_MAPPING)
+        assertRange(bytes, offset = 0, size = REST_OF_MAPPING)
         assertRange(byteArrayOf(), offset = 6, size = 0)
-        assertRange(byteArrayOf(), offset = 6, size = -1)
+        assertRange(byteArrayOf(), offset = 6, size = REST_OF_MAPPING)
     }
 
     @Test
@@ -129,7 +131,9 @@ internal class RadPassedSourceTest {
 
     @Test
     fun aRejectedRangeLeavesTheSourceToTheCaller() = forEachSource { name, passed ->
-        for ((offset, size) in listOf(-1L to 0, 0L to -2, 7L to 0, 7L to -1, 5L to 2)) {
+        val rejected =
+            listOf(-1L to 0, 0L to -1, 7L to 0, 7L to REST_OF_MAPPING, 5L to 2)
+        for ((offset, size) in rejected) {
             assertFailsWith<IndexOutOfBoundsException>("$name offset=$offset size=$size") {
                 passed.open(offset, size).close()
             }

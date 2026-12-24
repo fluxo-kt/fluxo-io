@@ -24,7 +24,7 @@ import java.nio.channels.SeekableByteChannel
  *
  * @param data the underlying [SeekableByteChannel]
  * @param offset the offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  * @param resources the optional resources to close when finished
  *
  * @see java.nio.channels.FileChannel
@@ -37,12 +37,12 @@ import java.nio.channels.SeekableByteChannel
 public fun RadSeekableByteChannelAccessor(
     data: SeekableByteChannel,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
     vararg resources: AutoCloseable = arrayOf(data),
 ): RandomAccessData {
     // Both the view and its range check must see the same size if the backing file shrinks.
     val sourceSize = data.size()
-    val length = if (size == -1L) sourceSize - offset else size
+    val length = if (size == REST_OF_DATA) sourceSize - offset else size
     return SeekableByteChannelRad(data, offset, length, resources, sourceSize)
 }
 
@@ -58,7 +58,7 @@ public fun RadSeekableByteChannelAccessor(
  *
  * @param data the underlying [FileInputStream]
  * @param offset the optional offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  */
 @Blocking
 @RequiresApi(24)
@@ -67,7 +67,7 @@ public fun RadSeekableByteChannelAccessor(
 public fun RadSeekableByteChannelAccessor(
     data: FileInputStream,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
 ): RandomAccessData {
     val channel = data.channel
     return RadSeekableByteChannelAccessor(channel, offset = offset, size = size, channel, data)
@@ -85,7 +85,7 @@ public fun RadSeekableByteChannelAccessor(
  *
  * @param data the underlying [File]
  * @param offset the optional offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  */
 @Blocking
 @RequiresApi(24)
@@ -94,7 +94,7 @@ public fun RadSeekableByteChannelAccessor(
 public fun RadSeekableByteChannelAccessor(
     data: File,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
 ): RandomAccessData = FileInputStream(data).closeOnFailure {
     RadSeekableByteChannelAccessor(it, offset = offset, size = size)
 }
@@ -111,7 +111,7 @@ public fun RadSeekableByteChannelAccessor(
  *
  * @param data the underlying [FileDescriptor]
  * @param offset the optional offset of the section
- * @param size the optional length of the section. -1 means the rest of the file.
+ * @param size the optional length of the section, the rest of the file by default.
  */
 @Blocking
 @RequiresApi(24)
@@ -120,6 +120,6 @@ public fun RadSeekableByteChannelAccessor(
 public fun RadSeekableByteChannelAccessor(
     data: FileDescriptor,
     offset: Long = 0L,
-    size: Long = -1L,
+    size: Long = REST_OF_DATA,
 ): RandomAccessData =
     RadSeekableByteChannelAccessor(FileInputStream(data), offset = offset, size = size)

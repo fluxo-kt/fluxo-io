@@ -91,7 +91,8 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
      * @param position the position from which data should be read
      *
      * @return the next byte of data as an integer
-     *  or `-1` if the given position is greater than or equal to the data size.
+     *  or `-1` if the given position is greater than or equal to the data size,
+     *  or if the file became shorter after it was opened and no longer has this byte.
      *
      * @throws IOException if the data can't be read
      * @throws IndexOutOfBoundsException if the [position] is invalid

@@ -101,14 +101,20 @@ internal actual constructor(owner: RadHandle?) : RadHandle(owner) {
     }
 
     /**
-     * Default naive inefficient implementation for the [readByteAt].
+     * Allocates an array per byte: override it where the source can read one byte directly.
+     * [position] is already checked against [size].
      *
-     * _No bounds check here!
-     * Already done in the [readByteAt] method._
+     * Built on [read0], not on [readFrom0]: a file cut short after it was opened ends the data
+     * (`-1`, as [read] says), while [readFrom0] must fail because it promises every byte.
      */
-    @Suppress("MagicNumber")
-    protected open fun readByteAt0(position: Long): Int =
-        readFrom(position, maxLength = 1)[0].toInt() and MAX_BYTE
+    protected open fun readByteAt0(position: Long): Int {
+        val byte = ByteArray(1)
+        return when (read0(byte, position, offset = 0, maxLength = 1)) {
+            -1 -> -1
+            0 -> throw IOException("Read made no progress at $position of $size")
+            else -> byte[0].toInt() and MAX_BYTE
+        }
+    }
 
 
     @Blocking

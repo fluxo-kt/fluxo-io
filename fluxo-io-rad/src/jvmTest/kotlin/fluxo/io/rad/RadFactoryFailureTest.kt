@@ -32,37 +32,13 @@ internal class RadFactoryFailureTest {
     @JvmField
     val temporary = TemporaryFolder()
 
-    @Suppress("DEPRECATION")
-    private val factories = mapOf<String, (File, Long, Int?) -> RandomAccessData>(
-        "FileChannel" to { file, offset, size ->
-            if (size == null) RadFileChannelAccessor(file, offset)
-            else RadFileChannelAccessor(file, offset, size.toLong())
-        },
-        "SeekableByteChannel" to { file, offset, size ->
-            if (size == null) RadSeekableByteChannelAccessor(file, offset)
-            else RadSeekableByteChannelAccessor(file, offset, size.toLong())
-        },
-        "RandomAccessFile" to { file, offset, size ->
-            if (size == null) RandomAccessFileRadAccessor(file, offset)
-            else RandomAccessFileRadAccessor(file, offset, size.toLong())
-        },
-        "ByteBuffer" to { file, offset, size ->
-            if (size == null) RadByteBufferAccessor(file, offset)
-            else RadByteBufferAccessor(file, offset, size)
-        },
-        "AsyncFileChannel" to { file, offset, size ->
-            if (size == null) RadAsyncFileChannelAccessor(file, offset)
-            else RadAsyncFileChannelAccessor(file, offset, size.toLong())
-        },
-    )
-
     @Test
     fun fileFactoriesEnforceTheRequestedRange() {
         val bytes = byteArrayOf(91, 13, -1, 43)
         val file = temporary.newFile().also { it.writeBytes(bytes) }
         val empty = temporary.newFile()
         val end = bytes.size.toLong()
-        for ((name, open) in factories) {
+        for ((name, open) in FILE_FACTORIES) {
             // Every backend must support JVM buffer, scalar and async reads on an empty file.
             assertEmptyRad(open(empty, 0, null))
             for ((source, offset, length) in listOf(
@@ -95,7 +71,7 @@ internal class RadFactoryFailureTest {
         val badOffset = 17L
         val files = mutableMapOf<String, File>()
         try {
-            for ((name, open) in factories) {
+            for ((name, open) in FILE_FACTORIES) {
                 val file = File.createTempFile("rad-factory-$name", ".bin")
                 files[name] = file
                 file.writeBytes(ByteArray(16))
@@ -144,6 +120,34 @@ internal class RadFactoryFailureTest {
         names.filter { it.startsWith('n') }.mapTo(HashSet()) { it.substring(1) }
     }.getOrNull()
 }
+
+/** Memory-mapped files: one mapping holds at most `Int.MAX_VALUE` bytes and cannot be truncated. */
+internal const val MAPPED_FILE = "ByteBuffer"
+
+/** Every `Rad.forX(File, offset, size)` that opens the file; a `null` size means the rest. */
+@Suppress("DEPRECATION")
+internal val FILE_FACTORIES = mapOf<String, (File, Long, Int?) -> RandomAccessData>(
+    "FileChannel" to { file, offset, size ->
+        if (size == null) RadFileChannelAccessor(file, offset)
+        else RadFileChannelAccessor(file, offset, size.toLong())
+    },
+    "SeekableByteChannel" to { file, offset, size ->
+        if (size == null) RadSeekableByteChannelAccessor(file, offset)
+        else RadSeekableByteChannelAccessor(file, offset, size.toLong())
+    },
+    "RandomAccessFile" to { file, offset, size ->
+        if (size == null) RandomAccessFileRadAccessor(file, offset)
+        else RandomAccessFileRadAccessor(file, offset, size.toLong())
+    },
+    MAPPED_FILE to { file, offset, size ->
+        if (size == null) RadByteBufferAccessor(file, offset)
+        else RadByteBufferAccessor(file, offset, size)
+    },
+    "AsyncFileChannel" to { file, offset, size ->
+        if (size == null) RadAsyncFileChannelAccessor(file, offset)
+        else RadAsyncFileChannelAccessor(file, offset, size.toLong())
+    },
+)
 
 internal fun assertEmptyRad(empty: RandomAccessData) = empty.use {
     assertEquals(0L, empty.size)

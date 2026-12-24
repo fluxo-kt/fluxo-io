@@ -13,6 +13,10 @@ permissions:
 
 env:
   CI: true
+  # The submission action always turns dependency verification off: it injects a graph plugin the
+  # metadata does not pin. fluxo-kmp-conf fails a CI build without strict verification unless told
+  # otherwise. Safe only here: this job publishes no artifact.
+  ALLOW_LENIENT_CI_VERIFICATION: true
   # Allowlist only consumer-facing resolved classpaths. Matched full-string
   # (Java String.matches) against configuration names: includes jvm/js/wasmJs/
   # android* {Compile,Runtime}Classpath, excludes the buildscript `classpath`
@@ -29,7 +33,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           disable-sudo: true
           egress-policy: audit
@@ -44,10 +48,10 @@ jobs:
           java-version: '21'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-read-only: true
           validate-wrappers: true
 
       - name: Submit Gradle dependency graph
-        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

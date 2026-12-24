@@ -191,6 +191,11 @@ build tooling → phantom `security_update_dependency_not_found` Dependabot
 jobs. Excluding build tooling from the *consumer* graph is **accurate**
 (consumers never see it), not vuln-hiding.
 
+**Only this job sets `ALLOW_LENIENT_CI_VERIFICATION`.** The submission action always passes
+`-Dorg.gradle.dependency.verification=off`, because it injects a graph plugin the metadata does
+not pin, and fluxo-kmp-conf fails a CI build that does not verify strictly. NEVER set it on a job
+that builds, tests or publishes: that job would accept unpinned artifacts.
+
 ### Zombie maven alerts
 
 The pre-#29 `setup-gradle` auto-graph submitted a `settings.gradle.kts`

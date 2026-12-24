@@ -71,7 +71,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           disable-sudo: true
           egress-policy: audit
@@ -139,7 +139,7 @@ jobs:
       # quota, and GitHub then evicts the previous run's entries before any run reuses them.
       # A reader downloads the few dependencies the writer lacks.
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-read-only: ${{ env.IS_DEFAULT_BRANCH != 'true' || !matrix.cache-writer }}
           add-job-summary-as-pr-comment: never
@@ -184,7 +184,7 @@ jobs:
 
       - name: Initialize CodeQL
         if: matrix.shard == 'codeql'
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: ${{ env.CODEQL_LANGUAGE }}
           # If you wish to specify custom queries, you can do so here or in a config file.
@@ -229,7 +229,7 @@ jobs:
       - name: Upload sarif report (Detekt)
         if: always() && matrix.shard == 'api'
           && (github.event_name == 'pull_request' || env.IS_DEFAULT_BRANCH == 'true')
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         continue-on-error: true
         with:
           sarif_file: build/detekt-merged.sarif
@@ -240,7 +240,7 @@ jobs:
       - name: Upload sarif report (Lint)
         if: always() && matrix.shard == 'jvm' && hashFiles('build/lint-merged.sarif') != ''
           && (github.event_name == 'pull_request' || env.IS_DEFAULT_BRANCH == 'true')
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         continue-on-error: true
         with:
           sarif_file: build/lint-merged.sarif
@@ -294,7 +294,7 @@ jobs:
       - name: Perform CodeQL Analysis
         if: matrix.shard == 'codeql'
         timeout-minutes: 6
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         env:
           GITHUB_DEPENDENCY_GRAPH_ENABLED: false
         with:
@@ -335,7 +335,7 @@ jobs:
 
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           disable-sudo: true
           egress-policy: audit
@@ -352,7 +352,7 @@ jobs:
           java-version: '21'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-read-only: true
           artifact-retention-days: 1

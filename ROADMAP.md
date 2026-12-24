@@ -12,7 +12,8 @@ One release uses the whole monthly Maven Central file budget, and the next two m
 ([`.github/AGENTS.md`](.github/AGENTS.md), Release publication). A defect found after the tag waits that long, so every
 task here comes before the tag.
 
-- [ ] **Tag and publish** (`RELEASING.md`). The upload is 73 publications and 1,616 files with signatures and
+- [ ] **Tag and publish** (`RELEASING.md`), only when the maintainer says so. An app that needs 0.2.0 sooner uses an
+  internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 73 publications and 1,616 files with signatures and
   checksums (44 MB), against a monthly threshold of about 1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
   - Maintainer decisions, with the count in hand: whether to spend one validation-only deployment
     (`automaticRelease = false`, dropped afterwards) to learn if Central accepts klib targets without their empty
@@ -40,7 +41,8 @@ Neither task blocks 0.2.0.
 
 ## After 0.2.0: ZIP entries as sources
 
-An app that reads documents can drop its own archive code once a `RandomAccessData` can serve ZIP entries.
+An app that reads documents can drop its own archive code once a `RandomAccessData` can serve ZIP entries. This comes
+after 0.2.0 by the maintainer's decision: no app waits for it, since apps can take internal builds.
 
 - [ ] **Read entries from any bounded `RandomAccessData`.** Compare adapting an existing parser with owning one.
   Expose a stored, unencrypted entry as a slice. Keep decompression outside the core: JVM and Android have

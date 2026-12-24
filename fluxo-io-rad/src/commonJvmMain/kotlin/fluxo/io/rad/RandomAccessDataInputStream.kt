@@ -1,3 +1,5 @@
+// Contains code adapted from Apache-2.0 projects: see NOTICE.
+
 package fluxo.io.rad
 
 import fluxo.io.IOException

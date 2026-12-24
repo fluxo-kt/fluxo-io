@@ -1,3 +1,5 @@
+// Contains code adapted from Apache-2.0 projects: see NOTICE.
+
 @file:JvmName("AndroidConstantsKt")
 
 package fluxo.io.internal

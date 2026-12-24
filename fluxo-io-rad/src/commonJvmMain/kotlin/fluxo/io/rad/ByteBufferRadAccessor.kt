@@ -5,7 +5,6 @@
 package fluxo.io.rad
 
 import fluxo.io.internal.Blocking
-import fluxo.io.util.closeOnFailure
 import fluxo.io.util.checkOffsetAndCount
 import fluxo.io.util.toIntChecked
 import java.io.File
@@ -151,11 +150,9 @@ public fun RadByteBufferAccessor(
     data: File,
     offset: Long = 0L,
     size: Int = REST_OF_MAPPING,
-): RandomAccessData {
-    return FileInputStream(data).closeOnFailure { stream ->
-        val channel = stream.channel
-        byteBufferMmapRad0(channel, offset = offset, size = size, channel, stream)
-    }
+): RandomAccessData = FileInputStream(data).use {
+    // The mapping stays valid without the file, so keeping it open only wastes a descriptor.
+    byteBufferMmapRad0(it.channel, offset = offset, size = size)
 }
 
 /**

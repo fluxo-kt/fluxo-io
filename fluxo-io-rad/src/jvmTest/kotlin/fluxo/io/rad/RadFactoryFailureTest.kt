@@ -12,6 +12,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.fail
 import kotlinx.coroutines.Dispatchers
@@ -95,6 +96,23 @@ internal class RadFactoryFailureTest {
         }
     }
 
+    /** A mapping stays valid without its file, and a process can run out of descriptors. */
+    @Test
+    fun aMappedFileHoldsNoDescriptor() {
+        val bytes = byteArrayOf(91, 13, -1, 43)
+        val mapped = temporary.newFile().also { it.writeBytes(bytes) }
+        val control = temporary.newFile().also { it.writeBytes(bytes) }
+        RandomAccessData.open(control).use {
+            RadByteBufferAccessor(mapped).use { rad ->
+                val open = openFiles()
+                assumeTrue("no way to list this process's open files", open != null)
+                assertContains(checkNotNull(open), control.canonicalPath)
+                assertFalse(mapped.canonicalPath in open, "the mapped file is still open")
+                assertContentEquals(bytes, rad.readAllBytes())
+            }
+        }
+    }
+
     /** Canonical paths of the files this process holds open; `null` when it cannot be listed. */
     private fun openFiles(): Set<String>? {
         val procFds = Paths.get("/proc/self/fd")
@@ -109,7 +127,7 @@ internal class RadFactoryFailureTest {
         }
     }
 
-    /** macOS has no /proc: lsof prints one `n<canonical path>` line per open file. */
+    /** macOS has no /proc: lsof prints `f<descriptor>`, then `n<canonical path>`, per file. */
     private fun lsofFiles(): Set<String>? = runCatching {
         // Not ProcessHandle (Java 9): tests compile for the Java 8 floor. The runtime name is
         // "<pid>@<host>" on HotSpot and OpenJ9.
@@ -117,7 +135,10 @@ internal class RadFactoryFailureTest {
         val lsof = ProcessBuilder("lsof", "-p", pid, "-Fn").start()
         val names = lsof.inputStream.bufferedReader().readLines()
         check(lsof.waitFor() == 0 || names.isNotEmpty()) { "lsof failed" }
-        names.filter { it.startsWith('n') }.mapTo(HashSet()) { it.substring(1) }
+        // A mapped file is listed too, as `ftxt`: it has no descriptor.
+        names.zipWithNext()
+            .filter { (fd, name) -> name.startsWith('n') && fd != "ftxt" }
+            .mapTo(HashSet()) { (_, name) -> name.substring(1) }
     }.getOrNull()
 }
 

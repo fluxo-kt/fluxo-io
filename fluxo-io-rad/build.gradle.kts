@@ -39,7 +39,11 @@ fkcSetupMultiplatform(
     kmp = {
         js {
             target {
-                nodejs()
+                nodejs {
+                    // Stops only a hang. A 4 GB sparse file is free on APFS, but macOS tmpfs
+                    // allocates all of it: 14 s on a busy machine, against Mocha's default limit of 2 s.
+                    testTask { useMocha { timeout = "180s" } }
+                }
                 binaries.executable()
                 useEsModules()
                 compilerOptions {

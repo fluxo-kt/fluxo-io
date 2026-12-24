@@ -79,6 +79,9 @@ families get several macOS jobs.
   free of those warnings: a path looks unneeded until the run that would miss without it.
   Changing those paths resets every shard entry, so judge on the second run, never the first.
 - Modules need no workflow edit: every job runs root tasks.
+- **macOS jobs use the JDK on the runner image (`JAVA_HOME_21_arm64`), never `setup-java`:** it does not
+  find that JDK and downloads one per job, so every Apple job and the release fail whenever the Adoptium
+  API is down. Linux and Windows images hold theirs where `setup-java` finds it.
 
 ## `/ff` recursion-guard (load-bearing)
 

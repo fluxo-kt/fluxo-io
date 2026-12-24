@@ -61,6 +61,23 @@ internal class WasiFileRadTest {
         }
     }
 
+    /**
+     * The file is extended without writing, so everything past the first bytes reads as zero. An
+     * offset cut to 32 bits would read those first bytes instead.
+     */
+    @Test
+    fun readsPastFourGigabytes() {
+        val distant = 1L shl 32
+        val (path, fd) = createFile(ByteArray(4) { 7 })
+        assertEquals(0, fdFilestatSetSize(fd, distant + 4))
+        assertEquals(0, fdClose(fd))
+        RandomAccessData.open(path).use {
+            assertEquals(distant + 4, it.size)
+            assertContentEquals(ByteArray(4), it.readFrom(distant))
+            assertContentEquals(ByteArray(4) { 7 }, it.readFrom(0, 4))
+        }
+    }
+
     private val created = ArrayList<String>()
 
     @AfterTest
@@ -94,7 +111,7 @@ internal class WasiFileRadTest {
             val namePtr = alloc.allocate(nameBytes.size)
             nameBytes.forEachIndexed { i, b -> (namePtr + i).storeByte(b) }
             val fdOut = alloc.allocate(4)
-            val rights = (1L shl 6) // fd_write
+            val rights = (1L shl 6) or (1L shl 22) // fd_write, fd_filestat_set_size
             // oflags CREAT (1) | TRUNC (8), under the first preopen (fd 3).
             val namePtrInt = namePtr.address.toInt()
             val outPtr = fdOut.address.toInt()
@@ -126,6 +143,9 @@ private external fun pathOpen(
 
 @WasmImport("wasi_snapshot_preview1", "fd_write")
 private external fun fdWrite(fd: Int, iovsPtr: Int, iovsLen: Int, resultPtr: Int): Int
+
+@WasmImport("wasi_snapshot_preview1", "fd_filestat_set_size")
+private external fun fdFilestatSetSize(fd: Int, size: Long): Int
 
 @WasmImport("wasi_snapshot_preview1", "fd_close")
 private external fun fdClose(fd: Int): Int

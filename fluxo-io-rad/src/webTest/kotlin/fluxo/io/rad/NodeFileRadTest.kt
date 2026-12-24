@@ -40,6 +40,23 @@ internal class NodeFileRadTest {
         }
     }
 
+    /**
+     * The file is extended without writing, so everything past the first bytes reads as zero. An
+     * offset cut to 32 bits would read those first bytes instead.
+     */
+    @Test
+    fun readsPastFourGigabytes() {
+        withTempNodeFile(ByteArray(4) { 7 }) { path ->
+            val distant = 1L shl 32
+            extendFile(path, (distant + 4).toDouble())
+            RandomAccessData.open(path).use {
+                assertEquals(distant + 4, it.size)
+                assertContentEquals(ByteArray(4), it.readFrom(distant))
+                assertContentEquals(ByteArray(4) { 7 }, it.readFrom(0, 4))
+            }
+        }
+    }
+
     @Test
     fun missingFileAndDirectoryFailAtOpen() {
         val missing = tmpDir() + "/missing-" + Random.nextLong()
@@ -78,6 +95,9 @@ internal fun setByte(array: JsAny, i: Int, value: Int): Unit = js("array[i] = va
 
 internal fun writeFile(path: String, data: JsAny): Unit =
     js("process.getBuiltinModule('node:fs').writeFileSync(path, data)")
+
+private fun extendFile(path: String, size: Double): Unit =
+    js("process.getBuiltinModule('node:fs').truncateSync(path, size)")
 
 internal fun deleteFile(path: String): Unit =
     js("process.getBuiltinModule('node:fs').rmSync(path, { force: true })")

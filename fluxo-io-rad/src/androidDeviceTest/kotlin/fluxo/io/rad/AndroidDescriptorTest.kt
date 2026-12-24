@@ -138,6 +138,67 @@ internal class AndroidDescriptorTest {
     }
 
     @Test
+    fun missingSpoolDirectoryStillClosesTheDescriptor() {
+        withPipe(byteArrayOf(13)) { descriptor ->
+            val fd = descriptor.fileDescriptor
+            val missing = File(temporary.root, "missing")
+            assertFailsWith<IOException> {
+                RandomAccessData.open(descriptor, missing, maxBytes = 3).close()
+            }
+            assertFalse(fd.valid(), "a failed spool leaves the source pipe open")
+        }
+    }
+
+    /** The descriptor is the file: its shared cursor and its deleted path must not matter. */
+    @Test
+    fun duplicateDescriptorReadsAnUnlinkedFileFromItsStart() {
+        val payload = byteArrayOf(91, 13, -1, 43)
+        val file = temporary.newFile().also { it.writeBytes(payload) }
+        val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            .use { original ->
+                Os.lseek(original.fileDescriptor, 3, OsConstants.SEEK_SET)
+                original.dup()
+            }
+        val fd = descriptor.fileDescriptor
+        assertTrue(file.delete())
+        RandomAccessData.open(descriptor).use {
+            assertContentEquals(payload, it.readAllBytes())
+            assertContentEquals(byteArrayOf(-1, 43), it.slice(2).readAllBytes())
+        }
+        assertFalse(fd.valid(), "the last handle must close the duplicate")
+    }
+
+    @Test
+    fun writeOnlyDescriptorFailsReadsAndCloses() {
+        val file = temporary.newFile().also { it.writeBytes(byteArrayOf(91, 13)) }
+        val descriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_WRITE_ONLY)
+        val fd = descriptor.fileDescriptor
+        assertFailsWith<IOException> {
+            RandomAccessData.open(descriptor).use { it.readAllBytes() }
+        }
+        assertFalse(fd.valid(), "a failed read must not leak the descriptor")
+    }
+
+    @Test
+    fun regularAssetLengthIsCheckedAgainstTheFile() {
+        val file = temporary.newFile().also { it.writeBytes(byteArrayOf(91, 13, -1, 43)) }
+        fun asset(offset: Long, length: Long) = AssetFileDescriptor(
+            ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY), offset, length,
+        )
+        // The platform itself allows an unknown length only from offset 0.
+        RandomAccessData.open(asset(0, AssetFileDescriptor.UNKNOWN_LENGTH)).use {
+            assertContentEquals(byteArrayOf(91, 13, -1, 43), it.readAllBytes())
+        }
+        val beyondTheFile = listOf(0L to 5L, 1L to 4L, 0L to Int.MAX_VALUE.toLong(), 5L to 1L)
+        for ((offset, length) in beyondTheFile) {
+            val asset = asset(offset, length)
+            val fd = asset.parcelFileDescriptor.fileDescriptor
+            assertFailsWith<IOException> { RandomAccessData.open(asset).close() }
+            assertFalse(fd.valid(), "offset=$offset length=$length leaves the asset open")
+        }
+    }
+
+    @Test
     fun pathnameOpenRejectsAFifo() {
         val fifo = File(temporary.root, "fifo")
         Os.mkfifo(fifo.path, 0x180) // 0600

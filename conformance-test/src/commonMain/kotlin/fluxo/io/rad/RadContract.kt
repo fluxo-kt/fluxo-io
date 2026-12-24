@@ -3,9 +3,11 @@ package fluxo.io.rad
 import fluxo.io.IOException
 import fluxo.io.internal.InternalFluxoIoApi
 import fluxo.io.internal.radOf
+import kotlin.random.Random
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 import kotlin.test.fail
 
 /**
@@ -203,7 +205,106 @@ public object RadContract {
                 assertFailsWith<IOException> { closed.readAllBytes() }
             }
         },
+        "random slices, shares, closes and reads match a plain array" to { open ->
+            for (seed in RANDOM_SEEDS) randomOperations(seed, open(BYTES))
+        },
     )
+
+    private val RANDOM_SEEDS = intArrayOf(1, 2, 3, 4)
+    private const val RANDOM_STEPS = 400
+
+    /** The one ownership a handle and all its slices depend on. */
+    private class HandleLifetime {
+        var isOpen = true
+    }
+
+    /** A handle or slice under test, with the range of [BYTES] it must show while open. */
+    private class ExpectedView(
+        val data: RandomAccessData,
+        val start: Int,
+        val size: Int,
+        val lifetime: HandleLifetime,
+        val isHandle: Boolean,
+    )
+
+    /**
+     * Fixed seeds, so a failure repeats; the message names the seed and step. Named cases cover the
+     * known rules. This one covers the orders nobody listed, such as a share of a slice of a
+     * share read after the first handle closed.
+     */
+    private fun randomOperations(seed: Int, root: RandomAccessData) {
+        val random = Random(seed)
+        val views = arrayListOf(ExpectedView(root, 0, BYTES.size, HandleLifetime(), true))
+        try {
+            repeat(RANDOM_STEPS) { step ->
+                val view = views[random.nextInt(views.size)]
+                val d = "seed=$seed step=$step"
+                when (random.nextInt(12)) {
+                    0, 1, 2 -> randomView(random, view, d)?.let(views::add)
+                    3 -> {
+                        // Keep data open for most of the run, or every later step reads nothing.
+                        val lastOpen = views.count { it.isHandle && it.lifetime.isOpen } == 1
+                        if (!view.isHandle || !lastOpen || step > RANDOM_STEPS * 3 / 4) {
+                            view.data.close()
+                            if (view.isHandle) view.lifetime.isOpen = false
+                        }
+                    }
+                    else -> randomRead(random, view, d)
+                }
+            }
+        } finally {
+            views.forEach { it.data.close() }
+        }
+    }
+
+    /** A random slice, or a share; `null` when the closed [view] correctly refused both. */
+    private fun randomView(random: Random, view: ExpectedView, d: String): ExpectedView? {
+        val start = random.nextInt(view.size + 1)
+        val size = random.nextInt(view.size - start + 1)
+        if (!view.lifetime.isOpen) {
+            assertFailsWith<IOException>(d) { view.data.slice(start.toLong(), size.toLong()) }
+            assertFailsWith<IOException>(d) { view.data.share() }
+            return null
+        }
+        if (random.nextInt(3) == 0) {
+            val share = view.data.share()
+            return ExpectedView(share, view.start, view.size, HandleLifetime(), true)
+        }
+        val slice = view.data.slice(start.toLong(), size.toLong())
+        assertEquals(size.toLong(), slice.size, d)
+        return ExpectedView(slice, view.start + start, size, view.lifetime, false)
+    }
+
+    private fun randomRead(random: Random, view: ExpectedView, d: String) {
+        val position = random.nextInt(view.size + 1)
+        val length = random.nextInt(view.size + 3)
+        val destination = ByteArray(length)
+        val fully = random.nextBoolean()
+        val read = {
+            if (fully) view.data.readFully(destination, position.toLong())
+            else view.data.read(destination, position.toLong())
+        }
+        if (!view.lifetime.isOpen) {
+            assertFailsWith<IOException>(d) { read() }
+            assertFailsWith<IOException>(d) { view.data.readFrom(position.toLong(), length) }
+            return
+        }
+        val available = minOf(length, view.size - position)
+        val count = read()
+        when {
+            position == view.size -> assertEquals(-1, count, d)
+            fully || available == 0 -> assertEquals(available, count, d)
+            else -> assertTrue(count in 1..available, "$d: read $count of $available")
+        }
+        val from = view.start + position
+        val filled = count.coerceAtLeast(0)
+        val expected = BYTES.copyOfRange(from, from + filled).copyOf(length)
+        assertContentEquals(expected, destination, d)
+        assertContentEquals(
+            BYTES.copyOfRange(from, from + available),
+            view.data.readFrom(position.toLong(), length), d,
+        )
+    }
 
     private fun forEachView(
         rad: RandomAccessData,

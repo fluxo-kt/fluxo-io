@@ -11,6 +11,7 @@ import fluxo.io.util.EMPTY_BYTE_ARRAY
 import fluxo.io.util.toIntChecked
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.channels.Channels
 import java.nio.channels.ClosedChannelException
@@ -24,16 +25,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
-// FIXME: Test behaviour for the underlying file change
-// TODO: Fuzzy / random actions test
-
 /**
- * Tests for [RadByteArrayAccessor]
- *
- * @see org.springframework.boot.loader.data.RandomAccessDataFile
+ * The JVM behaviour every source must share: [RadContract] over a real file, plus the JVM-only read
+ * paths. Subclasses supply the factories. A file that changes while open is [RadChangingFileTest].
  */
 @Suppress("AbstractClassCanBeConcreteClass") // JUnit runs only concrete fixtures with a factory.
 internal abstract class AbstractRandomAccessDataTest(
@@ -244,6 +243,51 @@ internal abstract class AbstractRandomAccessDataTest(
             }
         } finally {
             file.delete()
+        }
+    }
+
+    /**
+     * Into a real file, where the JDK may copy inside the kernel. The bytes must land at the
+     * target position and move it on, with buffers smaller and larger than the data.
+     */
+    @Test
+    fun transferContinuesARealFileAtItsPosition() {
+        val data = ByteArray(5000) { (it * 31 + 7).toByte() }
+        val prefix = byteArrayOf(91, 13, -1)
+        val source = openFile(data)
+        val target = File.createTempFile("transferTarget", "tmp").also(extraFiles::add)
+        val part = source.slice(3, 4000)
+        val expected = prefix + data.copyOfRange(3, 4003)
+        val transfers = mutableMapOf<String, (FileOutputStream) -> Long>(
+            "channel" to { part.transferTo(it.channel) },
+        )
+        for (bufferSize in intArrayOf(1024, 4096, 262_144)) {
+            transfers["stream, $bufferSize"] = { part.transferTo(it, bufferSize) }
+            for (direct in booleanArrayOf(true, false)) {
+                transfers["channel, $bufferSize, direct=$direct"] =
+                    { part.transferTo(it.channel, bufferSize, direct) }
+            }
+        }
+        source.use {
+            for ((name, transfer) in transfers) {
+                FileOutputStream(target).use { out ->
+                    out.write(prefix)
+                    assertEquals(4000L, transfer(out), name)
+                    assertEquals(4003L, out.channel.position(), name)
+                }
+                assertEquals(expected, target.readBytes(), name)
+            }
+        }
+    }
+
+    /** [asAsync] over every source, by the same table as its blocking reads. */
+    @Test
+    fun asyncReadsFollowTheContract() = openFile(RadContract.bytes()).use { data ->
+        RadContract.verifyPositionalRead(data) { array, position ->
+            runBlocking { share().asAsync(Dispatchers.IO).use { it.read(array, position) } }
+        }
+        RadContract.verifyPositionalRead(data) { array, position ->
+            runBlocking { share().asAsync(Dispatchers.IO).use { it.readFully(array, position) } }
         }
     }
 

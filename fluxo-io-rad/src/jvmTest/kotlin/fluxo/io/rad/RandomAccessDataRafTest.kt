@@ -25,6 +25,7 @@ internal class RandomAccessDataRafTest(
         fun data() = arrayOf<(File) -> RandomAccessData>(
             { RandomAccessFileRadAccessor(it) },
             { RandomAccessFileRadAccessor(RandomAccessFile(it, "rw")) },
+            { RandomAccessFileRadAccessor(BufferingFile(it)) },
         ).asList()
     }
 
@@ -36,17 +37,40 @@ internal class RandomAccessDataRafTest(
         }
     }
 
-    @Test
-    fun truncationReportsEofInsideAnOpenSlice() {
-        val slice = rad.slice(1L, 3L)
-        RandomAccessFile(tempFile, "rw").use { it.setLength(2L) }
-        val destination = byteArrayOf(41, 42)
+    /**
+     * A caller can pass a subclass that keeps its own cursor and buffer. Reads are right only if
+     * the source uses the overridden members and never the cursor underneath.
+     */
+    private class BufferingFile(file: File) : RandomAccessFile(file, "r") {
+        private val window = ByteArray(16)
+        private var windowStart = 0L
+        private var windowSize = 0
+        private var cursor = 0L
 
-        assertEquals(1, slice.read(destination, 0L))
-        assertEquals(-1, slice.read(destination, 1L))
-        assertContentEquals(byteArrayOf(1, 42), destination)
-        assertEquals(-1, slice.readByteAt(1L))
-        assertFailsWith<EOFException> { slice.readFully(destination, 0L) }
+        override fun seek(pos: Long) {
+            cursor = pos
+        }
+
+        override fun getFilePointer(): Long = cursor
+
+        override fun read(): Int {
+            if (cursor !in windowStart until windowStart + windowSize) {
+                super.seek(cursor)
+                windowStart = cursor
+                windowSize = super.read(window, 0, window.size).coerceAtLeast(0)
+                if (windowSize == 0) return -1
+            }
+            return window[(cursor++ - windowStart).toInt()].toInt() and 0xFF
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            var count = 0
+            while (count < len) {
+                val next = read()
+                if (next == -1) return if (count == 0) -1 else count
+                b[off + count++] = next.toByte()
+            }
+            return count
+        }
     }
-
 }

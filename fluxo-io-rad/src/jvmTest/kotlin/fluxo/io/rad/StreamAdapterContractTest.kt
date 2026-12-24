@@ -85,6 +85,36 @@ internal class StreamAdapterContractTest {
         }
     }
 
+    /** The declared length is the range, whatever the stream really holds. */
+    @Test
+    fun declaredLengthBoundsTheStream() {
+        val source = byteArrayOf(91, 13, -1, 43)
+        StreamFactoryRadAccessor(2) { source.inputStream() }.use { rad ->
+            assertContentEquals(byteArrayOf(91, 13), rad.readAllBytes())
+            assertEquals(-1, rad.readByteAt(2))
+        }
+        StreamFactoryRadAccessor(6) { source.inputStream() }.use { rad ->
+            assertEquals(43, rad.readByteAt(3))
+            assertFailsWith<EOFException> { rad.readAllBytes() }
+        }
+    }
+
+    /** One pooled stream serves forward, backward, empty and final reads with the right bytes. */
+    @Test
+    fun pooledStreamKeepsBytesAcrossForwardAndBackwardReads() {
+        val source = byteArrayOf(3, -1, 0, 40, -128, 5, 99, 17)
+        for (poolSize in intArrayOf(0, 1, 15)) {
+            StreamFactoryRadAccessor(8, maxPoolSize = poolSize) { source.inputStream() }.use {
+                for ((from, length) in listOf(0 to 1, 3 to 3, 0 to 8, 6 to 2, 2 to 0, 7 to 1)) {
+                    assertContentEquals(
+                        source.copyOfRange(from, from + length),
+                        it.readFrom(from.toLong(), length), "pool=$poolSize from=$from",
+                    )
+                }
+            }
+        }
+    }
+
     @Test
     fun evictionDoesNotHoldThePoolLockWhileClosingAStream() {
         val first = AtomicBoolean(true)
@@ -125,6 +155,8 @@ internal class StreamAdapterContractTest {
                 assertEquals(7, stream.read())
                 assertFailsWith<IndexOutOfBoundsException> { stream.read(destination, 0, -1) }
                 assertFailsWith<IndexOutOfBoundsException> { stream.read(destination, 2, 0) }
+                assertFailsWith<NullPointerException> { stream.read(null) }
+                assertFailsWith<NullPointerException> { stream.read(null, 0, 1) }
                 assertEquals(0, stream.read(destination, 1, 0))
                 assertEquals(-1, stream.read(destination, 0, 1))
             }

@@ -159,6 +159,7 @@ For the versions available, see the [tags on this repository](../../tags).
 Open source under [MITNC 1.1](LICENSE) (MIT + No Capture). Use, change, ship and sell it
 freely, unless you are an AI lab that section 2(a) of the license excludes. Copies of the library
 keep the license text. You can still show the code to an AI service for your own work. Releases up to 0.1.1 stay under Apache-2.0.
+A few parts adapted from Apache-2.0 projects keep that license; [NOTICE](NOTICE) lists them.
 
 
 [badge-kotlin]: http://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoWidth=10&logoColor=7F52FF&labelColor=2B2B2B

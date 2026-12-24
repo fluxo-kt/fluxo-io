@@ -47,9 +47,11 @@ repositories {
 
 1. Ensure `gradle/libs.versions.toml` has the intended non-SNAPSHOT version.
 2. Run `./gradlew --dependency-verification strict check --no-configuration-cache`.
-3. Run `./gradlew publishToMavenLocal`.
-4. Inspect generated POMs and artifacts under
-   `~/.m2/repository/io/github/fluxo-kt/fluxo-io-rad*`.
+3. Run `./gradlew publishToMavenLocal -Dmaven.repo.local=<scratch>`, never into the real
+   `~/.m2`, which other builds resolve. Then follow "Before tagging ANY release" in
+   [`AGENTS.md`](AGENTS.md): build every consumer against that repository.
+4. Inspect the generated POMs and artifacts under
+   `<scratch>/io/github/fluxo-kt/fluxo-io-rad*`.
 5. Finalize the `CHANGELOG.md` section `## [<version>]`; the GitHub release
    draft uses only that section as the release body.
 6. Push a signed release tag `v<version>` that exactly matches the catalog

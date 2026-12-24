@@ -1,275 +1,154 @@
-# Roadmap, ideas, and notes
+# Roadmap
 
-### Ports to other languages
+Open work only, in the order to do it. Take the first task that nothing blocks. When a task is done, delete it and move
+any lasting rule to its owner: [the contract](docs/spec/random-access-data.md), `AGENTS.md`, KDoc or `CHANGELOG.md`.
 
-The contract in [`docs/spec/random-access-data.md`](docs/spec/random-access-data.md)
-is written so that ports can pass the same case table.
+**Order: correct reads, then a release proven in a real app, then new capabilities, then speed.** Performance work before
+0.2.0 is out of order, except where a task below needs a measurement to choose a fix.
 
-* Native TypeScript/JavaScript, across runtimes (Node, Bun, Deno, browsers).
-* Rust, including Rust compiled to WASM/WASI. See the [Rust random-access I/O research report](docs/rust-random-access-io.md).
+## Release 0.2.0
 
-## Plan
+One release uses the whole monthly Maven Central file budget, and the next two months then carry none
+([`.github/AGENTS.md`](.github/AGENTS.md), Release publication). A defect found after the tag waits that long, so every
+task here comes before the tag.
 
-- [ ] **Replay handle interruption while a sibling is reading.** Extend the existing independent-handles work. Use scripted read completion, interrupt and close order to check that one handle's interruption cannot invalidate another still-usable handle or publish a short read as complete. Put the seam beneath the production ownership logic. Keep real FileChannel tests for the platform rule that interruption can close the shared channel. A deterministic adapter that does not model that rule cannot expose the original case. Source: [Deterministic Simulation Testing](https://martinfowler.com/articles/deterministic-simulation-testing.html). Vault: `06-topics/programming/Replay fault interleavings by controlling when effects become visible.md`.
+- [ ] **1. Update every dependency** to its latest stable version, except Kotlin (held, see "Build on Kotlin 2.5").
+  Done when `./updateBaseline` and `./gradlew build detektAll` pass, and strict verification passes from an empty
+  `GRADLE_USER_HOME`.
+- [ ] **2. Repair the dependency report workflow.** `gradle/actions/dependency-submission` always turns dependency
+  verification off, and fluxo-kmp-conf rejects that on CI. Set `ALLOW_LENIENT_CI_VERIFICATION` for that job only: it
+  publishes no artifact, and every other job stays strict.
+- [ ] **3. Cover the missing read scenarios** on every file-backed source: positions beyond 4 GiB; a file overwritten,
+  grown, truncated or deleted while open; non-zero offsets through every channel, stream, descriptor and buffer
+  factory; transfers into a real file at a non-zero position; random sequences of slice, share, close and read checked
+  against a plain array.
+- [ ] **4. Stop one interrupted reader from closing the file for the others.** A `FileChannel` closes itself when a
+  thread reading it is interrupted, so on JVM and Android `RandomAccessData.open` loses the data for every handle
+  that shares it.
+  - Required result: the interrupted read fails, and every other open handle keeps reading the same file.
+    No read reports a short result as complete.
+  - Structure to build: one owner in the shared accessor for "the current channel of this file". A read borrows the
+    channel from it. After an interrupt the owner replaces the channel once, and only with the same file.
+  - `open:` how the replacement is obtained. Candidates: Android `Os.pread` on the held descriptor (no channel to
+    close); on the JVM, reopening by path with a file-identity check, a second descriptor opened together with the
+    first, or serialized `RandomAccessFile` reads. A path can name another file by the time it is reopened, and a
+    channel the caller passed in has no path.
+  - Tests: interrupt one real reader mid-read while another reads. Add a scripted order of completion, interrupt and
+    close beneath the ownership code. The script must model the channel closing itself, or it cannot show the defect.
+- [ ] **5. Close the race between checking and opening a path on the JVM.** `openJvmFile` and `openNioPath` check the
+  path, then open it, so the path can change in between and the open can wait forever on a named pipe. Android already
+  checks the opened descriptor. Preserve Java 8, named-pipe rejection and NIO providers such as ZIP. If no JVM API can
+  close it, state the limit in KDoc and the contract, and delete this task.
+- [ ] **6. Build a real Android app on the release candidate**, replacing its own random-access code with this library,
+  and pass its I/O tests. Procedure: `AGENTS.md`, "Before tagging ANY release".
+- [ ] **7. Bring `CHANGELOG.md` up to date** with every published change since its last edit. Known gap: the Android
+  copy limit for pipes and sockets, and the overload that copies to disk.
+- [ ] **8. Count the real upload, then release.** Publish to a scratch Maven repository and count files with their
+  signatures and checksums. The estimate is 73 publications and about 1,600 files against a monthly threshold of about
+  1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
+  - Maintainer decisions, with the count in hand: whether to spend one validation-only deployment
+    (`automaticRelease = false`, dropped afterwards) to learn if Central accepts klib targets without their empty
+    `-javadoc.jar` (about 200 files fewer; kotlinx and Ktor ship them); whether to ask Sonatype for a higher limit; whether any fluxo-kt artifact
+    counts as commercial.
 
-The first Android reader must be able to replace its random-access, source
-factory and ZIP plumbing with Fluxo. Keep the implementation Kotlin-first.
-Evaluate Android SDK calls and JVM FFM at the platform boundary when they
-solve a caller problem. The [Rust study](docs/rust-random-access-io.md) informs
-these choices. Java 8, Android API 21, the existing KMP targets and published
-consumer compatibility still apply.
+### Waiting for a fluxo-kmp-conf release newer than 0.23.1
 
-Work in this order: correct contracts and bound resource use, migrate the
-reader paths those fixes unblock, then measure specific performance choices.
-Native experiments, broader adapters and publication work have their own
-triggers. None is a prerequisite for fixing the current read paths.
+Neither task blocks 0.2.0.
 
-## Correctness first
+- [ ] **Pin the `published-state` action to that release**: delete `actions-up-ignore` from its `uses:` line in
+  `.github/workflows/release.yml`, then run `actions-up`. The release tag must contain `.github/actions/published-state`.
+- [ ] **Build on Kotlin 2.5.** With 0.23.1, `./updateBaseline` on Kotlin 2.5.0 fails to write verification metadata: the
+  plugin asks for an Intel macOS compiler archive that Kotlin 2.5 does not publish. Kotlin 2.5 also drops
+  `watchosArm32`; drop it and the deprecated x64 Apple targets (declared explicitly in each module) together, listed
+  under Removed. Native, JS and Wasm consumers then need Kotlin 2.5, so never build a release on a Beta.
 
-| Task | Failure and completion condition |
-|---|---|
-| [x] Validate stream-pool capacity | Reject a negative limit before creating a stream. Zero disables pooling. |
-| [x] Recover progress after zero skip | A bounded discard read establishes progress or EOF. Reuse one scratch buffer per discard. |
-| [x] Define blocking channel readiness | A positive read that returns zero fails at the adapter. A readiness-aware API remains conditional on a caller that can resume it. |
-| [x] Remove stream cleanup from the pool lock | Restore the idle bound before closing the evicted stream. A concurrent read proceeds while that close is stalled. |
-| [x] Document the idle-stream limit | The cap bounds retained idle streams. Add active-stream admission only if a caller needs a total cap and can tolerate waiting or rejection. |
-| [x] Honor Android streaming asset ranges | A finite pipe or socket returns only its declared bytes, even while the producer remains open. Early EOF and unsupported nonzero offsets fail. |
-| [x] Bound Android materialization | Default to an 8 MiB heap copy limit. An explicit app-private spool has a per-open byte limit and is unlinked before copying. Forward-only callers can keep the provider stream. |
-| [x] Classify the held Android descriptor | Use `fstat` on the held descriptor. Regular files stay positional. At actual EOF, use reliable peer status even on runtimes whose stream wrapper omits it. |
-| [x] Enforce Java stream argument rules | Invalid ranges throw before I/O, including at EOF. Valid empty reads return zero. RAD keeps its separate positional EOF rule. |
-| [ ] Evaluate stricter async offloading and queued cancellation | `asAsync` requires an offloading dispatcher from the caller. A queued read can start after cancellation. Any stricter adapter must preserve one dispatch per blocking operation and keep the destination exclusive until the call returns or throws. Test queued, running and cancelled work separately from handle closure. |
-| [ ] Preserve independent handles under interrupt | Interrupting a positional `FileChannel` read can close the channel used by other handles. Keep serialized `RandomAccessFile` as a viable JVM option. Compare Android `Os.pread` against the real cancellation and descriptor-lifetime contract before changing defaults. |
-| [x] Validate Android local-file opens | `File`, `String` and losslessly representable absolute paths on Android's built-in Linux provider use `O_NONBLOCK` and classify the held descriptor. Regular files keep positional reads, and a FIFO cannot make the open wait for a writer. |
-| [ ] Validate JVM and remaining NIO opens | Their pathname prechecks can race replacement before open. Preserve Java 8, FIFO rejection and NIO provider semantics. |
+## After 0.2.0: ZIP entries as sources
 
-## Reader migration
+An app that reads documents can drop its own archive code once a `RandomAccessData` can serve ZIP entries.
 
-### M4. ZIP entries as sources
+- [ ] **Read entries from any bounded `RandomAccessData`.** Compare adapting an existing parser with owning one.
+  Expose a stored, unencrypted entry as a slice. Keep decompression outside the core: JVM and Android have
+  `java.util.zip.Inflater`; choose another target's implementation when a consumer needs it.
+- [ ] **Reuse a nearby decoder for repeated reads of a compressed entry.** Candidates: decode forward, cache decoded
+  blocks, cache the whole entry, keep decoder checkpoints. Compare bytes inflated, time to the first useful result and
+  retained memory on real navigation.
+- Cases both tasks must pass: ZIP64 directory offset, size and entry counts; the maximum-length archive comment; an
+  empty, truncated or malformed archive (an error, never a seek before the start); truncated or trailing extra-field
+  bytes; `..` in entry names; CRC mismatch; ZipCrypto and AES entries with a right, wrong and corrected password; a
+  partial read that must not claim to have verified unread bytes; closing an entry without closing the archive.
 
-- [ ] Adapt the reader's existing Zip4j and `java.util.zip` routes to a bounded
-  `RandomAccessData` source. Compare adapting an existing parser with owning
-  one. Preserve entry identity, range, integrity and the encrypted-entry path.
-- [ ] Expose stored payloads as slices where the archive contract permits.
-  Check ZIP64 ranges, malformed metadata, CRC handling and encrypted entries
-  before exposing raw bytes as decoded contents.
-- [ ] Reuse a nearby decoder for DEFLATE. Keep forward decode, decoded-block
-  caching, whole-chapter caching and decoder checkpoints as workload candidates.
-  Compare inflated bytes, first useful result and retained memory on real
-  navigation. The stored entries in the study were only mimetype markers.
-- [ ] Keep inflation dependencies outside the core. JVM and Android can use
-  `java.util.zip.Inflater`. Pick another target's implementation when a consumer
-  needs it and preserve the same integrity contract.
+## Then: choose the best source per device
 
-### M5. Android reader migration
+`open()` keeps positional reads until a measurement on the target device beats them. Choose by what the source can do and
+promise first, then by speed. File size alone never decides.
 
-- [ ] Replace the reader's in-house random-access and source factories with
-  `RandomAccessData.open(…)`. Keep charset transcoding and parser-specific code
-  in the consumer. Verify descriptor ownership after migration.
-- [ ] Replace archive I/O after M4 covers the reader's real ZIP routes. Check
-  whether its byte-at-a-time consumers already buffer. If they do not, compare a
-  buffered cursor with the existing stream adapter. Preserve mark/reset, skip,
-  closure and bulk-read semantics. Count reads and allocations on the caller path.
+- [ ] **Build the unpublished `:benchmarks` module**: JMH through kotlinx-benchmark on the JVM, androidx.benchmark on
+  devices. Workloads: full read, transfer to a file, and random reads, with 8 KiB to 256 KiB buffers. Vary only the axes
+  that can change the decision: access pattern, read size, heap or direct destination, concurrency, cold or warm cache,
+  runtime and device. Record time to first result, throughput, p50/p99, allocations, copies, syscalls, retained memory,
+  and open and close cost.
+- [ ] **Compare automatic choices for `open()`**: a bounded heap copy for small files (early close included), whole-file
+  and windowed mapping for stable backing. A failed mapping must fall back to positional reads. A successful truncation
+  test alone does not prove that backing is stable. Keep using a descriptor or buffer the caller already holds.
+- [ ] **Compare Android `Os.pread` and `Os.sendfile` with `FileChannel`** on the same descriptor, for array and buffer
+  destinations. [API 21 channels already call `pread`](https://android.googlesource.com/platform/libcore/+/android-5.0.2_r1/luni/src/main/java/java/nio/FileChannelImpl.java).
+- [ ] **Evaluate a JDK 22+ layer** ([#16](https://github.com/fluxo-kt/fluxo-io/issues/16)): `FileChannel.map(…, Arena)` in
+  `META-INF/versions/22` for mappings larger than `Int.MAX_VALUE` and explicit release, and `madvise` through the FFM
+  `Linker` if a workload gains from it. Android's D8/R8, KMP on the JVM
+  and plain Java on Maven and Gradle must all accept the jar. FFM does not exist on Android.
 
-## Backend choices
+### Untested claims
 
-### M0. Measure only decisions that remain open
+Test one only when a task above depends on it.
 
-Use one unpublished `:benchmarks` module for performance work. Use JMH through
-kotlinx-benchmark on JVM, its native harness if an existing KMP target needs a
-result, and androidx.benchmark on Android devices. Record workload, device,
-OS/API level, runtime, filesystem, date and the decision each result can change.
-
-Vary the axes that can change the decision. Include values on both sides of
-the relevant mechanism boundaries.
-
-| Axis | Values |
-|---|---|
-| Source | Current public route, best direct rival and candidate with the same guarantees |
-| Read size and destination | Tiny reads through bulk reads, heap vs direct vs opaque sink |
-| Access pattern | First open and early exit, sustained sequential, random, strided, whole-file and repeated jumps |
-| Concurrency | One reader through saturation, varied separately from queue depth |
-| File size and residency | Cold and warm cache, working set below and above available RAM |
-| Runtime | Supported JVM and Android runtimes and devices where the choice applies. Include an existing KMP target only when the change reaches it. |
-
-Count time to first useful result, throughput, p50/p99, requested and decoded
-bytes, copies, allocations, syscalls, resident and page-cache memory, open and
-release cost. Sample around mechanism breakpoints. Expand where a result could
-still change the decision.
-
-Every shipped M1 default must cite results for its public route on the target
-it changes. No full matrix is required to repair a correctness defect.
-
-### M1. `open()` chooses the source
-
-Keep positional channels as the baseline. Select by capability and promise
-before comparing speed. Size-only thresholds are retired as a default design.
-
-- [ ] Preserve eligible held handles and existing byte buffers. Avoid reopening
-  paths or staging bytes where the caller already supplies the right source.
-- [ ] Compare held-object validation with the remaining pathname prechecks
-  while preserving FIFO and provider behavior. Android's SDK route already
-  reads type and size from the acquired descriptor.
-- [ ] Compare bounded heap copy with positional reads on small finite sources.
-  Charge startup and retained memory, including callers that close early.
-- [ ] Evaluate whole-range mapping and windowed mapping for stable backing.
-  A successful truncate test alone cannot establish backing stability. Keep
-  live or unknown backing on positional reads. Characterize failure on supported
-  runtimes before offering broader mapping behavior.
-- [ ] Keep ordinary open simple and explicit overrides available. Consider
-  `OpenOptions` for storage budgets, mode overrides or workload hints only where
-  a caller needs them. A seek followed by a scan can defeat an open-wide hint.
-- [ ] Route pipes, sockets and compressed assets through bounded streaming,
-  spool or replay according to capability and demand. A retained replay factory
-  and a one-shot provider descriptor require different fallbacks.
-
-### M2. Android `Os.pread` source (API 21)
-
-- [ ] Compare Android's public `Os.pread` array and buffer paths with positional
-  `FileChannel` on the same descriptor and range. [API 21 already called
-  pread](https://android.googlesource.com/platform/libcore/+/android-5.0.2_r1/luni/src/main/java/java/nio/FileChannelImpl.java).
-  Check buffer staging, allocations, concurrency and interrupt isolation.
-  Use the descriptor classification task for `fstat` and any `lseek` probe.
-  Keep the channel path where it serves the caller better.
-- [ ] Evaluate SDK `Os.sendfile` for an eligible descriptor sink. Preserve range
-  bounds, partial progress, ownership and fallback without duplicating output.
-  Generic, transforming and nonblocking sinks have different contracts.
-
-### M3. JDK 22+ layer in a multi-release jar
-
-Candidate for a Kotlin JVM caller that needs larger mappings or explicit release.
-Compare a `META-INF/versions/22` layer using `FileChannel.map(…, Arena)` with
-windowed `ByteBuffer` maps and positional reads.
-
-* Test slices across window boundaries and a single large mapping. A JVM
-  `ByteBuffer` window is capped at `Int.MAX_VALUE` bytes.
-* Compare `Arena` release with current cleaner behavior when explicit cleanup
-  is unavailable. Preserve leases and require stable backing on both routes.
-* Evaluate `madvise` through the FFM `Linker` only if a workload benefits.
-
-Must keep working in every consumer kind: Android (check that D8/R8 ignore or
-accept `META-INF/versions/22`), KMP JVM, plain Java on Maven and Gradle. FFM does
-not exist on Android. Android retains its measured SDK or channel path.
-
-### M6. Optional export adapters
-
-| Adapter | Where | Why |
+| Claim | Evidence so far | Disproved if |
 |---|---|---|
-| `MediaDataSource` (API 23) | core Android: SDK only, no dependency | MediaPlayer and MediaExtractor |
-| media3 `DataSource` | new module `:fluxo-io-rad-media3` | ExoPlayer integration |
-| `StorageManager.openProxyFileDescriptor` (API 26) | core Android | any source as a seekable descriptor for APIs that only take one |
+| Mapping speeds up small random reads on stable backing | [Two Android phones](docs/rust-random-access-io.md#two-android-phones-give-different-answers-to-the-same-comparison) gave different margins | No useful gain once page faults and retained memory count |
+| A heap copy of a small file repays its startup | In-memory reads were cheapest per read | Open-to-close cost or memory exceeds positional reads |
+| Mapped reads scale with threads | Lease design, unmeasured | Throughput is flat past 2 threads |
+| `AsynchronousFileChannel` can pay for independent queued reads | Earlier runs were slow and ran out of direct memory | Blocking reads on a bounded dispatcher do as well |
+| Virtual threads improve bounded offloading | JEP 444 describes carrier compensation | An ordinary worker dispatcher does as well |
+| `MADV_RANDOM` as a default hurts | Lucene 10 made it the default, 10.3 reverted | Random-only workloads gain without hurting scans |
+| File-to-file transfer can stay in the kernel | JDK-8292562 | A trace on the target shows a buffered copy |
+| Buffered cursors remove frequent tiny reads | Single-byte file reads each reach the source | The consumer already buffers |
+| Reusing a nearby decoder beats an index | Local movement is common in documents | Repeated distant jumps dominate |
+| Batching separate ranges cuts syscalls or round trips | Ranges can merge or run in parallel | Over-reading or a delayed first result cancels the gain |
+| Hints per operation beat one hint per open | A seek is often followed by a scan | Changed readahead slows the whole session |
+| Windows reads serialize on one handle in Kotlin/Native | Offset reads complete synchronously | Callers have too few independent reads to notice |
+| Pooled streams should keep recently read bytes | A pooled stream ahead of the request is skipped, never rewound | Buffering costs more than the replay it saves |
 
-## Hypotheses to test when a caller decision depends on them
+## Only when a consumer needs it
 
-| # | Claim | Evidence so far | Overturned if |
-|---|---|---|---|
-| H1 | Mapping improves small random reads on stable backing | [Historical Android comparisons](docs/rust-random-access-io.md#two-android-phones-give-different-answers-to-the-same-comparison) found different margins over positional channels on two devices | Eligible targets show no useful gain once faults and retention count |
-| H2 | A bounded heap copy repays its startup on sufficiently reused small inputs | Historical in-memory reads favored per-read cost | Actual open-to-close cost or memory exceeds positional reads |
-| H3 | `Os.pread` can improve the Android array path or isolate interrupts | API 21 channel already uses the syscall | No meaningful array-path gain and no needed change to interruption behavior |
-| H4 | lock-free mmap reads scale with threads | lease design, unmeasured | throughput flat past 2 threads |
-| H5 | `AsynchronousFileChannel` can pay for independent queued reads within a buffer budget | Historical runs were slow and hit memory pressure | Bounded blocking dispatch delivers equal or better useful results and resource use |
-| H6 | Virtual threads (JDK 21+) can improve bounded offloading for the target workload | JEP 444 describes carrier compensation for some blocking calls | Existing worker dispatch or completion-based I/O wins on useful latency, throughput or memory |
-| H7 | `MADV_RANDOM` as a default hurts | Lucene 10 made RANDOM the default, 10.3 went back to NORMAL | M0 with hints |
-| H8 | Eligible file-to-file transfers can use an in-kernel copy | JDK-8292562 | Trace the target JDK and filesystem. A buffered fallback disproves the native route for that input. |
-| H9 | Buffered stream cursors eliminate frequent tiny reads | File-backed single-byte reads use the scalar path | Consumer already buffers or additional prefetch increases first-result cost |
-| H10 | Nearby decoder reuse beats an index on forward or local movement | Existing reader retains decoders | Repeated distant jumps dominate and decoded caching or checkpoints save more total work |
-| H11 | Batching disjoint offsets reduces syscall or round-trip cost | Independent ranges can merge or run concurrently | Overfetch, queueing or delayed first result erases the gain |
-| H12 | Operation-local hints beat an open-wide random hint on mixed scans | A seek can be followed by sequential chapter reads | Extra policy work or changed readahead worsens the open-to-close workload |
-| H13 | Reusable discard scratch saves channel skip allocation | Current skip allocates for each discard chunk | Discard never dominates or scratch retention outweighs the reduced allocation |
-| H14 | Kotlin/Native Windows synchronous handle serialization limits throughput | Offset reads complete synchronously | Real callers have insufficient independent work, or separate handles and completion cost outweigh the gain |
-| H15 | Retaining recently read bytes in pooled source streams may reduce reopen and replay in `StreamFactoryRad` | The pool indexes each stream by its next read offset. A stream ahead of the request is skipped even if it could rewind inside a retained window. | On JVM and Android, compare the current pool, ordinary `BufferedInputStream`, and bounded rewind via mark/reset or a seek-aware subclass or equivalent buffer. Use short backward seeks, forward jumps, and scans. Keep the existing path where replay savings fail to justify prefetch, first-read latency, or retained memory. |
+Anything with a dependency goes in its own module.
 
-## Conditional I/O candidates
+- **Export adapters:** Android `MediaDataSource` (API 23; reads after close return end of data), media3 `DataSource`
+  (`:fluxo-io-rad-media3`), `StorageManager.openProxyFileDescriptor` (API 26).
+- **Sources:** HTTP ranges (check 206 against 200, and `ETag`/`If-Range`); OPFS `FileSystemSyncAccessHandle` (dedicated
+  workers only); browser `Blob` on Wasm-JS; Node async `FileHandle.read`; Bun `Bun.file().slice()`; Android
+  `SharedMemory` (API 27) through the `ByteBuffer` source; several sources joined into one.
+- **Open options:** storage budget, forced mechanism or access hints for `open()`, which otherwise stays argument-free.
+- **Compressed assets:** a stream that can be reopened can replay; a one-shot provider descriptor needs a bounded copy.
+- **Stricter async adapter:** `asAsync` can start a queued read after cancellation. A stricter adapter keeps one dispatch
+  per blocking call and leaves the destination untouched by others until the call returns.
+- **Stream limits:** `maxPoolSize` caps idle streams. A cap on active streams makes callers wait or fail.
+- **Transfers:** readiness-aware transfer into nonblocking channels; direct delivery to a device.
+- **Memory:** borrowed windows separate from retained ones, since a small borrow can pin a large mapping; retained memory
+  reported per source; a progressive cache for callers that can act before the final size is known.
+- **OS features:** `madvise`, `posix_fadvise`, macOS `F_RDADVISE`/`F_NOCACHE`, Windows file mapping and
+  `FILE_FLAG_RANDOM_ACCESS`, io_uring, Windows overlapped reads, JVM `ExtendedOpenOption.DIRECT` for one-pass scans.
+- **Wasm size:** before adding a source to `open()` on Wasm, measure a `wasmJs` app using only `byteArrayRad` against one
+  using `open()`. Every source `open()` can choose is linked into every app that calls it, and
+  [wasmshake](https://github.com/sudo-kw/wasmshake) cannot shrink Kotlin's WasmGC output afterwards (read at `4941b31`).
 
-Keep these open. Evaluate one only when an existing Kotlin consumer needs its
-capability. External dependencies belong in separate modules.
+## Ports to other languages
 
-* HTTP Range source (needs HTTP: own module): 206 vs 200 check, ETag/`If-Range`.
-* Browser OPFS `FileSystemSyncAccessHandle.read(buf, {at})` (dedicated workers
-  only).
-* Browser `Blob` source on Wasm-JS (JS interop for `Blob.slice` and
-  `arrayBuffer()` without a core dependency).
-* Node async `FileHandle.read`; Bun `Bun.file().slice()`.
-* Android `SharedMemory` (API 27) through the `ByteBuffer` source.
-* Concatenated source over several sources.
-* Evaluate mmap and OS advice at the available Kotlin boundary. Existing
-  KMP targets can supply evidence for `madvise`, `posix_fadvise`, macOS
-  `F_RDADVISE`/`F_NOCACHE`, Windows file mapping and
-  `FILE_FLAG_RANDOM_ACCESS`. Linux io_uring and Windows overlapped reads remain
-  completion-path candidates, with cancellation and buffer ownership as gates.
-* JVM `ExtendedOpenOption.DIRECT` for one-pass scans of huge files (aligned
-  buffers only).
-* Interrupt-safe JVM default: reopen by path with a file-identity check, or
-  `RandomAccessFile`; decided by M0 cost.
-* Report per-source retained memory if automatic opens hold heap copies.
-* Expose stable borrowed windows and retained owned windows separately when a
-  parser needs them. A small borrow can pin a much larger mapping. Compare
-  existing byte arrays, heap staging, direct buffers and scoped scratch.
-* Forward disjoint ranges through a batch planner if H11 holds. `preadv`
-  scatters one contiguous file range. Keep independent offsets, merging,
-  coalescing, parallel reads and speculative reads as distinct choices.
-* Preserve native transfer to opaque sinks. Evaluate readiness-aware transfer
-  for nonblocking sinks and direct device delivery only with a caller that can
-  accept it. TLS, checksums and transforms can require a buffered route.
-* Consider a progressive cache only for callers that can act before a final
-  size is known. A one-shot source cannot offer arbitrary seeks without storing
-  bytes or independently retrieving them.
-* Wasm size in the consumer's app: measure one `wasmJs` reader using only
-  `byteArrayRad` against one using `open()`. Today `open()` reaches one file
-  source on Wasm, so little should be avoidable. Each source added to its
-  choice (OPFS, `Blob`) is linked into every app that calls it, so take this
-  measurement as the baseline before adding one. Shrinking the
-  linked file afterwards is not available: [wasmshake](https://github.com/sudo-kw/wasmshake)
-  has no WasmGC support (read at `4941b31`), so it cannot read Kotlin/Wasm
-  output. fluxo-kmp-conf's roadmap tracks that. Evidence: Vault
-  `02-library/01-oss/dev-and-build-tooling/wasmshake.md`.
+A port must pass the same cases as [the contract](docs/spec/random-access-data.md).
 
-## Verification gaps
+- Native TypeScript/JavaScript for Node, Bun, Deno and browsers.
+- Rust, including WASM/WASI. See the [research report](docs/rust-random-access-io.md).
 
-- [x] Exercise descriptor opens on Android API 23 and 30 with regular files,
-  bounded pipes and sockets, a reliable peer error, interruption and spool
-  overflow. Compile and lint against the API 21 floor.
-- [x] On Android API 31 and 37, reject a pipe despite stale pathname checks,
-  read ordinary and symlinked files, and release the descriptor after the last
-  shared handle closes.
-- [x] Open Android NIO paths on API 31 and 37, including distinct files whose
-  names render as the same string. Reject a writerless pipe and preserve missing
-  path errors. Read a ZIP NIO provider entry on JVM 17, 21 and 25.
-- [x] Keep zero-progress fault injection separate from valid zero skip.
-  `RadNoProgressTest` rejects stalled reads. `StreamAdapterContractTest` covers
-  a stream that can supply bytes after a zero skip.
+## Triggered modernization
 
-### Triggered modernization
-
-<details>
-  <summary>Show</summary>
-
-* Build on Kotlin 2.5 once 2.5.0 is stable, not on a Beta: Native/JS/Wasm
-  consumers need at least the compiler minor the klibs were built with. Kotlin
-  2.5 drops `watchosArm32`; drop it and the deprecated x64 Apple targets (now
-  declared explicitly in each module) together, listed under Removed.
-  Blocked on a fluxo-kmp-conf release newer than 0.23.1: with 0.23.1,
-  `./updateBaseline` on Kotlin 2.5.0 fails writing verification metadata
-  ("Could not find kotlin-native-prebuilt-2.5.0-macos-x86_64.tar.gz"), as
-  fluxo-kmp-conf pinned a fixed host list and Kotlin 2.5 publishes no Intel
-  macOS archive. The fix is on fluxo-kmp-conf `dev`, unreleased.
-* Migrate to Kotlin's built-in ABI validation only after fluxo-kmp-conf supports
-  it for this project shape.
-* Consider stdlib atomics only after `ExperimentalAtomicApi` is no longer
-  required for the needed operations.
-* Revisit `Java8BufferCompat` removal only as an explicit source-API decision.
-</details>
-
-## Release prerequisites
-
-- [ ] **After the next fluxo-kmp-conf release whose tag contains `.github/actions/published-state`:** delete
-  `actions-up-ignore` from that `uses:` line in `.github/workflows/release.yml` and run `actions-up` to pin the
-  release (v0.23.1 predates the action, so actions-up would pin a tag without it).
-- [ ] **Before the next Central release, size it against the shared monthly limits** (`.github/AGENTS.md`, Central
-  budget rule). Configuration shows 73 publications, about 1,600 files at four per file: over the ~1,167-file
-  threshold alone. Count the real bundle (publish to a scratch Maven repo, count files with their signature and
-  checksums), keep Sigstore bundles on the GitHub release unless Central needs them, and only then decide: (a) the
-  maintainer spends one Central validation deployment (`automaticRelease = false`, dropped afterwards) to learn
-  whether Central accepts klib targets without their empty `-javadoc.jar` (about 200 files fewer; kotlinx and Ktor
-  ship them, and Central's rule names only `<artifactId>-<version>.jar`); (b) release cadence (one release, then
-  two months without) avoids refusal without an exemption; a higher limit is the maintainer's Sonatype request.
-  Whether any fluxo-kt artifact counts as commercial (Publisher Pro) is the maintainer's call.
+- Kotlin's built-in ABI validation, once fluxo-kmp-conf supports this project's shape.
+- Standard-library atomics, once the needed operations no longer require `ExperimentalAtomicApi`.
+- Removing `Java8BufferCompat`, only as a deliberate source-API decision.

@@ -15,9 +15,8 @@ Workflow / release / verification-metadata traps live in
 - **Goal: the one read-I/O library you throw at any problem and get the best
   result the running device allows.** `RandomAccessData.open(…)` MUST pick the
   mechanism itself; `Rad.forX` is the explicit override, never the required path.
-  The first Android reader must be able to replace its own random-access and
-  archive I/O with this library. Plan and open
-  hypotheses: `ROADMAP.md`.
+  An Android app that reads documents must be able to replace its own random-access
+  and archive I/O with this library. Order of work and untested claims: `ROADMAP.md`.
 - **Best mechanism per runtime, with a fallback ladder** from the oldest
   supported runtime (JDK 8, Android API 21, every KMP target) up to the newest,
   experimental APIs included behind runtime detection. Choose by what works best
@@ -27,7 +26,12 @@ Workflow / release / verification-metadata traps live in
 - **Defaults come from measurements**, never from reasoning alone, taken on the
   platforms the default runs on, across several metrics (throughput, latency,
   allocations, syscalls, memory) and devices: one number on one machine decides
-  nothing. Until measured, a default is a hypothesis listed in `ROADMAP.md`.
+  nothing. Until measured, a default is an untested claim listed in `ROADMAP.md`.
+- **This repository is public: never name a private project, its packages, paths, files or
+  users in any tracked file, commit message, branch, pull request or CI log.** A pushed
+  message cannot be withdrawn without rewriting history. Describe the need ("an app that
+  reads documents"), and keep private migration work in that project's own plan. Before each
+  commit, read the staged diff and the message for such names.
 - **Fix contract failures before tuning.** Preserve range, descriptor ownership
   and storage budgets on every fallback. Check seekability and progress
   independently of size and skip counts. Keep implementation Kotlin-first.
@@ -288,7 +292,7 @@ Workflow / release / verification-metadata traps live in
 - **`fluxo.io.nio.Java8BufferCompat`** (`flipCompat`, `clearCompat`, …)
   must be used in JVM source instead of raw `Buffer.flip()` to dodge the
   JDK 9 covariant-override `NoSuchMethodError`. It's intentionally kept
-  for source compatibility — see `ROADMAP.md` "triggered modernization".
+  for source compatibility — see `ROADMAP.md` "Triggered modernization".
 - **Coroutines is `compileOnly`** in lib code. Consumers using suspend
   APIs must depend on `kotlinx-coroutines-core`.
 - **AGP 9 Android-KMP trap:** `androidMain` must explicitly depend on
@@ -371,7 +375,7 @@ Memory > recovery.
 - User-facing usage / platform matrix → `README.md`
 - Commit + PR rules → `CONTRIBUTING.md`
 - Release flow → `RELEASING.md`
-- Roadmap / known gaps → `ROADMAP.md`
+- Open work, in order → `ROADMAP.md`
 - Build behaviour comes from `io.github.fluxo-kt.fluxo-kmp-conf`
   (`fkcSetupRaw`/`fkcSetupMultiplatform`); when something Gradle-side is
   mysterious, read that plugin's source — not this repo.

@@ -61,7 +61,9 @@ Workflow / release / verification-metadata traps live in
   goes into that table, never into a per-platform copy; platform-only API
   (streams, `ByteBuffer`, `transferTo`, `readByteAt`, concurrency) is
   tested in its platform test source set. Run Android descriptor cases on Android:
-  shared host tests never exercise provider pipes or asset ranges.
+  shared host tests never exercise provider pipes or asset ranges. A device run counts only when
+  `adb install` printed `Success` for the app AND the test package: a refused install (another
+  signature) leaves the old app in place, and its old tests pass.
   `docs/spec/random-access-data.md`
   states the same rules for future ports; change both together.
 - **Public API is locked** by JVM/KLIB Binary Compatibility Validator and

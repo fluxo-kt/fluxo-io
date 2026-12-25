@@ -70,7 +70,7 @@ internal actual fun openPlatformFile(path: String): RandomAccessData {
  * (GetFullPathNameW), exactly as an unprefixed open would, and only the result is prefixed.
  */
 private fun longPath(path: String): String {
-    if (path.startsWith("\\\\?\\") || path.startsWith("\\\\.\\")) {
+    if (path.startsWith("""\\?\""") || path.startsWith("""\\.\""")) {
         return path
     }
     val full = fullPath(path)
@@ -78,7 +78,7 @@ private fun longPath(path: String): String {
     // MAX_PATH itself, and the raw form would then fail even though the file is reachable.
     if (full == null) return path
     if (full.length < MAX_PATH) return full
-    return if (full.startsWith("\\\\")) "\\\\?\\UNC\\" + full.substring(2) else "\\\\?\\$full"
+    return if (full.startsWith("""\\""")) """\\?\UNC\""" + full.substring(2) else """\\?\$full"""
 }
 
 /** The absolute form of [path], or `null` when Windows cannot resolve it (open then reports). */

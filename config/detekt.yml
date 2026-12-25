@@ -69,8 +69,6 @@ style:
     max: 3
     excludeLabeled: true
     excludeGuardClauses: true
-  UnusedPrivateMember:
-    ignoreAnnotated: ['Preview']
 
 ktlint:
   # Off: Detekt's ktlint wrapper ignores the .editorconfig rule switches (it demands the

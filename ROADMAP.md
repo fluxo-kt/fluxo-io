@@ -20,19 +20,10 @@ task here comes before the tag.
     `-javadoc.jar` (up to 288 files fewer, still over the threshold; kotlinx and Ktor ship them); whether to ask Sonatype for a higher limit; whether any fluxo-kt artifact
     counts as commercial.
 
-### Waiting for a fluxo-kmp-conf release newer than 0.23.1
-
-Neither task blocks 0.2.0.
-
-- [ ] **Pin the `published-state` action to that release**: delete `actions-up-ignore` from its `uses:` line in
-  `.github/workflows/release.yml`, then run `actions-up`. The release tag must contain `.github/actions/published-state`.
-- [ ] **Build on Kotlin 2.5.** With 0.23.1, `./updateBaseline` on Kotlin 2.5.0 fails to write verification metadata: the
-  plugin asks for an Intel macOS compiler archive that Kotlin 2.5 does not publish. Kotlin 2.5 also drops
-  `watchosArm32`; drop it and the deprecated x64 Apple targets (declared explicitly in each module) together, listed
-  under Removed. Native, JS and Wasm consumers then need Kotlin 2.5, so never build a release on a Beta.
-
 ### Any time, blocking nothing
 
+- [ ] **Build on Kotlin 2.5.** It drops `watchosArm32`; drop that target and the deprecated x64 Apple targets (declared explicitly in each module) together, listed
+  under Removed. Native, JS and Wasm consumers then need Kotlin 2.5, so never build a release on a Beta.
 - [ ] **Move the Apple jobs to the `macos-26` runner** (`build.yml` and `release.yml`) before GitHub retires `macos-15`. Its default Xcode must be one the current
   Kotlin supports, and all four Apple shards must pass.
 - [ ] **Clear the remaining npm alerts** (`minimatch`, `glob`, `serialize-javascript` in `.kotlin-js-store/yarn.lock`)

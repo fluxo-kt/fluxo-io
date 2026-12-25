@@ -1,12 +1,9 @@
 package fluxo.io.rad
 
-import java.io.EOFException
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.RandomAccessFile
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
-import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized

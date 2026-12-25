@@ -19,7 +19,8 @@ Workflow / release / verification-metadata traps live in
   and archive I/O with this library. Before saying it can, compare every commit on that
   code, newest first, with ours and name the line here that covers each fix; THEN read each of
   its I/O functions, wrappers outside its I/O module included, beside ours and compare what each
-  does on a zero read, the end of data, an interrupt, a failed open and a failed close. Commit
+  does on a zero read, the end of data, an interrupt, a failed open and a failed close, and how many bytes one call asks for:
+  a replacement that reads in smaller blocks passes every test and multiplies the system calls. Commit
   titles and its own passing tests show none of these, nor a failure we only log, nor a library
   that only the test classpath supplies.
   Order of work and untested claims: `ROADMAP.md`.

@@ -4,7 +4,7 @@ Copyright (c) 2024-2026 Art Shendrik
 fluxo-io is licensed under the MIT + No Capture License (MITNC-1.1), see LICENSE,
 except for the parts listed here. They are adapted from projects under the Apache
 License, Version 2.0, and stay under that license, whose text follows the list.
-All of them were rewritten in Kotlin and changed.
+All of them were changed, and the Java ones were rewritten in Kotlin.
 
 1. Spring Boot Loader: RandomAccessData, RandomAccessDataFile
    Copyright 2012-2022 the original author or authors.
@@ -15,7 +15,12 @@ All of them were rewritten in Kotlin and changed.
    https://github.com/kodapan/osm-common
    Used in: IsAndroid.kt
 
-3. GraphHopper: MMapDataAccess.cleanMappedByteBuffer
+3. kotlinx-coroutines-nio 0.26.1: Nio.kt
+   Copyright 2016-2018 JetBrains s.r.o.
+   https://github.com/Kotlin/kotlinx.coroutines/tree/0.26.1/integration/kotlinx-coroutines-nio
+   Used in: CoroutineAsynchronousChannel.kt
+
+4. GraphHopper: MMapDataAccess.cleanMappedByteBuffer
    Licensed to GraphHopper GmbH under one or more contributor license agreements.
    https://github.com/graphhopper/graphhopper/blob/d310f63/core/src/main/java/com/graphhopper/storage/MMapDataAccess.java
    Used in: BufferUtil.kt

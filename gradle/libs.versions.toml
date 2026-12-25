@@ -24,11 +24,10 @@ kotlinCoreLibraries = "2.2.21"
 # https://github.com/JetBrains/kotlin/releases
 # https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-gradle-plugin
 # WARN: Don't forget to update kotlin version badge in ../README.md
-# "What's new" pages do not list removed targets. Before claiming a bump keeps every target,
-# run `./gradlew help` at the new version: a target KGP dropped fails configuration with
-# NoSuchMethodError from fluxo-kmp-conf (watchosArm32 is gone in 2.5).
-# toolchain: hold on 2.4.x until the targets Kotlin 2.5 drops are removed here (ROADMAP.md "Build on Kotlin 2.5").
-kotlin = "2.4.21"
+# "What's new" pages do not list removed targets. Before claiming a bump keeps every target, compare the
+# target lists in `*.klib.api` before and after: a removed target named in a build script fails
+# configuration, but the target groups silently skip every deprecated one.
+kotlin = "2.5.0"
 
 # https://github.com/Kotlin/kotlinx.coroutines/releases
 # https://mvnrepository.com/artifact/org.jetbrains.kotlinx/kotlinx-coroutines-core

@@ -57,8 +57,8 @@ Central; its changes ship here.
 - **Artifact coordinate renamed** to `io.github.fluxo-kt:fluxo-io-rad` (was
   `fluxo-io` / `fluxo-io-jvm` / platform klibs in 0.1.0). Migrate the
   dependency coord; the old artifacts are no longer published.
-- Toolchain: built with Kotlin 2.4.21 at language 2.2, AGP 9, JVM target 8 (as in 0.1.0),
-  Android minSdk 21. Consumers need Kotlin 2.1+ on the JVM and Kotlin 2.4+ on
+- Toolchain: built with Kotlin 2.5.0 at language 2.2, AGP 9, JVM target 8 (as in 0.1.0),
+  Android minSdk 21. Consumers need Kotlin 2.1+ on the JVM and Kotlin 2.5+ on
   Native/JS/Wasm (a klib is readable only by its compiler's minor or newer).
 - Android: the ProGuard/R8 rule shipped with the library keeps only the names of volatile fields, so
   shrunk apps can rename its classes.
@@ -69,6 +69,11 @@ Central; its changes ship here.
 - Implementing `RandomAccessData` outside this library now needs
   `@OptIn(InternalFluxoIoApi::class)` (an error; it was a warning that could not
   be silenced), and implementations must provide `slice` and `share`.
+
+### Removed
+
+- The `macosX64`, `tvosX64`, `watchosX64` and `watchosArm32` targets, which Kotlin 2.5 no longer
+  builds. The Intel iOS simulator (`iosX64`) stays.
 
 ### Fixed
 

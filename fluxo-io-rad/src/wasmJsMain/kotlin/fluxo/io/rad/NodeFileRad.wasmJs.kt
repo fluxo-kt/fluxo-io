@@ -8,6 +8,8 @@ package fluxo.io.rad
 import kotlin.js.JsAny
 import kotlin.wasm.unsafe.Pointer
 import kotlin.wasm.unsafe.UnsafeWasmMemoryApi
+import kotlin.wasm.unsafe.WebAssembly
+import kotlin.wasm.unsafe.wasmMemory
 import kotlin.wasm.unsafe.withScopedMemoryAllocator
 
 /**
@@ -25,16 +27,22 @@ internal actual fun readSync(
 ): Int = withScopedMemoryAllocator { alloc ->
     val chunk = minOf(length, MAX_READ_CHUNK)
     val buf = alloc.allocate(chunk)
-    val n = nodeReadSync(fs, fd, buf.address.toInt(), chunk, position)
+    val n = nodeReadSync(fs, fd, wasmMemory, buf.address.toInt(), chunk, position)
     copyToArray(buf, bytes, offset, n)
     n
 }
 
-private fun nodeReadSync(fs: NodeFs, fd: Int, address: Int, length: Int, position: Double): Int =
-    js(
-        "fs.readSync(fd, new Uint8Array(wasmExports.memory.buffer, address, length), " +
-            "0, length, position)",
-    )
+// `memory.buffer` is read on every call: growing the memory detaches the previous buffer.
+private fun nodeReadSync(
+    fs: NodeFs,
+    fd: Int,
+    memory: WebAssembly.Memory,
+    address: Int,
+    length: Int,
+    position: Double,
+): Int = js(
+    "fs.readSync(fd, new Uint8Array(memory.buffer, address, length), 0, length, position)",
+)
 
 private fun copyToArray(buf: Pointer, bytes: ByteArray, offset: Int, n: Int) {
     for (i in 0 until n) {
@@ -62,7 +70,7 @@ internal actual fun readAsync(
         if (error == null && n > 0) {
             withScopedMemoryAllocator { alloc ->
                 val buf = alloc.allocate(n)
-                copyToMemory(buffer, buf.address.toInt(), n)
+                copyToMemory(buffer, wasmMemory, buf.address.toInt(), n)
                 copyToArray(buf, bytes, offset, n)
             }
         }
@@ -72,8 +80,8 @@ internal actual fun readAsync(
 
 private fun newUint8Array(length: Int): JsAny = js("new Uint8Array(length)")
 
-private fun copyToMemory(buffer: JsAny, address: Int, n: Int): Unit =
-    js("new Uint8Array(wasmExports.memory.buffer, address, n).set(buffer.subarray(0, n))")
+private fun copyToMemory(buffer: JsAny, memory: WebAssembly.Memory, address: Int, n: Int): Unit =
+    js("new Uint8Array(memory.buffer, address, n).set(buffer.subarray(0, n))")
 
 private fun nodeRead(
     fs: NodeFs,

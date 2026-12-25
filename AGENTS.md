@@ -332,7 +332,7 @@ Workflow / release / verification-metadata traps live in
   `kotlinLangVersion=2.2` (maintainer ruling: the library follows the newest
   compiler that still accepts this language version). Native/JS/Wasm consumers
   need at least the library compiler's minor version (a klib built by 2.4.20
-  fails on 2.3.21, works on 2.4.0; `scripts/consumer-check.sh` proves it). JVM
+  fails on 2.3.21, works on 2.4.0, so 0.2.0 needs 2.5; `scripts/consumer-check.sh` proves it). JVM
   consumers need only one minor below the language version (2.1.21 compiles and
   runs against language 2.2).
   Detekt supports at most Kotlin language 2.1, so fluxo-kmp-conf clamps

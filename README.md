@@ -162,7 +162,7 @@ keep the license text. You can still show the code to an AI service for your own
 A few parts adapted from Apache-2.0 projects keep that license; [NOTICE](NOTICE) lists them.
 
 
-[badge-kotlin]: http://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoWidth=10&logoColor=7F52FF&labelColor=2B2B2B
+[badge-kotlin]: http://img.shields.io/badge/Kotlin-2.5.0-7F52FF?logo=kotlin&logoWidth=10&logoColor=7F52FF&labelColor=2B2B2B
 [badge-kotlin-link]: https://github.com/JetBrains/kotlin/releases
 
 [badge-kmp]: http://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin&logoColor=7F52FF&labelColor=2B2B2B

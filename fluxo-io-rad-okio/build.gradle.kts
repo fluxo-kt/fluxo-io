@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.validation.ExperimentalBCVApi::class)
+
 // Published adapter: the core stays dependency-free, this module carries the okio dependency.
 // Okio publishes no Android Native variants, so this module has none either.
 // No Android target: Android consumers get the JVM variant, which needs no Android API.
@@ -29,8 +31,8 @@ fkcSetupMultiplatform(
         @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
         wasmWasi { target { nodejs() } }
         allDefaultTargets(android = false, js = false, wasm = false, wasmWasi = false)
-        // The default groups skip deprecated x64 Apple targets; published until the Kotlin 2.5 switch.
-        iosX64(); macosX64(); tvosX64(); watchosX64()
+        // The target groups skip every target Kotlin deprecates; name those still published.
+        iosX64()
     },
     kotlin = {
         common.main.dependencies {

@@ -13,17 +13,17 @@ One release uses the whole monthly Maven Central file budget, and the next two m
 task here comes before the tag.
 
 - [ ] **Tag and publish** (`RELEASING.md`), only when the maintainer says so. An app that needs 0.2.0 sooner uses an
-  internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 73 publications and 1,616 files with signatures and
-  checksums (44 MB), against a monthly threshold of about 1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
+  internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 61 publications and 1,328 files with signatures and
+  checksums, against a monthly threshold of about 1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
   - Maintainer decisions, with the count in hand: whether to spend one validation-only deployment
     (`automaticRelease = false`, dropped afterwards) to learn if Central accepts klib targets without their empty
-    `-javadoc.jar` (up to 288 files fewer, still over the threshold; kotlinx and Ktor ship them); whether to ask Sonatype for a higher limit; whether any fluxo-kt artifact
+    `-javadoc.jar` (212 files fewer, so the release would fit under the threshold; kotlinx and Ktor ship them); whether to ask Sonatype for a higher limit; whether any fluxo-kt artifact
     counts as commercial.
 
 ### Any time, blocking nothing
 
-- [ ] **Build on Kotlin 2.5.** It drops `watchosArm32`; drop that target and the deprecated x64 Apple targets (declared explicitly in each module) together, listed
-  under Removed. Native, JS and Wasm consumers then need Kotlin 2.5, so never build a release on a Beta.
+- [ ] **Run the Wasm-WASI tests on `wasmtime`.** Kotlin 2.5 deprecates `nodejs()` for that target and Kotlin 2.7
+  removes it; the test task must still reach a real `/tmp`.
 - [ ] **Move the Apple jobs to the `macos-26` runner** (`build.yml` and `release.yml`) before GitHub retires `macos-15`. Its default Xcode must be one the current
   Kotlin supports, and all four Apple shards must pass.
 - [ ] **Clear the remaining npm alerts** (`minimatch`, `glob`, `serialize-javascript` in `.kotlin-js-store/yarn.lock`)

@@ -67,6 +67,20 @@ fkcSetupMultiplatform(
             target {
                 nodejs()
                 binaries.executable()
+                // `wasmMemory`, the only way JS code reaches the linear memory since Kotlin 2.5, needs
+                // API 2.4. No consumer loses: reading this klib takes a newer compiler than that.
+                compilations.configureEach {
+                    compileTaskProvider.configure {
+                        compilerOptions {
+                            languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
+                            apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
+                            optIn.addAll(
+                                "kotlin.js.ExperimentalWasmJsInterop",
+                                "kotlin.wasm.ExperimentalWasmInterop",
+                            )
+                        }
+                    }
+                }
             }
         }
         // Declared here, not via allDefaultTargets: fkc adds wasmWasi only together with its
@@ -74,9 +88,9 @@ fkcSetupMultiplatform(
         @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
         wasmWasi { target { nodejs() } }
         allDefaultTargets(js = false, wasm = false, wasmWasi = false)
-        // The default groups skip deprecated x64 Apple targets; published until the Kotlin 2.5 switch.
-        iosX64(); macosX64(); tvosX64(); watchosX64()
-        androidNative()
+        // The target groups skip every target Kotlin deprecates; name those still published.
+        iosX64()
+        androidNativeArm32(); androidNativeArm64(); androidNativeX64(); androidNativeX86()
     },
     kotlin = {
         common.main.dependencies {

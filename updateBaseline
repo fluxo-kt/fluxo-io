@@ -59,6 +59,18 @@ echo "===================================="
 
 ./gradlew ${GRADLE_BASE_ARGS} --write-verification-metadata sha256,pgp --refresh-keys --export-keys kotlinUpgradeYarnLock ${BASELINE_TASKS} || EXIT_CODE=101
 
+# Gradle can list a key as ignored ("couldn't be downloaded") in the same file that trusts it. The reader applies
+# the ignore first and rejects every artifact signed with it, so drop that entry when the keyring holds the key;
+# the run below then verifies without writing. An ignored key that nothing trusts stays: its artifacts pass by checksum.
+METADATA=gradle/verification-metadata.xml
+for KEY_ID in $(sed -n 's/.*<ignored-key id="\([0-9A-F]*\)".*/\1/p' "${METADATA}"); do
+  if grep -qE "(trusted-key id|pgp value)=\"[0-9A-F]*${KEY_ID}\"" "${METADATA}" &&
+    grep -qE "^(pub|sub) +${KEY_ID}" gradle/verification-keyring.keys; then
+    echo "Dropping the ignored-key entry of ${KEY_ID}: the file trusts this key and the keyring holds it."
+    grep -v "<ignored-key id=\"${KEY_ID}\"" "${METADATA}" > "${METADATA}.tmp" && mv "${METADATA}.tmp" "${METADATA}"
+  fi
+done
+
 if [ ${EXIT_CODE} -eq 0 ]; then
   ./gradlew ${GRADLE_BASE_ARGS} kotlinUpgradeYarnLock ${COMMON_TASKS} || EXIT_CODE=102
 fi

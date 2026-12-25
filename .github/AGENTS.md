@@ -295,10 +295,11 @@ for a key whose full fingerprint has a `<trusted-key>` entry means an
 `<ignored-key>` for the same key. `./updateBaseline`'s writer can add both in
 one run (a keyserver lookup of the short id fails while the keyring holds the
 key); it then records no checksum, and the reader applies the ignore first
-and fails. Fix: delete the
-`<ignored-key>` whose id is the suffix of a trusted fingerprint present in
-`gradle/verification-keyring.keys`, then rerun `./updateBaseline`; never
-add a checksum by hand to paper over it.
+and fails. `./updateBaseline` drops such entries after its last write. One that
+still appears means an edit outside the script: delete the `<ignored-key>` whose id
+is the suffix of a `trusted-key` id or `pgp value` present in
+`gradle/verification-keyring.keys`, then prove it from an empty
+`GRADLE_USER_HOME` (above); never add a checksum by hand to paper over it.
 
 ### Trust-by-coordinate vs. checksum (general rule)
 

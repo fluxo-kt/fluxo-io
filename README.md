@@ -3,7 +3,7 @@
 ![Stability: Alpha](https://kotl.in/badges/alpha.svg)
 [![Kotlin Version][badge-kotlin]][badge-kotlin-link]
 [![Build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
-[![License](https://img.shields.io/badge/License-MITNC--1.1-blue)](LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 ![Kotlin Multiplatform][badge-kmp]
 ![JVM][badge-jvm] ![badge][badge-android] ![badge][badge-android-native]
@@ -154,7 +154,7 @@ For the versions available, see the [tags on this repository](../../tags).
 
 ### License
 
-[![License](https://img.shields.io/badge/License-MITNC--1.1-blue.svg)](LICENSE)
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
 
 Open source under [MITNC 1.1](LICENSE) (MIT + No Capture). Use, change, ship and sell it
 freely, unless you are an AI lab that section 2(a) of the license excludes. Copies of the library

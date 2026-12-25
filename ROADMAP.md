@@ -51,11 +51,10 @@ after 0.2.0 by the maintainer's decision: no app waits for it, since apps can ta
 `open()` keeps positional reads until a measurement on the target device beats them. Choose by what the source can do and
 promise first, then by speed. File size alone never decides.
 
-- [ ] **Build the unpublished `:benchmarks` module**: JMH through kotlinx-benchmark on the JVM, androidx.benchmark on
-  devices. Workloads: full read, transfer to a file, and random reads, with 8 KiB to 256 KiB buffers. Vary only the axes
-  that can change the decision: access pattern, read size, heap or direct destination, concurrency, cold or warm cache,
-  runtime and device. Record time to first result, throughput, p50/p99, allocations, copies, syscalls, retained memory,
-  and open and close cost.
+- [ ] **Measure with `:benchmarks` on real devices and add the axes it lacks.** It times a full read, a copy and random
+  reads by one thread over a warm cache, with 8 KB to 256 KB buffers. Add only the axes that can change the decision:
+  concurrency, a cold cache, smaller reads, open and close alone. Record time to first result, throughput, p50/p99,
+  allocations, copies, syscalls and retained memory. The [2021 results](benchmarks/results/README.md) are hints only.
 - [ ] **Compare automatic choices for `open()`**: a bounded heap copy for small files (early close included), whole-file
   and windowed mapping for stable backing. A failed mapping must fall back to positional reads. A successful truncation
   test alone does not prove that backing is stable. Keep using a descriptor or buffer the caller already holds.

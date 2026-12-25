@@ -1,0 +1,1628 @@
+Raw output, kept unedited except for the app's cache path. README.md explains the names and what the figures show.
+
+================================================================================
+readAllBytes: 2021.04.08 Windows 10, JRE 1.8, SSD drive, 2MB file
+================================================================================
+
+== RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 2.0 MB
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 810 tests; 10 iterations)
+No concurrency (1 thread)
+
+3 - 475.763 μs (4.10525 GB/sec) [SeekableByteChannel [readAllBytes]]
+2 - 689.347 μs (2.83330 GB/sec) [FileChannel [readAllBytes]]
+5 - 1017.217 μs (1.92007 GB/sec) [InputStreamFactory [readAllBytes]]
+4 - 1051.106 μs (1.85816 GB/sec) [RandomAccessFile [readAllBytes]]
+1 - 1071.771 μs (1.82233 GB/sec) [MappedByteBuffer [readAllBytes]]
+0 - 1436.081 μs (1.36004 GB/sec) [AsynchronousFileChannel [readAllBytes]]
+
+BUILD SUCCESSFUL in 1m 15s
+
+================================================================================
+readAllBytes: 2021.04.08 Windows 10, JRE 1.8, HDD drive, 2MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 2.0 MB
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 750 tests; 10 iterations)
+No concurrency (1 thread)
+
+3 - 499.373 μs (3.91115 GB/sec) [SeekableByteChannel [readAllBytes]]
+2 - 687.976 μs (2.83894 GB/sec) [FileChannel [readAllBytes]]
+5 - 1031.721 μs (1.89307 GB/sec) [InputStreamFactory [readAllBytes]]
+1 - 1069.071 μs (1.82694 GB/sec) [MappedByteBuffer [readAllBytes]]
+4 - 1084.589 μs (1.80080 GB/sec) [RandomAccessFile [readAllBytes]]
+0 - 1481.64 μs (1.31822 GB/sec) [AsynchronousFileChannel [readAllBytes]]
+
+BUILD SUCCESSFUL in 1m 13s
+
+================================================================================
+readAllBytes: 2021.04.08 Windows 10, JRE 1.8, SSD drive, 100MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 100.0 MB
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 120 tests; 10 iterations)
+No concurrency (1 thread)
+
+1 - 43.972 ms (2.22090 GB/sec) [FileChannel [readAllBytes]]
+2 - 44.231 ms (2.20787 GB/sec) [SeekableByteChannel [readAllBytes]]
+0 - 61.494 ms (1.58806 GB/sec) [MappedByteBuffer [readAllBytes]]
+4 - 72.504 ms (1.34692 GB/sec) [InputStreamFactory [readAllBytes]]
+3 - 72.936 ms (1.33893 GB/sec) [RandomAccessFile [readAllBytes]]
+
+BUILD SUCCESSFUL in 9m 38s
+
+================================================================================
+readAllBytes: 2021.04.08 Windows 10, JRE 1.8, HDD drive, 100MB file
+================================================================================
+
+== RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 100.0 MB
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 120 tests; 10 iterations)
+No concurrency (1 thread)
+
+1 - 43.967 ms (2.22113 GB/sec) [FileChannel [readAllBytes]]
+2 - 44.026 ms (2.21817 GB/sec) [SeekableByteChannel [readAllBytes]]
+0 - 62.008 ms (1.57489 GB/sec) [MappedByteBuffer [readAllBytes]]
+4 - 72.213 ms (1.35234 GB/sec) [InputStreamFactory [readAllBytes]]
+3 - 72.239 ms (1.35185 GB/sec) [RandomAccessFile [readAllBytes]]
+
+BUILD SUCCESSFUL in 9m 53s
+
+================================================================================
+readAllBytes: 2021.04.09 Redmi 3 Pro (Android API 21) internal memory, 7MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 30 tests; 6 iterations)
+No concurrency (1 thread)
+
+4 - 15.354 ms (0.44522 GB/sec) [ByteArray [readAllBytes]]
+2 - 16.74 ms (0.40835 GB/sec) [InputStreamFactory [readAllBytes]]
+3 - 18.573 ms (0.36806 GB/sec) [RandomAccessFile [readAllBytes]]
+0 - 20.145 ms (0.33934 GB/sec) [FileChannel [readAllBytes]]
+1 - 24.126 ms (0.28334 GB/sec) [MappedByteBuffer [readAllBytes]]
+
+Testing time: 26.015 seconds
+
+================================================================================
+readAllBytes: 2021.04.09 Redmi 3 Pro (Android API 21) external (Flash Drive) memory, 7MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 4 tests; 1 iterations)
+No concurrency (1 thread)
+
+0 - 12.862 ms (0.53146 GB/sec) [ByteArray [readAllBytes]]
+3 - 55.66 ms (0.12282 GB/sec) [InputStreamFactory [readAllBytes]]
+4 - 55.771 ms (0.12257 GB/sec) [RandomAccessFile [readAllBytes]]
+1 - 58.587 ms (0.11668 GB/sec) [MappedByteBuffer [readAllBytes]]
+2 - 60.611 ms (0.11278 GB/sec) [FileChannel [readAllBytes]]
+
+Testing time: 2.665 seconds
+
+================================================================================
+readAllBytes: 2021.04.09 Redmi 3 Pro (Android API 21) internal memory, 30MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 30.0 MB
+Directory: <app cache>
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 10 tests; 6 iterations)
+No concurrency (1 thread)
+
+3 - 64.509 ms (0.45415 GB/sec) [RandomAccessFile [readAllBytes]]
+4 - 68.587 ms (0.42715 GB/sec) [ByteArray [readAllBytes]]
+2 - 72.276 ms (0.40535 GB/sec) [InputStreamFactory [readAllBytes]]
+0 - 84.73 ms (0.34577 GB/sec) [FileChannel [readAllBytes]]
+1 - 100.781 ms (0.29070 GB/sec) [MappedByteBuffer [readAllBytes]]
+
+Testing time: 37.256 seconds
+
+================================================================================
+readAllBytes: 2021.04.09 Redmi 3 Pro (Android API 21) external (Flash Drive) memory, 30MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 30.0 MB
+Directory: <app cache>
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+0 - 52.655 ms (0.55640 GB/sec) [ByteArray [readAllBytes]]
+3 - 228.032 ms (0.12848 GB/sec) [InputStreamFactory [readAllBytes]]
+2 - 229.285 ms (0.12778 GB/sec) [FileChannel [readAllBytes]]
+4 - 231.431 ms (0.12659 GB/sec) [RandomAccessFile [readAllBytes]]
+1 - 246.762 ms (0.11873 GB/sec) [MappedByteBuffer [readAllBytes]]
+
+Testing time: 6.902 seconds
+
+================================================================================
+readAllBytes: 2021.04.09 Xiaomi POCO X3 (Android API 29) internal memory, 7MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 20 tests; 6 iterations)
+No concurrency (1 thread)
+
+6 - 5.831 ms (1.17234 GB/sec) [ByteArray [readAllBytes]]
+4 - 7.716 ms (0.88594 GB/sec) [InputStreamFactory [readAllBytes]]
+5 - 7.995 ms (0.85500 GB/sec) [RandomAccessFile [readAllBytes]]
+3 - 8.031 ms (0.85115 GB/sec) [MappedByteBuffer [readAllBytes]]
+2 - 13.826 ms (0.49444 GB/sec) [FileChannel [readAllBytes]]
+1 - 14.323 ms (0.47726 GB/sec) [SeekableByteChannel [readAllBytes]]
+0 - 20.762 ms (0.32925 GB/sec) [AsynchronousFileChannel [readAllBytes]]
+
+Testing time: 13.51 seconds
+
+================================================================================
+readAllBytes: 2021.04.09 Xiaomi POCO X3 (Android API 29) external (Flash Drive) memory, 7MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 10 tests; 1 iterations)
+No concurrency (1 thread)
+
+0 - 4.268 ms (1.60156 GB/sec) [ByteArray [readAllBytes]]
+3 - 5.841 ms (1.17037 GB/sec) [InputStreamFactory [readAllBytes]]
+4 - 6.444 ms (1.06088 GB/sec) [RandomAccessFile [readAllBytes]]
+1 - 7.072 ms (0.96659 GB/sec) [MappedByteBuffer [readAllBytes]]
+2 - 8.562 ms (0.79836 GB/sec) [FileChannel [readAllBytes]]
+
+Testing time: 0.766 seconds
+
+================================================================================
+readAllBytes: 2021.04.09 Xiaomi POCO X3 (Android API 29) internal memory, 100MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 100.0 MB
+Directory: <app cache>
+Warm-up (100 iterations)
+Main measurements (5 seconds target; 10 tests; 6 iterations)
+No concurrency (1 thread)
+
+5 - 66.076 ms (1.47794 GB/sec) [ByteArray [readAllBytes]]
+4 - 68.821 ms (1.41898 GB/sec) [RandomAccessFile [readAllBytes]]
+2 - 74.323 ms (1.31395 GB/sec) [MappedByteBuffer [readAllBytes]]
+3 - 81.294 ms (1.20128 GB/sec) [InputStreamFactory [readAllBytes]]
+1 - 100.922 ms (0.96764 GB/sec) [FileChannel [readAllBytes]]
+0 - 127.068 ms (0.76853 GB/sec) [SeekableByteChannel [readAllBytes]]
+
+Testing time: 48.543 seconds
+
+================================================================================
+readAllBytes: 2021.04.09 Xiaomi POCO X3 (Android API 29) external (Flash Drive) memory, 100MB file
+================================================================================
+
+ == RandomAccessData.readAllBytes IO benchmark ==
+
+Temp data written: 100.0 MB
+Directory: <app cache>
+Warm-up (100 iterations)
+Main measurements (60 seconds target; 10 tests; 1 iterations)
+No concurrency (1 thread)
+
+0 - 59.195 ms (1.64975 GB/sec) [ByteArray [readAllBytes]]
+3 - 64.346 ms (1.51768 GB/sec) [InputStreamFactory [readAllBytes]]
+4 - 64.59 ms (1.51194 GB/sec) [RandomAccessFile [readAllBytes]]
+1 - 92.165 ms (1.05958 GB/sec) [MappedByteBuffer [readAllBytes]]
+2 - 155.474 ms (0.62812 GB/sec) [FileChannel [readAllBytes]]
+
+Testing time: 10.341 seconds
+
+================================================================================
+transferTo: 2021.04.09 Windows 10, JRE 1.8, SSD drive, 100MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 100.0 MB
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+59.679 ms (1.63635 GB/sec) [SeekableByteChannel: transferToChannel, buf: 131072, direct: true]
+65.22 ms (1.49734 GB/sec) [SeekableByteChannel: transferToChannel, buf: 131072, direct: false]
+67.927 ms (1.43766 GB/sec) [SeekableByteChannel: transferToChannel, buf: 262144, direct: true]
+67.954 ms (1.43709 GB/sec) [SeekableByteChannel: transferToStream, buf: 131072]
+68.191 ms (1.43209 GB/sec) [SeekableByteChannel: transferToChannel, buf: 65536, direct: true]
+77.603 ms (1.25840 GB/sec) [SeekableByteChannel: transferToStream, buf: 65536]
+79.873 ms (1.22265 GB/sec) [SeekableByteChannel: transferToChannel, buf: 65536, direct: false]
+80.485 ms (1.21335 GB/sec) [SeekableByteChannel: transferToStream, buf: 262144]
+83.703 ms (1.16669 GB/sec) [SeekableByteChannel: transferToChannel, buf: 262144, direct: false]
+88.804 ms (1.09968 GB/sec) [SeekableByteChannel: transferToChannel, buf: 32768, direct: false]
+99.381 ms (0.98264 GB/sec) [SeekableByteChannel: transferToStream, buf: 32768]
+101.476 ms (0.96236 GB/sec) [SeekableByteChannel: transferToChannel, buf: 32768, direct: true]
+131.135 ms (0.74470 GB/sec) [SeekableByteChannel: transferToStream, buf: 16384]
+135.858 ms (0.71881 GB/sec) [SeekableByteChannel: transferToChannel, buf: 16384, direct: false]
+157.461 ms (0.62019 GB/sec) [SeekableByteChannel: transferToChannel, buf: 16384, direct: true]
+191.618 ms (0.50964 GB/sec) [SeekableByteChannel: transferToChannel, buf: 8192, direct: false]
+194.128 ms (0.50305 GB/sec) [SeekableByteChannel: transferToChannel, buf: 8192, direct: true]
+217.592 ms (0.44880 GB/sec) [SeekableByteChannel: transferToStream, buf: 8192]
+
+63.317 ms (1.54235 GB/sec) [FileChannel: transferToChannel]
+69.251 ms (1.41018 GB/sec) [FileChannel: transferToStream, buf: 131072]
+78.134 ms (1.24986 GB/sec) [FileChannel: transferToStream, buf: 262144]
+95.864 ms (1.01869 GB/sec) [FileChannel: transferToStream, buf: 65536]
+104.525 ms (0.93429 GB/sec) [FileChannel: transferToStream, buf: 32768]
+138.008 ms (0.70761 GB/sec) [FileChannel: transferToStream, buf: 16384]
+225.428 ms (0.43320 GB/sec) [FileChannel: transferToStream, buf: 8192]
+
+68.361 ms (1.42854 GB/sec) [InputStreamFactory: transferToStream, buf: 131072]
+77.796 ms (1.25529 GB/sec) [InputStreamFactory: transferToStream, buf: 65536]
+78.583 ms (1.24272 GB/sec) [InputStreamFactory: transferToChannel, buf: 131072, direct: true]
+81.834 ms (1.19335 GB/sec) [InputStreamFactory: transferToChannel, buf: 65536, direct: true]
+81.951 ms (1.19164 GB/sec) [InputStreamFactory: transferToStream, buf: 262144]
+83.925 ms (1.16361 GB/sec) [InputStreamFactory: transferToChannel, buf: 131072, direct: false]
+87.534 ms (1.11563 GB/sec) [InputStreamFactory: transferToChannel, buf: 32768, direct: false]
+89.254 ms (1.09414 GB/sec) [InputStreamFactory: transferToChannel, buf: 262144, direct: true]
+93.527 ms (1.04415 GB/sec) [InputStreamFactory: transferToStream, buf: 32768]
+96.919 ms (1.00761 GB/sec) [InputStreamFactory: transferToChannel, buf: 32768, direct: true]
+99.817 ms (0.97835 GB/sec) [InputStreamFactory: transferToChannel, buf: 65536, direct: false]
+104.303 ms (0.93627 GB/sec) [InputStreamFactory: transferToChannel, buf: 262144, direct: false]
+104.433 ms (0.93511 GB/sec) [InputStreamFactory: transferToChannel, buf: 16384, direct: false]
+128.47 ms (0.76015 GB/sec) [InputStreamFactory: transferToChannel, buf: 16384, direct: true]
+138.759 ms (0.70379 GB/sec) [InputStreamFactory: transferToStream, buf: 16384]
+164.008 ms (0.59544 GB/sec) [InputStreamFactory: transferToChannel, buf: 8192, direct: false]
+170.911 ms (0.57139 GB/sec) [InputStreamFactory: transferToChannel, buf: 8192, direct: true]
+176.304 ms (0.55391 GB/sec) [InputStreamFactory: transferToStream, buf: 8192]
+
+70.421 ms (1.38675 GB/sec) [RandomAccessFile: transferToChannel, buf: 262144, direct: false]
+71.39 ms (1.36793 GB/sec) [RandomAccessFile: transferToStream, buf: 131072]
+73.399 ms (1.33048 GB/sec) [RandomAccessFile: transferToChannel, buf: 131072, direct: false]
+80.221 ms (1.21734 GB/sec) [RandomAccessFile: transferToChannel, buf: 262144, direct: true]
+82.81 ms (1.17927 GB/sec) [RandomAccessFile: transferToChannel, buf: 131072, direct: true]
+83.968 ms (1.16302 GB/sec) [RandomAccessFile: transferToChannel, buf: 65536, direct: false]
+87.866 ms (1.11143 GB/sec) [RandomAccessFile: transferToStream, buf: 262144]
+94.83 ms (1.02981 GB/sec) [RandomAccessFile: transferToChannel, buf: 65536, direct: true]
+96.482 ms (1.01217 GB/sec) [RandomAccessFile: transferToStream, buf: 65536]
+103.459 ms (0.94391 GB/sec) [RandomAccessFile: transferToChannel, buf: 32768, direct: false]
+126.26 ms (0.77345 GB/sec) [RandomAccessFile: transferToChannel, buf: 32768, direct: true]
+129.392 ms (0.75473 GB/sec) [RandomAccessFile: transferToStream, buf: 32768]
+138.199 ms (0.70663 GB/sec) [RandomAccessFile: transferToStream, buf: 16384]
+139.544 ms (0.69982 GB/sec) [RandomAccessFile: transferToChannel, buf: 16384, direct: false]
+151.7 ms (0.64375 GB/sec) [RandomAccessFile: transferToChannel, buf: 16384, direct: true]
+196.888 ms (0.49600 GB/sec) [RandomAccessFile: transferToChannel, buf: 8192, direct: false]
+230.683 ms (0.42334 GB/sec) [RandomAccessFile: transferToChannel, buf: 8192, direct: true]
+291.273 ms (0.33527 GB/sec) [RandomAccessFile: transferToStream, buf: 8192]
+
+93.145 ms (1.04844 GB/sec) [MappedByteBuffer: transferToStream, buf: 65536]
+101.454 ms (0.96257 GB/sec) [MappedByteBuffer: transferToStream, buf: 262144]
+109.378 ms (0.89283 GB/sec) [MappedByteBuffer: transferToStream, buf: 32768]
+114.898 ms (0.84994 GB/sec) [MappedByteBuffer: transferToStream, buf: 16384]
+127.771 ms (0.76431 GB/sec) [MappedByteBuffer: transferToStream, buf: 131072]
+191.226 ms (0.51068 GB/sec) [MappedByteBuffer: transferToStream, buf: 8192]
+291.599 ms (0.33490 GB/sec) [MappedByteBuffer: transferToChannel]
+
+270.349 ms (0.36122 GB/sec) [ByteArray: transferToChannel]
+315.829 ms (0.30921 GB/sec) [ByteArray: transferToStream]
+
+Testing time: 127.534 seconds
+
+================================================================================
+transferTo: 2021.04.09 Windows 10, JRE 1.8, SSD drive, 10MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 10.0 MB
+Directory: C:\Windows\Temp
+Warm-up (3 iterations)
+Main measurements (15 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+4.172 ms (2.34062 GB/sec) [ByteArray: transferTo Channel]
+7.876 ms (1.24000 GB/sec) [ByteArray: transferTo Stream]
+
+5.146 ms (1.89766 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: true]
+5.458 ms (1.78926 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: true]
+5.606 ms (1.74198 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: true]
+6.107 ms (1.59917 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: false]
+6.301 ms (1.54976 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: false]
+6.382 ms (1.53020 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: false]
+6.629 ms (1.47307 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 131072]
+6.729 ms (1.45131 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: true]
+7.056 ms (1.38400 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 65536]
+7.081 ms (1.37916 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 262144]
+7.448 ms (1.31123 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: false]
+8.262 ms (1.18197 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 32768]
+9.225 ms (1.05858 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: true]
+9.615 ms (1.01567 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: false]
+10.408 ms (0.93826 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 16384]
+13.748 ms (0.71035 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: true]
+13.887 ms (0.70322 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: false]
+14.348 ms (0.68065 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 8192]
+
+5.833 ms (1.67417 GB/sec) [MappedByteBuffer: transferTo Channel]
+8.624 ms (1.13238 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+8.99 ms (1.08625 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+9.098 ms (1.07334 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+9.985 ms (0.97803 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+10.889 ms (0.89685 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+13.604 ms (0.71786 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+
+5.993 ms (1.62949 GB/sec) [FileChannel: transferTo Channel]
+6.774 ms (1.44157 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+7.12 ms (1.37161 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+7.372 ms (1.32462 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+11.485 ms (0.85031 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+11.575 ms (0.84365 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+17.459 ms (0.55935 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+
+6.303 ms (1.54933 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+6.333 ms (1.54197 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+6.768 ms (1.44298 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+6.904 ms (1.41459 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+6.93 ms (1.40916 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+7.35 ms (1.32867 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+7.538 ms (1.29548 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+7.563 ms (1.29118 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+7.597 ms (1.28549 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+7.759 ms (1.25867 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+7.956 ms (1.22739 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+8.586 ms (1.13743 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+10.01 ms (0.97561 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+10.295 ms (0.94859 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+10.452 ms (0.93434 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+13.605 ms (0.71779 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+13.921 ms (0.70149 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+14.122 ms (0.69152 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+
+6.369 ms (1.53341 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+6.446 ms (1.51506 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+6.649 ms (1.46882 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+7.215 ms (1.35347 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+7.576 ms (1.28905 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+7.71 ms (1.26664 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+7.733 ms (1.26280 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+7.97 ms (1.22531 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+8.223 ms (1.18754 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+8.834 ms (1.10541 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+9.343 ms (1.04523 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+9.505 ms (1.02739 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+12.123 ms (0.80556 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+12.351 ms (0.79065 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+12.599 ms (0.77511 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+18.163 ms (0.53766 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+18.563 ms (0.52608 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+18.594 ms (0.52519 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+
+Testing time: 6.174 seconds
+
+================================================================================
+transferTo: 2021.04.09 Windows 10, JRE 1.8, HDD drive, 10MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 10.0 MB
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+221.15 ms (0.04416 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+259.842 ms (0.03758 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+268.904 ms (0.03632 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+313.065 ms (0.03119 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+314.487 ms (0.03105 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+341.734 ms (0.02858 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+353.306 ms (0.02764 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+378.442 ms (0.02580 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+385.674 ms (0.02532 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+430.389 ms (0.02269 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+442.611 ms (0.02206 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+475.667 ms (0.02053 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+483.272 ms (0.02021 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+545.676 ms (0.01790 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+565.022 ms (0.01728 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+580.194 ms (0.01683 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+593.281 ms (0.01646 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+624.882 ms (0.01563 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+
+233.953 ms (0.04174 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+243.164 ms (0.04016 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+268.414 ms (0.03638 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+290.874 ms (0.03357 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+296.478 ms (0.03294 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+310.304 ms (0.03147 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+354.109 ms (0.02758 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+364.693 ms (0.02678 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+369.589 ms (0.02642 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+407.478 ms (0.02397 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+408.619 ms (0.02390 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+410.498 ms (0.02379 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+417.192 ms (0.02341 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+464.795 ms (0.02101 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+469.934 ms (0.02078 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+470.481 ms (0.02076 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+515.42 ms (0.01895 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+565.709 ms (0.01726 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+
+238.37 ms (0.04097 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: false]
+243.76 ms (0.04006 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 32768]
+276.236 ms (0.03535 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: false]
+282.182 ms (0.03461 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: true]
+305.879 ms (0.03193 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: true]
+311.021 ms (0.03140 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: false]
+312.772 ms (0.03122 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: true]
+328.316 ms (0.02974 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: false]
+370.51 ms (0.02636 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 262144]
+371.578 ms (0.02628 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 8192]
+377.904 ms (0.02584 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: true]
+404.206 ms (0.02416 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 16384]
+462.148 ms (0.02113 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: true]
+483.325 ms (0.02021 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: false]
+509.245 ms (0.01918 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: false]
+520.811 ms (0.01875 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: true]
+549.734 ms (0.01776 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 131072]
+789.159 ms (0.01237 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 65536]
+
+250.554 ms (0.03898 GB/sec) [FileChannel: transferTo Channel]
+269.73 ms (0.03621 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+273.906 ms (0.03565 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+297.221 ms (0.03286 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+306.661 ms (0.03184 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+320.435 ms (0.03048 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+331.823 ms (0.02943 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+
+253.157 ms (0.03858 GB/sec) [ByteArray: transferTo Channel]
+312.007 ms (0.03130 GB/sec) [ByteArray: transferTo Stream]
+
+266.599 ms (0.03663 GB/sec) [MappedByteBuffer: transferTo Channel]
+283.586 ms (0.03444 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+301.323 ms (0.03241 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+332.231 ms (0.02939 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+369.878 ms (0.02640 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+448.022 ms (0.02180 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+653.998 ms (0.01493 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+
+Testing time: 298.309 seconds
+
+================================================================================
+transferTo: 2021.04.09 Redmi 3 Pro (Android API 21) internal memory, 7MB file
+================================================================================
+
+ == RandomAccessData.transferToChannel IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 10 tests; 6 iterations)
+No concurrency (1 thread)
+
+0 - 39.563 ms (0.17279 GB/sec) [FileChannel [transferToChannel]]
+1 - 39.831 ms (0.17163 GB/sec) [MappedByteBuffer [transferToChannel]]
+4 - 58.462 ms (0.11693 GB/sec) [ByteArray [transferToChannel]]
+2 - 81.145 ms (0.08424 GB/sec) [InputStreamFactory [transferToChannel]]
+3 - 81.406 ms (0.08397 GB/sec) [RandomAccessFile [transferToChannel]]
+
+Testing time: 27.197 seconds
+
+================================================================================
+transferTo: 2021.04.09 Redmi 3 Pro (Android API 21) external (Flash Drive) memory, 7MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+79.513 ms (0.08597 GB/sec) [ByteArray: transferTo Channel]
+80.179 ms (0.08526 GB/sec) [ByteArray: transferTo Stream]
+
+122.576 ms (0.05577 GB/sec) [FileChannel: transferTo Channel]
+143.473 ms (0.04765 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+148.972 ms (0.04589 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+163.987 ms (0.04169 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+208.838 ms (0.03273 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+261.208 ms (0.02617 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+428.314 ms (0.01596 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+
+123.505 ms (0.05535 GB/sec) [MappedByteBuffer: transferTo Channel]
+149.949 ms (0.04559 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+149.996 ms (0.04557 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+166.39 ms (0.04108 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+200.283 ms (0.03413 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+276.767 ms (0.02470 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+386.958 ms (0.01767 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+
+143.831 ms (0.04753 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+144.352 ms (0.04736 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+144.708 ms (0.04724 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+148.864 ms (0.04592 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+153.49 ms (0.04454 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+158.34 ms (0.04317 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+170.164 ms (0.04017 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+170.772 ms (0.04003 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+178.094 ms (0.03838 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+196.873 ms (0.03472 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+202.451 ms (0.03377 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+218.264 ms (0.03132 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+281.049 ms (0.02432 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+293.52 ms (0.02329 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+306.291 ms (0.02232 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+397.787 ms (0.01718 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+413.041 ms (0.01655 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+429.201 ms (0.01593 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+
+146.674 ms (0.04661 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+149.081 ms (0.04585 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+150.626 ms (0.04538 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+153.588 ms (0.04451 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+155.484 ms (0.04397 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+158.206 ms (0.04321 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+169.105 ms (0.04042 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+179.778 ms (0.03802 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+180.747 ms (0.03782 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+196.214 ms (0.03484 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+208.371 ms (0.03281 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+218.589 ms (0.03127 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+276.853 ms (0.02469 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+297.356 ms (0.02299 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+298.627 ms (0.02289 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+395.282 ms (0.01729 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+424.239 ms (0.01611 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+438.261 ms (0.01560 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+
+Testing time: 110.082 seconds
+
+================================================================================
+transferTo: 2021.04.09 Redmi 3 Pro (Android API 21) internal memory, 100MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 100.0 MB
+Directory: <app cache>
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+776.826 ms (0.12571 GB/sec) [ByteArray: transferTo Channel]
+907.109 ms (0.10766 GB/sec) [ByteArray: transferTo Stream]
+
+816.235 ms (0.11964 GB/sec) [FileChannel: transferTo Channel]
+929.032 ms (0.10512 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+966.272 ms (0.10106 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+1143.222 ms (0.08542 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+1166.281 ms (0.08373 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+1385.028 ms (0.07051 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+1534.956 ms (0.06362 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+
+839.498 ms (0.11633 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+1019.072 ms (0.09583 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+1021.844 ms (0.09557 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+1046.696 ms (0.09330 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+1101.528 ms (0.08866 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+1106.685 ms (0.08824 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+1165.016 ms (0.08382 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+1194.777 ms (0.08174 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+1215.639 ms (0.08033 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+1242.231 ms (0.07861 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+1287.062 ms (0.07588 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+1303.702 ms (0.07491 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+1342.243 ms (0.07276 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+1414.837 ms (0.06902 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+1455.324 ms (0.06710 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+1524.861 ms (0.06404 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+1581.568 ms (0.06175 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+1609.912 ms (0.06066 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+
+896.936 ms (0.10888 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+959.28 ms (0.10180 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+1014.693 ms (0.09624 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+1037.048 ms (0.09417 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+1037.208 ms (0.09415 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+1044.836 ms (0.09347 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+1092.51 ms (0.08939 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+1126.101 ms (0.08672 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+1223.664 ms (0.07981 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+1337.429 ms (0.07302 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+1354.748 ms (0.07208 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+1367.859 ms (0.07139 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+1375.694 ms (0.07099 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+1479.336 ms (0.06601 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+1486.075 ms (0.06571 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+1518.432 ms (0.06431 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+1648.085 ms (0.05925 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+1699.622 ms (0.05746 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+
+918.254 ms (0.10635 GB/sec) [MappedByteBuffer: transferTo Channel]
+949.115 ms (0.10289 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+995.74 ms (0.09807 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+1180.41 ms (0.08273 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+1244.397 ms (0.07848 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+1354.92 ms (0.07208 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+1495.329 ms (0.06531 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+
+Testing time: 718.243 seconds
+
+================================================================================
+transferTo: 2021.04.09 Redmi 3 Pro (Android API 21) external (Flash Drive) memory, 100MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 100.0 MB
+Directory: <app cache>
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+1400.237 ms (0.06974 GB/sec) [ByteArray: transferTo Channel]
+1551.988 ms (0.06292 GB/sec) [ByteArray: transferTo Stream]
+
+1908.883 ms (0.05116 GB/sec) [MappedByteBuffer: transferTo Channel]
+2448.221 ms (0.03989 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+2556.446 ms (0.03820 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+2639.22 ms (0.03700 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+3339.726 ms (0.02924 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+4170.726 ms (0.02341 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+5624.588 ms (0.01736 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+
+1951.337 ms (0.05005 GB/sec) [FileChannel: transferTo Channel]
+2474.462 ms (0.03947 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+2513.103 ms (0.03886 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+2794.034 ms (0.03495 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+3283.839 ms (0.02974 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+4240.143 ms (0.02303 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+6054.211 ms (0.01613 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+
+2201.502 ms (0.04436 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+2489.976 ms (0.03922 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+2650.077 ms (0.03685 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+2681.561 ms (0.03642 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+2716.456 ms (0.03595 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+2743.049 ms (0.03560 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+2804.385 ms (0.03482 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+2808.302 ms (0.03477 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+2988.291 ms (0.03268 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+3152.445 ms (0.03098 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+3460.345 ms (0.02822 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+3477.262 ms (0.02808 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+4381.54 ms (0.02229 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+4391.464 ms (0.02224 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+4566.116 ms (0.02139 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+6325.414 ms (0.01544 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+6345.652 ms (0.01539 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+6368.28 ms (0.01533 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+
+2220.227 ms (0.04398 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+2313.242 ms (0.04222 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+2473.392 ms (0.03948 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+2605.225 ms (0.03748 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+2607.195 ms (0.03746 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+2729.194 ms (0.03578 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+2764.69 ms (0.03532 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+2943.949 ms (0.03317 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+3025.131 ms (0.03228 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+3376.423 ms (0.02892 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+3460.343 ms (0.02822 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+3688.77 ms (0.02647 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+4014.638 ms (0.02433 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+4609.302 ms (0.02119 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+4648.914 ms (0.02101 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+6085.854 ms (0.01605 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+6401.49 ms (0.01526 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+6454.731 ms (0.01513 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+
+Testing time: 1801.612 seconds
+
+================================================================================
+transferTo: 2021.04.09 Xiaomi POCO X3 (Android API 29) internal memory, 7MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+5.141 ms (1.32956 GB/sec) [ByteArray: transferTo Stream]
+6.566 ms (1.04118 GB/sec) [ByteArray: transferTo Channel]
+
+6.272 ms (1.08985 GB/sec) [FileChannel: transferTo Channel]
+10.022 ms (0.68208 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+10.514 ms (0.65019 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+13.154 ms (0.51970 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+14.587 ms (0.46864 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+16.012 ms (0.42693 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+33.518 ms (0.20395 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+
+6.945 ms (0.98429 GB/sec) [MappedByteBuffer: transferTo Channel]
+7.184 ms (0.95154 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+9.646 ms (0.70865 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+9.963 ms (0.68610 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+12.908 ms (0.52959 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+13.204 ms (0.51773 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+18.83 ms (0.36304 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+
+7.507 ms (0.91062 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+8.843 ms (0.77304 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+9.802 ms (0.69737 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+10.058 ms (0.67968 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+10.407 ms (0.65688 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+10.852 ms (0.62993 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+12.24 ms (0.55849 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+12.543 ms (0.54502 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+12.923 ms (0.52898 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+13.061 ms (0.52337 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+13.701 ms (0.49894 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+13.829 ms (0.49433 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+17.104 ms (0.39966 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+18.397 ms (0.37158 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+18.653 ms (0.36648 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+28.761 ms (0.23768 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+28.977 ms (0.23591 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+39.287 ms (0.17400 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+
+8.357 ms (0.81800 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+8.799 ms (0.77691 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+9.38 ms (0.72879 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+10.174 ms (0.67188 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+10.516 ms (0.65006 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+11.217 ms (0.60941 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+12.939 ms (0.52831 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+12.969 ms (0.52709 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+13.679 ms (0.49974 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+14.055 ms (0.48639 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+19.617 ms (0.34847 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+20.682 ms (0.33052 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+21.234 ms (0.32193 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+21.345 ms (0.32026 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+22.973 ms (0.29756 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+24.651 ms (0.27731 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+29.893 ms (0.22868 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+43.03 ms (0.15886 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+
+8.512 ms (0.80312 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: false]
+8.814 ms (0.77554 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 131072]
+9.001 ms (0.75950 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: false]
+9.086 ms (0.75240 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 65536]
+9.447 ms (0.72362 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: false]
+10.814 ms (0.63215 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 32768]
+11.121 ms (0.61470 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: false]
+12.361 ms (0.55301 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: true]
+13.293 ms (0.51424 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: true]
+14.717 ms (0.46450 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: false]
+15.04 ms (0.45452 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: false]
+15.398 ms (0.44394 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: true]
+15.481 ms (0.44156 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: true]
+15.863 ms (0.43094 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: true]
+15.907 ms (0.42975 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 262144]
+22.123 ms (0.30900 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 16384]
+24.998 ms (0.27346 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 8192]
+25.679 ms (0.26621 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: true]
+
+23.991 ms (0.28494 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 131072, direct: true]
+25.176 ms (0.27153 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 262144, direct: true]
+25.473 ms (0.26836 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 262144]
+31.475 ms (0.21719 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 262144, direct: false]
+33.898 ms (0.20166 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 65536, direct: true]
+34.2 ms (0.19988 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 65536]
+37.867 ms (0.18052 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 131072]
+40.161 ms (0.17021 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 65536, direct: false]
+44.01 ms (0.15533 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 131072, direct: false]
+49.293 ms (0.13868 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 32768, direct: false]
+57.817 ms (0.11823 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 32768]
+60.887 ms (0.11227 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 32768, direct: true]
+83.707 ms (0.08166 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 16384, direct: true]
+144.631 ms (0.04726 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 16384]
+146.469 ms (0.04667 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 16384, direct: false]
+160.889 ms (0.04249 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 8192, direct: true]
+209.406 ms (0.03264 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 8192, direct: false]
+277.981 ms (0.02459 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 8192]
+
+Testing time: 20.751 seconds
+
+================================================================================
+transferTo: 2021.04.09 Xiaomi POCO X3 (Android API 29) external (Flash Drive) memory, 7MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+5.204 ms (1.31363 GB/sec) [ByteArray: transferTo Stream]
+6.718 ms (1.01757 GB/sec) [ByteArray: transferTo Channel]
+
+7.647 ms (0.89389 GB/sec) [MappedByteBuffer: transferTo Channel]
+9.034 ms (0.75670 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+10.496 ms (0.65127 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+10.816 ms (0.63204 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+11.066 ms (0.61775 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+15.101 ms (0.45267 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+20.604 ms (0.33178 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+
+7.747 ms (0.88236 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+7.803 ms (0.87603 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+8.519 ms (0.80242 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+9.027 ms (0.75731 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+9.63 ms (0.70984 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+9.737 ms (0.70205 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+10.547 ms (0.64816 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+10.616 ms (0.64395 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+11.005 ms (0.62115 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+11.049 ms (0.61868 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+11.084 ms (0.61673 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+14.756 ms (0.46328 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+16.087 ms (0.42493 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+17.308 ms (0.39495 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+17.888 ms (0.38215 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+18.12 ms (0.37725 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+18.453 ms (0.37044 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+20.723 ms (0.32987 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+
+7.841 ms (0.87179 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+8.467 ms (0.80741 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+9.092 ms (0.75189 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+9.492 ms (0.72015 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+9.563 ms (0.71487 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+10.11 ms (0.67619 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+10.118 ms (0.67560 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+11.177 ms (0.61159 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+11.821 ms (0.57826 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+12.464 ms (0.54846 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+12.631 ms (0.54121 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+13.756 ms (0.49694 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+16.4 ms (0.41683 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+16.592 ms (0.41201 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+20.843 ms (0.32797 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+29.819 ms (0.22925 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+30.356 ms (0.22519 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+32.834 ms (0.20819 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+
+8.336 ms (0.82008 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+8.553 ms (0.79924 GB/sec) [FileChannel: transferTo Channel]
+9.458 ms (0.72279 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+10.375 ms (0.65889 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+12.386 ms (0.55190 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+16.414 ms (0.41648 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+16.6 ms (0.41180 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+
+8.587 ms (0.79609 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 131072]
+8.91 ms (0.76724 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: true]
+9.567 ms (0.71451 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: true]
+9.692 ms (0.70529 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: false]
+9.997 ms (0.68381 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: false]
+10.385 ms (0.65825 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 262144]
+10.941 ms (0.62479 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: true]
+11.11 ms (0.61530 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: false]
+14.035 ms (0.48706 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 32768]
+14.59 ms (0.46852 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: false]
+14.702 ms (0.46496 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 16384]
+15.047 ms (0.45430 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: true]
+15.223 ms (0.44906 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: false]
+15.793 ms (0.43285 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 65536]
+20.815 ms (0.32842 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: true]
+22.206 ms (0.30784 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: true]
+26.644 ms (0.25656 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: false]
+30.128 ms (0.22690 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 8192]
+
+22.87 ms (0.29890 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 262144, direct: true]
+25.745 ms (0.26553 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 131072, direct: true]
+26.645 ms (0.25655 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 262144, direct: false]
+28.645 ms (0.23864 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 65536, direct: true]
+31.066 ms (0.22005 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 131072, direct: false]
+31.128 ms (0.21961 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 262144]
+31.252 ms (0.21874 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 131072]
+35.857 ms (0.19064 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 65536]
+36.806 ms (0.18573 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 65536, direct: false]
+44.275 ms (0.15440 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 32768, direct: false]
+52.368 ms (0.13054 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 16384, direct: true]
+62.878 ms (0.10872 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 32768]
+64.382 ms (0.10618 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 32768, direct: true]
+75.269 ms (0.09082 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 16384, direct: false]
+81.586 ms (0.08379 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 16384]
+107.5 ms (0.06359 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 8192, direct: false]
+131.647 ms (0.05193 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 8192, direct: true]
+190.959 ms (0.03580 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 8192]
+
+Testing time: 16.504 seconds
+
+================================================================================
+transferTo: 2021.04.09 Xiaomi POCO X3 (Android API 29) internal memory, 100MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 100.0 MB
+Directory: <app cache>
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+77.524 ms (1.25968 GB/sec) [ByteArray: transferTo Stream]
+95.483 ms (1.02276 GB/sec) [ByteArray: transferTo Channel]
+
+92.343 ms (1.05753 GB/sec) [FileChannel: transferTo Channel]
+159.302 ms (0.61302 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+191.251 ms (0.51062 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+197.528 ms (0.49439 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+237.701 ms (0.41084 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+239.036 ms (0.40854 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+241.452 ms (0.40445 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+
+96.866 ms (1.00815 GB/sec) [MappedByteBuffer: transferTo Channel]
+104.636 ms (0.93330 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+132.01 ms (0.73976 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+141.872 ms (0.68834 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+150.087 ms (0.65066 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+221.142 ms (0.44160 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+224.27 ms (0.43544 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+
+107.941 ms (0.90472 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+110.097 ms (0.88700 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+111.53 ms (0.87561 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+119.181 ms (0.81939 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+141.333 ms (0.69097 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+144.239 ms (0.67705 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+149.839 ms (0.65174 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+153.141 ms (0.63769 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+174.504 ms (0.55962 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+180.618 ms (0.54068 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+181.767 ms (0.53726 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+188.81 ms (0.51722 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+190.687 ms (0.51213 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+197.679 ms (0.49401 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+216.338 ms (0.45141 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+277.063 ms (0.35247 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+295.001 ms (0.33104 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+302.136 ms (0.32322 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+
+113.042 ms (0.86389 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+116.331 ms (0.83947 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+123.397 ms (0.79140 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+126.354 ms (0.77288 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+139.862 ms (0.69823 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+144.14 ms (0.67751 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+157.204 ms (0.62121 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+158.186 ms (0.61735 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+167.147 ms (0.58425 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+169.141 ms (0.57736 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+192.312 ms (0.50780 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+197.017 ms (0.49567 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+201.046 ms (0.48574 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+242.008 ms (0.40353 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+264.593 ms (0.36908 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+278.304 ms (0.35090 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+282.015 ms (0.34628 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+336.82 ms (0.28994 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+
+115.807 ms (0.84327 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 131072]
+119.162 ms (0.81953 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: false]
+120.648 ms (0.80943 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: false]
+120.773 ms (0.80859 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 262144]
+129.297 ms (0.75529 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: true]
+155.97 ms (0.62612 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 32768]
+160.113 ms (0.60992 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: false]
+174.777 ms (0.55875 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 65536]
+175.132 ms (0.55762 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: true]
+178.758 ms (0.54630 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: false]
+184.414 ms (0.52955 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: true]
+186.38 ms (0.52396 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: true]
+267.065 ms (0.36566 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: false]
+269.757 ms (0.36202 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: true]
+281.953 ms (0.34636 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 16384]
+285.958 ms (0.34151 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: false]
+320.848 ms (0.30437 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 8192]
+321.326 ms (0.30392 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: true]
+
+425.22 ms (0.22966 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 262144, direct: true]
+639.338 ms (0.15275 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 131072, direct: true]
+651.765 ms (0.14983 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 262144, direct: false]
+835.111 ms (0.11694 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 262144]
+938.215 ms (0.10409 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 65536, direct: true]
+1002.91 ms (0.09737 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 131072, direct: false]
+1008.694 ms (0.09681 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 65536, direct: false]
+1046.015 ms (0.09336 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 131072]
+1130.921 ms (0.08635 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 65536]
+1188.128 ms (0.08219 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 32768, direct: true]
+1534.474 ms (0.06364 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 32768]
+1657.821 ms (0.05891 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 32768, direct: false]
+1874.391 ms (0.05210 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 16384, direct: true]
+2266.138 ms (0.04309 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 16384, direct: false]
+2287.315 ms (0.04269 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 16384]
+4030.402 ms (0.02423 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 8192, direct: true]
+4355.41 ms (0.02242 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 8192, direct: false]
+4385.622 ms (0.02227 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 8192]
+
+Testing time: 343.571 seconds
+
+================================================================================
+transferTo: 2021.04.09 Xiaomi POCO X3 (Android API 29) external (Flash Drive) memory, 100MB file
+================================================================================
+
+ == RandomAccessData.transferTo IO benchmark ==
+
+Temp data written: 100.0 MB
+Directory: <app cache>
+Warm-up (3 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+78.601 ms (1.24243 GB/sec) [ByteArray: transferTo Stream]
+94.066 ms (1.03817 GB/sec) [ByteArray: transferTo Channel]
+
+98.77 ms (0.98872 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: true]
+105.824 ms (0.92282 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: true]
+127.542 ms (0.76568 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: true]
+129.314 ms (0.75519 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 65536]
+135.372 ms (0.72139 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 131072]
+141.852 ms (0.68844 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: true]
+150.916 ms (0.64709 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 262144, direct: false]
+157.275 ms (0.62092 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 131072, direct: false]
+166.191 ms (0.58762 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: true]
+169.886 ms (0.57483 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 16384, direct: false]
+171.326 ms (0.57000 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 32768, direct: false]
+189.002 ms (0.51669 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 65536, direct: false]
+200.792 ms (0.48636 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 262144]
+221.342 ms (0.44120 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 32768]
+221.892 ms (0.44011 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: true]
+234.786 ms (0.41594 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 16384]
+267.728 ms (0.36476 GB/sec) [SeekableByteChannel: transferTo Stream, buf: 8192]
+302.92 ms (0.32238 GB/sec) [SeekableByteChannel: transferTo Channel, buf: 8192, direct: false]
+
+102.53 ms (0.95246 GB/sec) [MappedByteBuffer: transferTo Channel]
+129.91 ms (0.75172 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 65536]
+191.806 ms (0.50914 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 131072]
+193.505 ms (0.50467 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 32768]
+233.628 ms (0.41800 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 16384]
+235.259 ms (0.41510 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 262144]
+274.364 ms (0.35594 GB/sec) [MappedByteBuffer: transferTo Stream, buf: 8192]
+
+108.208 ms (0.90249 GB/sec) [RandomAccessFile: transferTo Stream, buf: 131072]
+120.066 ms (0.81336 GB/sec) [RandomAccessFile: transferTo Stream, buf: 65536]
+130.474 ms (0.74847 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: true]
+149.977 ms (0.65114 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: true]
+150.382 ms (0.64939 GB/sec) [RandomAccessFile: transferTo Stream, buf: 32768]
+152.757 ms (0.63929 GB/sec) [RandomAccessFile: transferTo Stream, buf: 262144]
+159.891 ms (0.61077 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: true]
+160.268 ms (0.60933 GB/sec) [RandomAccessFile: transferTo Channel, buf: 32768, direct: false]
+167.382 ms (0.58343 GB/sec) [RandomAccessFile: transferTo Channel, buf: 131072, direct: false]
+186.105 ms (0.52474 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: false]
+206.561 ms (0.47277 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: false]
+210.966 ms (0.46290 GB/sec) [RandomAccessFile: transferTo Channel, buf: 16384, direct: true]
+212.084 ms (0.46046 GB/sec) [RandomAccessFile: transferTo Stream, buf: 16384]
+246.804 ms (0.39568 GB/sec) [RandomAccessFile: transferTo Channel, buf: 262144, direct: true]
+247.016 ms (0.39534 GB/sec) [RandomAccessFile: transferTo Channel, buf: 65536, direct: false]
+269.912 ms (0.36181 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: true]
+274.262 ms (0.35607 GB/sec) [RandomAccessFile: transferTo Stream, buf: 8192]
+289.473 ms (0.33736 GB/sec) [RandomAccessFile: transferTo Channel, buf: 8192, direct: false]
+
+112.995 ms (0.86426 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: true]
+120.763 ms (0.80866 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: true]
+120.932 ms (0.80753 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: true]
+128.027 ms (0.76278 GB/sec) [InputStreamFactory: transferTo Channel, buf: 65536, direct: false]
+138.035 ms (0.70748 GB/sec) [InputStreamFactory: transferTo Channel, buf: 131072, direct: false]
+146.99 ms (0.66437 GB/sec) [InputStreamFactory: transferTo Stream, buf: 32768]
+159.58 ms (0.61196 GB/sec) [InputStreamFactory: transferTo Stream, buf: 131072]
+184.934 ms (0.52806 GB/sec) [InputStreamFactory: transferTo Stream, buf: 65536]
+203.867 ms (0.47902 GB/sec) [InputStreamFactory: transferTo Stream, buf: 262144]
+214.34 ms (0.45561 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: false]
+217.223 ms (0.44957 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: false]
+219.747 ms (0.44440 GB/sec) [InputStreamFactory: transferTo Channel, buf: 262144, direct: false]
+234.237 ms (0.41691 GB/sec) [InputStreamFactory: transferTo Channel, buf: 16384, direct: true]
+241.493 ms (0.40439 GB/sec) [InputStreamFactory: transferTo Channel, buf: 32768, direct: true]
+276.709 ms (0.35292 GB/sec) [InputStreamFactory: transferTo Stream, buf: 16384]
+281.99 ms (0.34631 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: true]
+324.164 ms (0.30126 GB/sec) [InputStreamFactory: transferTo Stream, buf: 8192]
+326.215 ms (0.29936 GB/sec) [InputStreamFactory: transferTo Channel, buf: 8192, direct: false]
+
+146.511 ms (0.66655 GB/sec) [FileChannel: transferTo Stream, buf: 32768]
+152.068 ms (0.64219 GB/sec) [FileChannel: transferTo Channel]
+179.733 ms (0.54334 GB/sec) [FileChannel: transferTo Stream, buf: 65536]
+181.795 ms (0.53718 GB/sec) [FileChannel: transferTo Stream, buf: 131072]
+193.236 ms (0.50537 GB/sec) [FileChannel: transferTo Stream, buf: 262144]
+229.391 ms (0.42572 GB/sec) [FileChannel: transferTo Stream, buf: 16384]
+314.477 ms (0.31053 GB/sec) [FileChannel: transferTo Stream, buf: 8192]
+
+600.837 ms (0.16253 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 262144, direct: true]
+708.619 ms (0.13781 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 262144, direct: false]
+719.056 ms (0.13581 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 131072, direct: true]
+748.376 ms (0.13049 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 262144]
+789.958 ms (0.12362 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 131072]
+816.398 ms (0.11962 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 65536, direct: true]
+911.555 ms (0.10713 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 131072, direct: false]
+1176.995 ms (0.08297 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 65536, direct: false]
+1184.122 ms (0.08247 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 65536]
+1224.938 ms (0.07972 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 32768, direct: true]
+1465.792 ms (0.06662 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 32768]
+1601.843 ms (0.06096 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 32768, direct: false]
+1865.795 ms (0.05234 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 16384, direct: true]
+2306.639 ms (0.04234 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 16384, direct: false]
+2329.525 ms (0.04192 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 16384]
+3555.852 ms (0.02746 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 8192, direct: true]
+4182.578 ms (0.02335 GB/sec) [AsynchronousFileChannel: transferTo Stream, buf: 8192]
+4375.086 ms (0.02232 GB/sec) [AsynchronousFileChannel: transferTo Channel, buf: 8192, direct: false]
+
+Testing time: 348.901 seconds
+
+================================================================================
+randomRead: 2021.04.08 Windows 10, JRE 1.8, SSD drive, 100MB file, ops: 3000
+================================================================================
+
+Temp data written: 100.0 MB
+Warm-up (10 iterations)
+Main measurements (5 seconds target; 10 tests; 6 iterations)
+No concurrency (1 thread)
+
+11304.344 μs (16.19780 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 65536]
+5948.144 μs (15.39182 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 32768]
+3022.89 μs (15.14325 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 16384]
+25013.168 μs (14.63887 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 131072]
+1844.236 μs (12.41066 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 8192]
+986.515 μs (11.60052 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 4096]
+591.166 μs (9.67925 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 2048]
+433.684 μs (6.59702 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 1024]
+
+65624.771 μs (5.57967 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 131072]
+49247.962 μs (3.71803 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 65536]
+35105.553 μs (2.60793 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 32768]
+23700.469 μs (1.93145 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 16384]
+14972.689 μs (1.52866 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 8192]
+11144.46 μs (1.02689 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 4096]
+9506.865 μs (0.60189 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 2048]
+7176.893 μs (0.39864 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 1024]
+
+98838.038 μs (3.70469 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 131072]
+57811.725 μs (3.16727 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 65536]
+39264.085 μs (2.33172 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 32768]
+28712.146 μs (1.59432 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 16384]
+24165.37 μs (0.94715 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 8192]
+19314.274 μs (0.59252 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 4096]
+18776.303 μs (0.30475 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 2048]
+18812.296 μs (0.15208 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 1024]
+
+107557.602 μs (3.40436 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 131072]
+64510.276 μs (2.83839 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 65536]
+42733.754 μs (2.14240 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 32768]
+32868.647 μs (1.39271 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 16384]
+27586.129 μs (0.82970 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 8192]
+27037.582 μs (0.42327 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 4096]
+24296 μs (0.23551 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 2048]
+24160.07 μs (0.11842 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 1024]
+
+145700.886 μs (2.51313 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 131072]
+83355.764 μs (2.19667 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 65536]
+55630.302 μs (1.64573 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 32768]
+40526.878 μs (1.12953 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 16384]
+34190.236 μs (0.66944 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 8192]
+29773.048 μs (0.38438 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 4096]
+27908.886 μs (0.20503 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 2048]
+26255.486 μs (0.10897 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 1024]
+
+154046.626 μs (2.37697 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 131072]
+92308.348 μs (1.98363 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 65536]
+57829.054 μs (1.58316 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 32768]
+44324.213 μs (1.03276 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 16384]
+36802.51 μs (0.62192 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 8192]
+35196.535 μs (0.32515 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 4096]
+31542.852 μs (0.18141 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 2048]
+30078.209 μs (0.09512 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 1024]
+
+Testing time: 167.194 seconds
+
+================================================================================
+randomRead: 2021.04.08 Windows 10, JRE 1.8, HDD drive, 20MB file, ops: 3000
+================================================================================
+
+ == RandomAccessData.randomRead IO benchmark ==
+
+Temp data written: 20.0 MB
+No concurrency (1 thread)
+
+4651.335 μs (19.64789 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 32768]
+2439.021 μs (18.74828 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 16384]
+9852.635 μs (18.53541 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 65536]
+20236.656 μs (18.02684 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 131072]
+1287.282 μs (17.76789 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 8192]
+818.259 μs (13.98046 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 4096]
+527.054 μs (10.85509 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 2048]
+344.441 μs (8.30628 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 1024]
+
+28905.831 μs (12.62039 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 131072]
+19277.064 μs (9.47357 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 65536]
+13161.128 μs (6.94385 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 32768]
+10667.038 μs (4.28680 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 16384]
+8369.338 μs (2.73287 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 8192]
+6959.973 μs (1.64363 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 4096]
+5557.032 μs (1.02955 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 2048]
+4820.07 μs (0.59356 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 1024]
+
+85940.559 μs (4.24483 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 131072]
+53469.111 μs (3.41548 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 65536]
+36595.364 μs (2.49728 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 32768]
+28418.783 μs (1.60906 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 16384]
+24977.905 μs (0.91570 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 8192]
+22220.959 μs (0.51481 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 4096]
+21522.413 μs (0.26583 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 2048]
+22119.473 μs (0.12934 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 1024]
+
+91520.586 μs (3.98602 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 131072]
+58832.676 μs (3.10410 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 65536]
+42789.44 μs (2.13578 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 32768]
+34428.82 μs (1.32817 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 16384]
+29497.267 μs (0.77540 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 8192]
+27933.213 μs (0.40954 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 4096]
+27414.793 μs (0.20869 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 2048]
+25648.538 μs (0.11155 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 1024]
+
+139984.436 μs (2.60602 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 131072]
+86076.464 μs (2.12163 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 65536]
+54894.651 μs (1.66481 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 32768]
+40802.692 μs (1.12070 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 16384]
+34569.279 μs (0.66164 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 8192]
+31832.358 μs (0.35937 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 4096]
+29448.535 μs (0.19428 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 2048]
+28813.786 μs (0.09929 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 1024]
+
+151047.033 μs (2.41516 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 131072]
+96662.282 μs (1.88929 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 65536]
+66841.824 μs (1.36724 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 32768]
+53426.857 μs (0.85589 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 16384]
+47901.189 μs (0.47749 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 8192]
+44663.777 μs (0.25613 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 4096]
+41937.65 μs (0.13642 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 2048]
+40858.875 μs (0.07002 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 1024]
+
+Testing time: 166.437 seconds
+
+================================================================================
+randomRead: 2021.04.08 Windows 10, JRE 1.8, Redmi 3 Pro (Android API 21) internal memory as USB drive, 10MB file, ops: 3000
+================================================================================
+
+ == RandomAccessData.randomRead IO benchmark ==
+
+Temp data written: 10.0 MB
+Warm-up (10 iterations)
+Main measurements (5 seconds target; 10 tests; 6 iterations)
+No concurrency (1 thread)
+
+8307.538 μs (21.97144 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 65536]
+4948.758 μs (18.47206 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 32768]
+2546.807 μs (17.96221 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 16384]
+20330.198 μs (17.90547 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 131072]
+667.713 μs (17.13651 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 4096]
+45186.412 μs (16.02191 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 262144]
+1573.197 μs (14.54525 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 8192]
+205.46 μs (13.92496 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 1024]
+440.523 μs (12.98921 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 2048]
+
+49160.62 μs (14.72668 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 262144]
+26716.842 μs (13.62518 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 131072]
+15491.978 μs (11.78213 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 65536]
+9112.485 μs (10.03170 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 32768]
+8180.566 μs (5.59207 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 16384]
+6344.561 μs (3.60664 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 8192]
+6284.932 μs (1.82059 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 4096]
+5833.896 μs (0.98083 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 2048]
+5091.877 μs (0.56188 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 1024]
+
+147095.488 μs (4.92179 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 262144]
+74238.37 μs (4.90342 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 131072]
+48805.263 μs (3.73994 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 65536]
+31904.957 μs (2.86519 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 32768]
+22297.83 μs (2.05160 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 16384]
+17961.61 μs (1.27397 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 8192]
+17366.653 μs (0.65886 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 4096]
+17574.231 μs (0.32559 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 2048]
+14820.225 μs (0.19305 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 1024]
+
+155787.471 μs (4.64718 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 262144]
+89562.555 μs (4.06444 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 131072]
+54540.334 μs (3.34667 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 65536]
+36780.453 μs (2.48539 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 32768]
+29114.716 μs (1.57124 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 16384]
+25066.71 μs (0.91287 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 8192]
+21400.981 μs (0.53466 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 4096]
+22394.454 μs (0.25551 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 2048]
+21693.118 μs (0.13189 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 1024]
+
+245113.417 μs (2.95362 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 262144]
+156826.733 μs (2.32117 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 131072]
+79407.965 μs (2.29862 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 65536]
+49510.373 μs (1.84636 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 32768]
+41121.199 μs (1.11247 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 16384]
+30881.45 μs (0.74098 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 8192]
+27451.169 μs (0.41682 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 4096]
+25313.205 μs (0.22605 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 2048]
+27852.707 μs (0.10272 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 1024]
+
+411446.042 μs (1.75958 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 262144]
+297428.095 μs (1.22390 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 131072]
+212164.009 μs (0.86032 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 65536]
+172700.389 μs (0.52932 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 32768]
+145471.715 μs (0.31447 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 16384]
+144729.119 μs (0.15811 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 8192]
+136870.06 μs (0.08360 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 4096]
+128032.899 μs (0.04469 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 2048]
+135661.636 μs (0.02109 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 1024]
+
+Testing time: 314.46 seconds
+
+================================================================================
+randomRead: 2021.04.09 Redmi 3 Pro (Android API 21) internal memory, 7MB file, ops: 3000
+================================================================================
+
+ == RandomAccessData.randomRead IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (10 iterations)
+Main measurements (5 seconds target; 10 tests; 6 iterations)
+No concurrency (1 thread)
+
+55.213 ms (1.65354 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 32768]
+110.389 ms (1.65061 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 65536]
+441.534 ms (1.62948 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 262144]
+223.22 ms (1.62487 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 131072]
+33.3 ms (1.37259 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 16384]
+21.525 ms (1.06272 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 8192]
+13.116 ms (0.87219 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 4096]
+9.643 ms (0.59333 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 2048]
+8.121 ms (0.35229 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 1024]
+
+470.095 ms (1.53048 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 262144]
+244.023 ms (1.48635 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 131072]
+127.728 ms (1.42653 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 65536]
+76.065 ms (1.20025 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 32768]
+54.25 ms (0.84254 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 16384]
+44.3 ms (0.51636 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 8192]
+34.091 ms (0.33557 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 4096]
+30.218 ms (0.18934 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 2048]
+28.615 ms (0.09998 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 1024]
+
+360.625 ms (1.00576 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 131072]
+762.176 ms (0.94397 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 262144]
+209.313 ms (0.87051 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 65536]
+135.157 ms (0.67549 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 32768]
+88.101 ms (0.51881 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 16384]
+77.517 ms (0.29509 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 8192]
+64.211 ms (0.17816 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 4096]
+56.05 ms (0.10208 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 2048]
+51.664 ms (0.05538 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 1024]
+
+741.257 ms (0.97061 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 262144]
+382.117 ms (0.94919 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 131072]
+235.353 ms (0.77419 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 65536]
+151.536 ms (0.60248 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 32768]
+113.192 ms (0.40380 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 16384]
+94.466 ms (0.24215 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 8192]
+82.428 ms (0.13879 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 4096]
+78.421 ms (0.07296 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 2048]
+72.557 ms (0.03943 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 1024]
+
+898.042 ms (0.80116 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 262144]
+470.572 ms (0.77077 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 131072]
+283.025 ms (0.64379 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 65536]
+186.56 ms (0.48937 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 32768]
+133.381 ms (0.34268 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 16384]
+117.993 ms (0.19387 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 8192]
+111.853 ms (0.10228 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 4096]
+102.79 ms (0.05566 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 2048]
+89.537 ms (0.03195 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 1024]
+
+Testing time: 761.877 seconds
+
+================================================================================
+randomRead: 2021.04.09 Redmi 3 Pro (Android API 21) external (Flash Drive) memory, 7MB file
+================================================================================
+
+ == RandomAccessData.randomRead IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (10 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+87.026 ms (2.09555 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 65536]
+46.985 ms (1.94460 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 32768]
+394.32 ms (1.82925 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 262144]
+25.35 ms (1.80356 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 16384]
+212.179 ms (1.71328 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 131072]
+23.067 ms (0.99147 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 8192]
+
+490.051 ms (1.47191 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 262144]
+272.561 ms (1.33373 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 131072]
+174.412 ms (1.04562 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 65536]
+95.801 ms (0.95372 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 32768]
+79.88 ms (0.57237 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 16384]
+69.366 ms (0.32970 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 8192]
+
+704.037 ms (1.02454 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 262144]
+392.429 ms (0.92634 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 131072]
+276.872 ms (0.65867 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 65536]
+214.956 ms (0.42505 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 32768]
+200.399 ms (0.22815 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 16384]
+203.364 ms (0.11246 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 8192]
+
+735.354 ms (0.98090 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 262144]
+416.142 ms (0.87355 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 131072]
+217.619 ms (0.83802 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 65536]
+229.725 ms (0.39773 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 32768]
+194.264 ms (0.23535 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 16384]
+172.258 ms (0.13277 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 8192]
+
+7061.339 ms (0.10215 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 262144]
+4852.894 ms (0.07491 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 131072]
+2770.804 ms (0.06582 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 65536]
+1995.245 ms (0.04579 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 32768]
+1403.701 ms (0.03257 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 16384]
+1245.203 ms (0.01837 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 8192]
+
+Testing time: 174.967 seconds
+
+================================================================================
+randomRead: 2021.04.09 Xiaomi POCO X3 (Android API 29) internal memory, 7MB file, ops: 3000
+================================================================================
+
+ == RandomAccessData.randomRead IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (10 iterations)
+Main measurements (5 seconds target; 10 tests; 6 iterations)
+No concurrency (1 thread)
+
+11.958 ms (7.63680 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 32768]
+105.774 ms (6.80135 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 262144]
+61.108 ms (5.93404 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 131072]
+4.949 ms (4.62313 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 8192]
+44.424 ms (4.10040 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 65536]
+3.726 ms (3.07106 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 4096]
+2.641 ms (2.16634 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 2048]
+25.153 ms (1.81814 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 16384]
+2.048 ms (1.39712 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 1024]
+
+28.887 ms (6.30593 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 65536]
+117.552 ms (6.11986 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 262144]
+17.893 ms (5.10367 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 32768]
+76.426 ms (4.74470 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 131072]
+13.034 ms (3.50853 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 16384]
+10.242 ms (2.23405 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 8192]
+9.078 ms (1.26032 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 4096]
+8.038 ms (0.71185 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 2048]
+7.139 ms (0.40076 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 1024]
+
+237.25 ms (3.03225 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 262144]
+125.907 ms (2.88004 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 131072]
+75.255 ms (2.42052 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 65536]
+36.022 ms (1.26954 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 16384]
+83.747 ms (1.09045 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 32768]
+30.275 ms (0.75581 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 8192]
+26.306 ms (0.43494 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 4096]
+23.99 ms (0.23850 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 2048]
+55.58 ms (0.05148 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 1024]
+
+121.45 ms (2.98573 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 131072]
+61.82 ms (2.94656 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 65536]
+258.211 ms (2.78610 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 262144]
+35.469 ms (2.57473 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 32768]
+14.076 ms (1.62558 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 8192]
+33.498 ms (1.36521 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 16384]
+11.235 ms (1.01838 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 4096]
+8.808 ms (0.64956 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 2048]
+7.887 ms (0.36275 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 1024]
+
+126.736 ms (2.86120 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 131072]
+66.305 ms (2.74726 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 65536]
+270.024 ms (2.66422 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 262144]
+25.014 ms (1.82824 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 16384]
+68.679 ms (1.32970 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 32768]
+18.277 ms (1.25196 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 8192]
+14.641 ms (0.78151 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 4096]
+12.66 ms (0.45196 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 2048]
+11.679 ms (0.24497 GB/sec) [SeekableByteChannel: randomRead, ops: 3000, buf: 1024]
+
+276.541 ms (2.60143 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 262144]
+151.699 ms (2.39037 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 131072]
+90.577 ms (2.01107 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 65536]
+65.72 ms (1.38955 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 32768]
+43.563 ms (1.04977 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 16384]
+37.276 ms (0.61384 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 8192]
+32.272 ms (0.35454 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 4096]
+30.254 ms (0.18912 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 2048]
+28.678 ms (0.09976 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 1024]
+
+1602.592 ms (0.44890 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 262144]
+1226.838 ms (0.29557 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 131072]
+1054.878 ms (0.17268 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 65536]
+924.381 ms (0.09879 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 32768]
+719.448 ms (0.06356 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 16384]
+629.812 ms (0.03633 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 8192]
+728.766 ms (0.01570 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 4096]
+664.032 ms (0.00862 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 2048]
+694.831 ms (0.00412 GB/sec) [AsynchronousFileChannel: randomRead, ops: 3000, buf: 1024]
+
+Testing time: 1113.165 seconds
+
+================================================================================
+randomRead: 2021.04.09 Xiaomi POCO X3 (Android API 29) external (Flash Drive) memory, 7MB file, ops: 3000
+================================================================================
+
+ == RandomAccessData.randomRead IO benchmark ==
+
+Temp data written: 7.0 MB
+Directory: <app cache>
+Warm-up (10 iterations)
+Main measurements (5 seconds target; 2 tests; 1 iterations)
+No concurrency (1 thread)
+
+22.847 ms (7.97277 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 65536]
+12.332 ms (7.40558 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 32768]
+52.787 ms (6.86939 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 131072]
+114.168 ms (6.30128 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 262144]
+7.422 ms (6.16172 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 16384]
+5.172 ms (4.42413 GB/sec) [ByteArray: randomRead, ops: 3000, buf: 8192]
+
+59.761 ms (6.06783 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 131072]
+30.419 ms (5.98823 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 65536]
+122.873 ms (5.85486 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 262144]
+19.798 ms (4.61271 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 32768]
+14.902 ms (3.06883 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 16384]
+11.76 ms (1.94573 GB/sec) [MappedByteBuffer: randomRead, ops: 3000, buf: 8192]
+
+212.717 ms (3.38198 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 262144]
+117.025 ms (3.09864 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 131072]
+69.676 ms (2.61434 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 65536]
+47.62 ms (1.91772 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 32768]
+35.129 ms (1.30184 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 16384]
+30.004 ms (0.76263 GB/sec) [RandomAccessFile: randomRead, ops: 3000, buf: 8192]
+
+112.717 ms (3.21704 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 131072]
+56.772 ms (3.20859 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 65536]
+237.672 ms (3.02687 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 262144]
+31.821 ms (2.86988 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 32768]
+19.548 ms (2.33942 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 16384]
+13.502 ms (1.69466 GB/sec) [FileChannel: randomRead, ops: 3000, buf: 8192]
+
+274.696 ms (2.61890 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 262144]
+149.578 ms (2.42426 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 131072]
+92.456 ms (1.97021 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 65536]
+61.305 ms (1.48964 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 32768]
+45.392 ms (1.00748 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 16384]
+39.269 ms (0.58269 GB/sec) [InputStreamFactory: randomRead, ops: 3000, buf: 8192]
+
+Testing time: 14.829 seconds

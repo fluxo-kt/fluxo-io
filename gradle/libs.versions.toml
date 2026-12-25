@@ -58,10 +58,6 @@ dokka = "2.3.1"
 # https://github.com/Kotlin/kotlinx-atomicfu/releases.
 atomicfu = "0.33.0"
 
-# Java Microbenchmark Harness (JMH)
-# https://github.com/openjdk/jmh/tags
-jmh = "1.37"
-
 # Lincheck: concurrency model checking for JVM tests.
 lincheck = "4.0"
 
@@ -85,6 +81,9 @@ kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.re
 androidx-annotation = { module = "androidx.annotation:annotation", version = "1.11.0" }
 androidx-test-runner = { module = "androidx.test:runner", version = "1.7.0" }
 
+# https://developer.android.com/jetpack/androidx/releases/benchmark
+androidx-benchmark-junit4 = { module = "androidx.benchmark:benchmark-junit4", version = "1.5.0" }
+
 # https://mvnrepository.com/artifact/org.jetbrains/annotations
 jetbrains-annotation = { module = "org.jetbrains:annotations", version = "26.1.0" }
 
@@ -92,19 +91,21 @@ jetbrains-annotation = { module = "org.jetbrains:annotations", version = "26.1.0
 # https://mvnrepository.com/artifact/com.google.code.findbugs/jsr305
 jsr305 = { module = "com.google.code.findbugs:jsr305", version = "3.0.2" }
 
-
-jmh-core = { module = "org.openjdk.jmh:jmh-core", version.ref = "jmh" }
-jmh-generator-annprocess = { module = "org.openjdk.jmh:jmh-generator-annprocess", version.ref = "jmh" }
 lincheck = { module = "org.jetbrains.lincheck:lincheck", version.ref = "lincheck" }
 
 kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref="atomicfu" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-allopen = { id = "org.jetbrains.kotlin.plugin.allopen", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 android-lib = { id = "com.android.kotlin.multiplatform.library", version.ref = "android-gradle-plugin" }
 
 atomicfu = { id = "org.jetbrains.kotlinx.atomicfu", version.ref = "atomicfu" }
+
+# Runs JMH on the JVM. fluxo-kmp-conf adds its runtime library at the same version.
+# https://github.com/Kotlin/kotlinx-benchmark/releases
+kotlinx-benchmark = { id = "org.jetbrains.kotlinx.benchmark", version = "0.6.0" }
 
 # https://github.com/fluxo-kt/fluxo-bcv-js/releases
 fluxo-bcv-js = { id = "io.github.fluxo-kt.binary-compatibility-validator-js", version = "1.3.3" }

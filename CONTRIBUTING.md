@@ -16,6 +16,25 @@ ranges, pipes, and descriptor cleanup. JVM and Android host tests use SDK stubs.
 To compare JVM coverage, run `KMP_TARGETS=JVM ./gradlew jvmTest koverXmlReport -Pkover`
 on each revision. The report task alone can succeed without running the tests.
 
+### Benchmarks
+
+The unpublished `:benchmarks` module times a full read, a copy to a file and 3,000 random reads for every
+source, with 8 KB to 256 KB buffers. The JVM and Android run the same code (`ReadWorkloads.kt`).
+
+- JVM: `KMP_TARGETS=JVM ./gradlew :benchmarks:jvmBenchmark`. The full matrix takes hours, so for one
+  question build the jar with `:benchmarks:jvmBenchmarkJar` and pass JMH a filter:
+  `java -jar benchmarks/build/benchmarks/jvm/jars/*-JMH.jar RandomRead -p bufferSize=65536 -p source=MAPPED,FILE_CHANNEL`.
+  Add `-prof gc` for allocations.
+- Android: connect a real device and run
+  `KMP_TARGETS=COMMON_JVM ./gradlew :benchmarks:connectedAndroidDeviceTest`. An emulator shows only that they run.
+- After changing a benchmark, run `./gradlew :benchmarks:jvmSmokeBenchmark`: it calls each one once, and its
+  figures mean nothing.
+
+Close other work first, and compare results only from the same machine. Earlier results and what they show:
+[benchmarks/results](benchmarks/results/README.md).
+
+### Rules
+
 - If updated dependencies, don't forget to call `./gradlew dependencyGuardBaseline`
 
 - Get working code on a personal branch with all tests before you submit a PR.

@@ -16,7 +16,7 @@
 > [!CAUTION]
 > **⚠ Work-In-Progress**.
 > **API may be not completely stable yet!**<br>
-> **Benchmarks and complete test coverage are coming.**
+> **The automatic choice is not tuned by [benchmarks](benchmarks/results/README.md) yet.**
 
 
 ### How to use

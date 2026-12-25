@@ -102,6 +102,10 @@ Workflow / release / verification-metadata traps live in
   No Android target: the core's Android host tests resolve its JVM variant
   (a filter without `JVM` fails there). The `-test` name
   makes fkc skip Dependency Guard (it bans kotlin-test on main classpaths).
+- `:benchmarks` — unpublished; the workloads live once in `commonJvmMain` (`ReadWorkloads.kt`), JMH and
+  androidx.benchmark only call them, so JVM and device figures always measure the same work. Its source sets are
+  linked by hand (`benchmarks/gradle.properties` says why). How to run: `CONTRIBUTING.md`; earlier results and
+  their limits: `benchmarks/results/README.md`.
 - `:fluxo-io-rad-okio`, `:fluxo-io-rad-kotlinx-io` — published adapters, so the
   core stays dependency-free. They build sources with `fluxo.io.internal.radOf`
   (public, but `@InternalFluxoIoApi` at ERROR level and absent from API dumps:
@@ -336,7 +340,7 @@ Workflow / release / verification-metadata traps live in
 - Okio and kotlinx-io are used only by their adapter modules
   (`:fluxo-io-rad-okio`, `:fluxo-io-rad-kotlinx-io`); the core never depends
   on them. Benchmarks (JMH via kotlinx-benchmark; androidx.benchmark on devices)
-  MUST live in one unpublished `:benchmarks` module, never in test source sets:
+  MUST live in the unpublished `:benchmarks` module, never in test source sets:
   test lanes stay fast, and the benchmark dependencies never reach a published
   module.
 - JSR305 stays at `3.0.2`; upstream has no newer release.

@@ -130,7 +130,9 @@ org.jetbrains.dokka:dokka-core:2.3.1
 org.jetbrains.dokka:dokka-gradle-plugin:2.3.1
 org.jetbrains.dokka:org.jetbrains.dokka.gradle.plugin:2.3.1
 org.jetbrains.kotlin.multiplatform:org.jetbrains.kotlin.multiplatform.gradle.plugin:2.4.21
+org.jetbrains.kotlin.plugin.allopen:org.jetbrains.kotlin.plugin.allopen.gradle.plugin:2.4.21
 org.jetbrains.kotlin:fus-statistics-gradle-plugin:2.4.21
+org.jetbrains.kotlin:kotlin-allopen:2.4.21
 org.jetbrains.kotlin:kotlin-build-statistics:2.4.21
 org.jetbrains.kotlin:kotlin-build-tools-api:2.4.21
 org.jetbrains.kotlin:kotlin-compiler-runner:2.4.21
@@ -152,9 +154,11 @@ org.jetbrains.kotlin:kotlin-util-io:2.4.21
 org.jetbrains.kotlin:kotlin-util-klib-metadata:2.4.21
 org.jetbrains.kotlin:kotlin-util-klib:2.4.21
 org.jetbrains.kotlinx.atomicfu:org.jetbrains.kotlinx.atomicfu.gradle.plugin:0.33.0
+org.jetbrains.kotlinx.benchmark:org.jetbrains.kotlinx.benchmark.gradle.plugin:0.6.0
 org.jetbrains.kotlinx.binary-compatibility-validator:org.jetbrains.kotlinx.binary-compatibility-validator.gradle.plugin:0.18.2
 org.jetbrains.kotlinx:atomicfu-gradle-plugin:0.33.0
 org.jetbrains.kotlinx:binary-compatibility-validator:0.18.2
+org.jetbrains.kotlinx:kotlinx-benchmark-plugin:0.6.0
 org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.9.0
 org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.9.0
 org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0

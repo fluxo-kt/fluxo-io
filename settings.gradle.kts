@@ -37,6 +37,8 @@ kover {
     reports {
         // conformance-test is test support shipped as main code; counting it would inflate coverage.
         excludedProjects.add(":conformance-test")
+        // It measures the library; running it proves nothing about what the tests cover.
+        excludedProjects.add(":benchmarks")
         excludedClasses.add("*Test")
         verify {
             rule {
@@ -85,3 +87,5 @@ include(":fluxo-io-rad-kotlinx-io")
 include(":fluxo-io-bom")
 // Unpublished test support; see conformance-test/build.gradle.kts.
 include(":conformance-test")
+// Unpublished; see benchmarks/build.gradle.kts.
+include(":benchmarks")

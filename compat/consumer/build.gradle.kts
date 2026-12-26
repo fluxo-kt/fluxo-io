@@ -23,6 +23,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation("io.github.fluxo-kt:fluxo-io-rad:$fluxoIoVersion")
+            implementation("io.github.fluxo-kt:fluxo-io-rad-okio:$fluxoIoVersion")
+            implementation("io.github.fluxo-kt:fluxo-io-rad-kotlinx-io:$fluxoIoVersion")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

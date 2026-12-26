@@ -6,6 +6,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# Linking the macOS consumer needs a full Xcode. Without one Kotlin/Native reports "Failed to build
+# cache for …fluxo-io-rad….klib", which reads as a broken library.
+if [ "$(uname)" = Darwin ] && ! xcrun xcodebuild -version >/dev/null 2>&1; then
+  echo "consumer-check: no Xcode selected; set DEVELOPER_DIR=/Applications/<Xcode>.app/Contents/Developer" >&2
+  exit 1
+fi
+
 catalog() { awk -F ' *= *' -v k="$1" '$1 == k { gsub(/"/, "", $2); print $2; exit }' gradle/libs.versions.toml; }
 version="$(catalog version)"
 kotlin="$(catalog kotlin)"
@@ -42,7 +49,8 @@ fi
 
 consumer="$scratch/consumer"
 mkdir "$consumer"
-cp -R compat/consumer/build.gradle.kts compat/consumer/settings.gradle.kts compat/consumer/src "$consumer"
+cp -R compat/consumer/build.gradle.kts compat/consumer/settings.gradle.kts compat/consumer/gradle.properties \
+  compat/consumer/src "$consumer"
 # The yarn lock store is bookkeeping for a committed lock file; this throwaway consumer has none.
 ./gradlew -p "$consumer" check -x kotlinStoreYarnLock "-Dmaven.repo.local=$local_m2" -PfluxoIoVersion="$version" -PconsumerKotlin="$floor"
 

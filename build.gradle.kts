@@ -60,6 +60,10 @@ tasks.matching { it.name == "kotlinWasmStoreYarnLock" }.configureEach { enabled 
 
 allprojects {
     plugins.withId("org.jetbrains.dokka") {
+        // Dokka ships every font twice; its CSS falls back to `.woff` only in browsers without `.woff2`,
+        // and each docs jar goes to Maven Central, which limits megabytes per month.
+        tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach { exclude("ui-kit/fonts/*.woff") }
+
         extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension>("dokka") {
             dokkaSourceSets.configureEach {
                 if (name.startsWith("ios")) {

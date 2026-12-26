@@ -42,13 +42,10 @@ runs:
         : > "$files"
         find "$maven_dir" -type f -print0 | sort -z | while IFS= read -r -d '' file; do
           case "$file" in
-            "$maven_dir"/fluxo-io-rad*/"$project_version"/*)
-              case "$file" in
-                *.jar|*.klib|*.aar|*.pom|*.module|*.asc|*.sha256|*.sha512|maven-metadata.xml*)
-                  printf '%s\0' "$file"
-                  ;;
-              esac
-              ;;
+            # Every file of every module (the BOM too): a list of kinds silently skips a new one. The local
+            # repository index is the only file here that is never uploaded.
+            */maven-metadata-local.xml) ;;
+            "$maven_dir"/fluxo-io-*/"$project_version"/*) printf '%s\0' "$file" ;;
           esac
         done > "$files"
 
@@ -68,8 +65,8 @@ runs:
           echo "::error::Central attestation subjects must include published jars."
           exit 1
         }
-        grep -q '\.klib' "$checksums" || {
-          echo "::error::Central attestation subjects must include published KLIBs."
+        grep -q '\.kar\.xz$' "$checksums" || {
+          echo "::error::Central attestation subjects must include the Kotlin archives (JS, Wasm and Native code)."
           exit 1
         }
         grep -q '\.aar' "$checksums" || {
@@ -84,12 +81,6 @@ runs:
           echo "::error::Central attestation subjects must include Gradle module metadata."
           exit 1
         }
-        if [[ "$project_version" == *-SNAPSHOT ]]; then
-          grep -q 'maven-metadata\.xml' "$checksums" || {
-            echo "::error::SNAPSHOT attestation subjects must include Maven metadata."
-            exit 1
-          }
-        fi
         if [[ "${{ inputs.require-signatures }}" == "true" ]]; then
           grep -q '\.asc' "$checksums" || {
             echo "::error::Release attestation subjects must include signatures."

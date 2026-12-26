@@ -14,7 +14,6 @@ publication), so every task here comes before the tag.
 - [ ] **Tag and publish** (`RELEASING.md`), only when the maintainer says so. An app that needs 0.2.0 sooner uses an
   internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 10 publications and about 204 files with signatures and
   checksums, against a monthly threshold of about 1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
-  - Maintainer decision: whether any fluxo-kt artifact counts as commercial, which needs a paid plan at any size.
 
 ### Any time, blocking nothing
 

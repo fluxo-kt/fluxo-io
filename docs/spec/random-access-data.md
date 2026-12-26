@@ -39,6 +39,8 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 - An Android asset descriptor grants its declared range. Open regular files positionally on the granted descriptor. Pipes and sockets must have offset zero. Stop at a finite asset length and report early EOF. Unknown-length streams need actual EOF, so an input exactly at its budget needs one more read to distinguish EOF from overflow.
 - Android stream opens use an 8 MiB byte limit for heap materialization by default. Callers may supply an app-private directory and a per-open disk limit. A spool is unlinked before copying and stays alive through its open handle. Check reliable descriptor errors at actual EOF, independently of platform stream-wrapper behavior. Copying is blocking and checks interruption between reads.
 
+- A view for another I/O API (`InputStream`, `SeekableByteChannel`, Okio `Source`, kotlinx-io `RawSource`) does not own the data: closing it leaves the data open. The one exception is an Okio `FileHandle`, which takes ownership. Each view has its own position and follows its own API's rules for an empty read, the end of data and use after close.
+
 ## Slices
 
 - `slice(position, length)` requires `0 <= position`, `0 <= length`, `position + length <= size`; otherwise a bounds error. `length` defaults to `size - position`.

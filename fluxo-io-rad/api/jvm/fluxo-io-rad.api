@@ -50,6 +50,7 @@ public final class fluxo/io/rad/Rad {
 	public static final fun asAsync (Lfluxo/io/rad/RandomAccessData;Lkotlin/coroutines/CoroutineContext;)Lfluxo/io/rad/AsyncRandomAccessData;
 	public static final fun asInputStream (Lfluxo/io/rad/RandomAccessData;)Ljava/io/InputStream;
 	public static final fun asInputStreamOld (Lfluxo/io/rad/RandomAccessData;)Ljava/io/InputStream;
+	public static final fun asSeekableByteChannel (Lfluxo/io/rad/RandomAccessData;)Ljava/nio/channels/SeekableByteChannel;
 	public static final fun forArray ([B)Lfluxo/io/rad/RandomAccessData;
 	public static final fun forArray ([BI)Lfluxo/io/rad/RandomAccessData;
 	public static final fun forArray ([BII)Lfluxo/io/rad/RandomAccessData;

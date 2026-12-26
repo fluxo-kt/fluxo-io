@@ -24,18 +24,16 @@
 ```kotlin
 // in the `build.gradle.kts` of the target module.
 plugins {
-  kotlin("multiplatform") version "2.2.21"
+  kotlin("multiplatform") version "2.5.0"
 }
 dependencies {
-  implementation("io.github.fluxo-kt:fluxo-io:0.1.0")
+  implementation("io.github.fluxo-kt:fluxo-io-rad:0.2.0")
 }
 ```
 
-`0.1.0` is the latest published version. From `0.2.0` the coordinate becomes
-`io.github.fluxo-kt:fluxo-io-rad`. The rest of this README describes `0.2.0`,
-which is not published yet: `0.1.0` has only the `Rad…Accessor` factories
-(`Rad.forX` from Java), without `open`, `slice`, `share`, `asAsync` or the
-adapter modules.
+Shared (`commonMain`), Native, JS and Wasm code needs Kotlin 2.5 or newer; JVM and
+Android code needs 2.1 or newer. Up to `0.1.0` the coordinate was
+`io.github.fluxo-kt:fluxo-io`.
 
 Use only versions that exist in Maven Central or the Central Portal snapshot
 repository. This module is alpha; do not assume unpublished coordinates are

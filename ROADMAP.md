@@ -3,19 +3,9 @@
 Open work only, in the order to do it. Take the first task that nothing blocks. When a task is done, delete it and move
 any lasting rule to its owner: [the contract](docs/spec/random-access-data.md), `AGENTS.md`, KDoc or `CHANGELOG.md`.
 
-**Order: correct reads, then a release proven in a real app, then new capabilities, then speed.** Performance work before
-0.2.0 is out of order, except where a task below needs a measurement to choose a fix.
+**Order: correct reads, then new capabilities, then speed.**
 
-## Release 0.2.0
-
-A release spends a Maven Central budget shared with other projects ([`.github/AGENTS.md`](.github/AGENTS.md), Release
-publication), so every task here comes before the tag.
-
-- [ ] **Tag and publish** (`RELEASING.md`), only when the maintainer says so. An app that needs 0.2.0 sooner uses an
-  internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 10 publications, about 200 files with signatures and
-  checksums (monthly threshold: about 1,167) and under 3 MB (about 78). Keep Sigstore bundles on the GitHub release unless Central needs them.
-
-### Any time, blocking nothing
+## Any time, blocking nothing
 
 - [ ] **Run the Wasm-WASI tests on `wasmtime`.** Kotlin 2.5 deprecates `nodejs()` for that target and Kotlin 2.7
   removes it; the test task must still reach a real `/tmp`.
@@ -25,10 +15,10 @@ publication), so every task here comes before the tag.
   when the Kotlin plugin ships a Mocha that allows the fixed versions. They reach only the test runner, never an
   artifact.
 
-## After 0.2.0: ZIP entries as sources
+## Next: ZIP entries as sources
 
-An app that reads documents can drop its own archive code once a `RandomAccessData` can serve ZIP entries. This comes
-after 0.2.0 by the maintainer's decision: no app waits for it, since apps can take internal builds.
+An app that reads documents can drop its own archive code once a `RandomAccessData` can serve ZIP entries. No
+app waits for a release of it: internal builds from the local Maven repository (`./gradlew publishToMavenLocal`) spend no Central budget.
 
 - [ ] **Add a seekable cursor over a `RandomAccessData`**, which every format parser needs first and otherwise writes
   again: its own position and handle (`share()`), big- and little-endian numbers that fail at end of data, and an optional

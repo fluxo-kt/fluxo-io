@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.lib)
     alias(libs.plugins.kotlinx.bcv)
-    alias(libs.plugins.atomicfu)
     alias(libs.plugins.vanniktech.mvn.publish)
     alias(libs.plugins.dokka)
     alias(libs.plugins.fluxo.bcv.js)
@@ -186,12 +185,6 @@ kotlin {
         // Host tests use SDK stubs and cannot exercise real ParcelFileDescriptor semantics.
         withDeviceTest {
             instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        }
-        optimization {
-            consumerKeepRules.apply {
-                publish = true
-                file("src/commonJvmMain/resources/META-INF/proguard/fluxo-io-rad.pro")
-            }
         }
     }
 

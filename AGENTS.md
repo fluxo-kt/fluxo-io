@@ -44,9 +44,12 @@ Workflow / release / verification-metadata traps live in
   independently of size and skip counts. Keep implementation Kotlin-first.
   Before adding a platform call or FFI, trace the existing call to the OS and
   compare equivalent results and validation.
-- **The core has no dependencies; anything needing one is its own module**
-  (as `:fluxo-io-rad-okio`). `kotlinx-coroutines` and `androidx-annotation` are
-  `compileOnly`: consumers opt in.
+- **Support for an external library is always optional, never required to use this one.** The core needs only the
+  Kotlin standard library, on every target; support for anything else is its own module (as
+  `:fluxo-io-rad-okio`), and only that module's API names the library's types. `kotlinx-coroutines` and
+  `androidx-annotation` are `compileOnly`: consumers opt in. A `compileOnly` library works that way on JVM and
+  Android only: a Native, JS or Wasm consumer downloads whatever the klib was compiled against. So before a
+  release read the dependencies of every variant in the published `.module` file, never the JVM POM alone.
 - **Minimal work per read.** Every syscall, copy and allocation on a read path
   MUST be needed; small costs repeat on every read and add up.
 - **Every published artifact MUST work for three consumer kinds**: Android apps,
@@ -313,7 +316,7 @@ Workflow / release / verification-metadata traps live in
   a Java project without it crashes. `RadWithoutCoroutinesTest` reads every file factory that way.
 - **AGP 9 Android-KMP trap:** `androidMain` must explicitly depend on
   `commonJvmMain` here, otherwise Android compilation cannot see JVM
-  actuals. Consumer keep rules are not published by default; use
+  actuals. Consumer keep rules are not published by default (the core needs none); use
   `android.optimization.consumerKeepRules { publish = true; file(...) }`
   and verify `bundleAndroidMainAar` contains `proguard.txt`. The Android Lint
   verdict is the root `mergeLintSarif` (part of `build`): it fails on every finding outside the
@@ -347,7 +350,8 @@ Workflow / release / verification-metadata traps live in
   test lanes stay fast, and the benchmark dependencies never reach a published
   module.
 - JSR305 stays at `3.0.2`; upstream has no newer release.
-- `kotlin.concurrent.atomics` is still experimental; keep AtomicFU.
+- Atomics are the mapping in `fluxo.io.internal` (`Atomics.common.kt`). Never bring AtomicFU back: every Native,
+  JS and Wasm consumer would have to download it. `kotlin.concurrent.atomics` replaces the mapping once it is stable.
 - Current warning debt is upstream/plugin-shaped: Detekt calls deprecated
   Gradle `ReportingExtension.file`, Dokka, Kover, BCV and Detekt call
   `Configuration.setVisible`, gradle-doctor calls `Project.getProperties`

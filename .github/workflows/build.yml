@@ -179,7 +179,7 @@ jobs:
           restore-keys: gradle-shard-${{ matrix.shard }}-
 
       # A reader's configuration cache records the files it resolved while configuring; any the
-      # writer's home lacks (lincheck, per-target atomicfu klibs, the commonizer) are gone next
+      # writer's home lacks (lincheck, the commonizer) are gone next
       # run, and the entry misses. Configuring every target and task here, without running any,
       # puts them into the home this writer saves. Its own entry makes this a cache hit later.
       # No reader runs on Windows, so the Windows writer skips it.

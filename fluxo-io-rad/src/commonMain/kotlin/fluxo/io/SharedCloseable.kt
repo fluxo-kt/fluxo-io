@@ -2,8 +2,10 @@
 
 package fluxo.io
 
+import fluxo.io.internal.AtomicLong
+import fluxo.io.internal.atomicReference
 import fluxo.io.internal.ThreadSafe
-import kotlinx.atomicfu.atomic
+import fluxo.io.internal.load
 
 private typealias SharedCloseListener = (cause: Throwable?) -> Unit
 
@@ -31,21 +33,21 @@ public abstract class SharedCloseable : Closeable {
      * increment once owners reach zero, so exactly one caller observes the zero: release runs
      * once, without a separate flag.
      */
-    private val state = atomic(ONE_OWNER)
+    private val state = AtomicLong(ONE_OWNER)
 
     /**
      * Listeners live apart from [state] because they change rarely and only matter at release;
      * `null` once release has taken them for notification.
      */
-    private val listeners = atomic<Array<SharedCloseListener>?>(emptyArray())
+    private val listeners = atomicReference<Array<SharedCloseListener>?>(emptyArray())
 
     /** `false` from the moment the last owner closes, before [onSharedClose] runs. */
     public val isOpen: Boolean
-        get() = state.value >= ONE_OWNER
+        get() = state.load() >= ONE_OWNER
 
     public fun addOnSharedCloseListener(cb: (cause: Throwable?) -> Unit) {
         while (true) {
-            val current = listeners.value
+            val current = listeners.load()
             if (current == null || current.any { it == cb }) {
                 return
             }
@@ -57,7 +59,7 @@ public abstract class SharedCloseable : Closeable {
 
     public fun removeOnSharedCloseListener(cb: (cause: Throwable?) -> Unit) {
         while (true) {
-            val current = listeners.value ?: return
+            val current = listeners.load() ?: return
             val index = current.indexOfFirst { it == cb }
             if (index < 0) {
                 return
@@ -78,7 +80,7 @@ public abstract class SharedCloseable : Closeable {
      */
     public final override fun close() {
         while (true) {
-            val current = state.value
+            val current = state.load()
             if (current < ONE_OWNER) {
                 return
             }
@@ -103,7 +105,7 @@ public abstract class SharedCloseable : Closeable {
     /** [retain] that reports a released instance with `false` instead of throwing. */
     internal fun tryRetain(): Boolean {
         while (true) {
-            val current = state.value
+            val current = state.load()
             if (current < ONE_OWNER) {
                 return false
             }
@@ -122,7 +124,7 @@ public abstract class SharedCloseable : Closeable {
      */
     internal fun tryAcquireLease(): Boolean {
         while (true) {
-            val current = state.value
+            val current = state.load()
             if (current < ONE_OWNER) {
                 return false
             }
@@ -191,7 +193,7 @@ public abstract class SharedCloseable : Closeable {
      */
     private fun takeListeners(): Array<SharedCloseListener>? {
         while (true) {
-            val batch = listeners.value ?: return null
+            val batch = listeners.load() ?: return null
             val next = if (batch.isEmpty()) null else emptyArray<SharedCloseListener>()
             if (listeners.compareAndSet(batch, next)) {
                 return if (next == null) null else batch

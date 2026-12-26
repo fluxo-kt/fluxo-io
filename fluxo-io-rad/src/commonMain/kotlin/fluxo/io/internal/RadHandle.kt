@@ -3,7 +3,6 @@ package fluxo.io.internal
 import fluxo.io.IOException
 import fluxo.io.rad.RandomAccessData
 import fluxo.io.util.checkOffsetAndCount
-import kotlinx.atomicfu.atomic
 
 /**
  * Lifetime of a [RandomAccessData] handle, shared by every implementation.
@@ -27,13 +26,13 @@ internal abstract class RadHandle(owner: RadHandle?) : RandomAccessData {
 
     private val owner: RadHandle = owner ?: this
 
-    /** Meaningful on handles only; a view reads its owner's flag. */
-    private val closed = atomic(false)
+    /** One flag per handle: its views hold the same object, so a read checks it directly. */
+    private val closed: AtomicInt = owner?.closed ?: AtomicInt(HANDLE_OPEN)
 
     /** Throws once the owning handle is closed. Call first in every public data access. */
     @Throws(IOException::class)
     protected fun ensureOpen() {
-        if (owner.closed.value) {
+        if (closed.load() != HANDLE_OPEN) {
             throw IOException(CLOSED_HANDLE_MESSAGE)
         }
     }
@@ -64,7 +63,7 @@ internal abstract class RadHandle(owner: RadHandle?) : RandomAccessData {
      * used by other handles. On a view it does nothing.
      */
     final override fun close() {
-        if (owner === this && closed.compareAndSet(expect = false, update = true)) {
+        if (owner === this && closed.compareAndSet(HANDLE_OPEN, HANDLE_CLOSED)) {
             releaseShared()
         }
     }
@@ -79,6 +78,10 @@ internal abstract class RadHandle(owner: RadHandle?) : RandomAccessData {
     /** Gives back the ownership this handle holds. Called at most once per handle. */
     protected abstract fun releaseShared()
 }
+
+/** States of a handle's flag, which only ever moves from open to closed. */
+internal const val HANDLE_OPEN: Int = 0
+internal const val HANDLE_CLOSED: Int = 1
 
 /** Shared by every handle type, so a read on a closed handle reports the same fix. */
 internal const val CLOSED_HANDLE_MESSAGE: String =

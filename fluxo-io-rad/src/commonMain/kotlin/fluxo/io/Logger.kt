@@ -2,11 +2,11 @@
 
 package fluxo.io
 
+import kotlin.concurrent.Volatile
 import kotlin.jvm.JvmName
-import kotlinx.atomicfu.atomic
 
-
-internal var LOGGER by atomic<((String, Throwable?) -> Unit)?>(initial = null)
+@Volatile
+internal var LOGGER: ((String, Throwable?) -> Unit)? = null
     private set
 
 /** Installs a diagnostic callback on the reporting thread. Its failures are ignored. */

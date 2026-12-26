@@ -105,8 +105,8 @@ length stops at that length.
 > `SeekableByteChannel` view (`asSeekableByteChannel()`, Android 7+) are provided for existing APIs.
 > The channel view lets archive readers such as Apache Commons Compress work on any source or slice.
 
-Adapter modules, which keep Okio and kotlinx-io out of the core (it depends
-only on the Kotlin stdlib, plus AtomicFU off the JVM). Adapters call the core's internal API,
+Support for other libraries is optional: the core needs only the Kotlin standard library, on every
+platform. Add an adapter module only if you use Okio or kotlinx-io. Adapters call the core's internal API,
 so they must match its version: Gradle aligns them on its own (every module depends on
 `io.github.fluxo-kt:fluxo-io-bom`).
 

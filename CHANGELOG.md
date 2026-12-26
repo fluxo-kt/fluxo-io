@@ -35,7 +35,7 @@ Central; its changes ship here.
 - New modules: `fluxo-io-rad-okio` (`RandomAccessData.open(FileHandle)`,
   `RandomAccessData.asFileHandle()`, `RandomAccessData.source()`) and
   `fluxo-io-rad-kotlinx-io` (`RandomAccessData.open(Path)`, `RandomAccessData.asRawSource()`).
-  The core gains no dependency.
+  Both are optional: the core never needs them.
 - `RandomAccessData.asSeekableByteChannel()` on JVM and Android 7+ (`Rad.asSeekableByteChannel` from
   Java): a read-only channel over any source or slice, for libraries that take one, such as archive readers.
 - `io.github.fluxo-kt:fluxo-io-bom`: keeps the core and its adapters on one version.
@@ -66,8 +66,8 @@ Central; its changes ship here.
   an artifact per target. Depend on the module itself (`fluxo-io-rad`): names such as
   `fluxo-io-rad-iosarm64` do not exist. Shared multiplatform code (`commonMain`) that uses the library also needs
   Kotlin 2.5+; an older Kotlin still builds its JVM and Android code.
-- Android: the ProGuard/R8 rule shipped with the library keeps only the names of volatile fields, so
-  shrunk apps can rename its classes.
+- The core depends only on the Kotlin standard library, on every platform, and ships no ProGuard/R8 rule:
+  shrunk Android apps need none.
 - Publishing via Maven Central Portal (vanniktech); Sonatype S01/OSSRH retired.
 - `Rad.forByteBuffer(buffer)` no longer frees the caller's buffer on close (using
   it afterwards could crash the JVM); pass `{ buffer.releaseCompat() }` in

@@ -53,10 +53,6 @@ android-gradle-plugin = "9.5.3"
 # https://mvnrepository.com/artifact/org.jetbrains.dokka/dokka-gradle-plugin?repo=space-kotlin-dokka-dev
 dokka = "2.3.1"
 
-# AtomicFU: The idiomatic way to use atomic operations in Kotlin
-# https://github.com/Kotlin/kotlinx-atomicfu/releases.
-atomicfu = "0.33.0"
-
 # Lincheck: concurrency model checking for JVM tests.
 lincheck = "4.0"
 
@@ -92,15 +88,11 @@ jsr305 = { module = "com.google.code.findbugs:jsr305", version = "3.0.2" }
 
 lincheck = { module = "org.jetbrains.lincheck:lincheck", version.ref = "lincheck" }
 
-kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref="atomicfu" }
-
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-allopen = { id = "org.jetbrains.kotlin.plugin.allopen", version.ref = "kotlin" }
 dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 android-lib = { id = "com.android.kotlin.multiplatform.library", version.ref = "android-gradle-plugin" }
-
-atomicfu = { id = "org.jetbrains.kotlinx.atomicfu", version.ref = "atomicfu" }
 
 # Runs JMH on the JVM. fluxo-kmp-conf adds its runtime library at the same version.
 # https://github.com/Kotlin/kotlinx-benchmark/releases

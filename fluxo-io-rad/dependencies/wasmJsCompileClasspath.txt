@@ -1,5 +1,3 @@
 :fluxo-io-bom
 org.jetbrains.kotlin:kotlin-stdlib-wasm-js:2.5.0
 org.jetbrains.kotlin:kotlin-stdlib:2.5.0
-org.jetbrains.kotlinx:atomicfu-wasm-js:0.33.0
-org.jetbrains.kotlinx:atomicfu:0.33.0

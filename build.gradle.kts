@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.android.lib) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
-    alias(libs.plugins.atomicfu) apply false
     alias(libs.plugins.kotlinx.benchmark) apply false
     alias(libs.plugins.kotlin.allopen) apply false
     alias(libs.plugins.kotlinx.bcv) apply false

@@ -5,7 +5,6 @@ import fluxo.io.rad.AsyncRandomAccessData
 import fluxo.io.util.calcLength
 import fluxo.io.util.checkOffsetAndCount
 import fluxo.io.util.readFully0
-import kotlinx.atomicfu.atomic
 
 /**
  * The single [AsyncRandomAccessData] implementation for natively non-blocking sources: a source
@@ -30,8 +29,8 @@ internal class AsyncAccessorRad private constructor(
 
     private val owner: AsyncAccessorRad = owner ?: this
 
-    /** Meaningful on handles only; a slice reads its owner's flag. */
-    private val closed = atomic(false)
+    /** One flag per handle: its slices hold the same object, so a read checks it directly. */
+    private val closed: AtomicInt = owner?.closed ?: AtomicInt(HANDLE_OPEN)
 
     init {
         checkOffsetAndCount(access.size, offset, size)
@@ -74,13 +73,13 @@ internal class AsyncAccessorRad private constructor(
 
     /** Idempotent per handle; a second close must not give back the ownership twice. */
     override fun close() {
-        if (owner === this && closed.compareAndSet(expect = false, update = true)) {
+        if (owner === this && closed.compareAndSet(HANDLE_OPEN, HANDLE_CLOSED)) {
             access.close()
         }
     }
 
     private fun ensureOpen() {
-        if (owner.closed.value) {
+        if (closed.load() != HANDLE_OPEN) {
             throw IOException(CLOSED_HANDLE_MESSAGE)
         }
     }

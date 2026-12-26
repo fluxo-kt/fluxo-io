@@ -20,8 +20,7 @@ publication), so every task here comes before the tag.
 
 - [ ] **Run the Wasm-WASI tests on `wasmtime`.** Kotlin 2.5 deprecates `nodejs()` for that target and Kotlin 2.7
   removes it; the test task must still reach a real `/tmp`.
-- [ ] **Drop the two Kotlin 2.5 bridges.** The `tsApiBuild` block in `fluxo-io-rad/build.gradle.kts` goes with the
-  first fluxo-bcv-js release that dumps an empty API by itself. The "newest Kotlin CodeQL supports" step in `build.yml`
+- [ ] **Drop the Kotlin 2.5 bridge for CodeQL.** The "newest Kotlin CodeQL supports" step in `build.yml`
   goes once a CodeQL release reads Kotlin 2.5 ([github/codeql#23167](https://github.com/github/codeql/issues/23167)).
 - [ ] **Clear the remaining npm alerts** (`minimatch`, `glob`, `serialize-javascript` in `.kotlin-js-store/yarn.lock`)
   when the Kotlin plugin ships a Mocha that allows the fixed versions. They reach only the test runner, never an

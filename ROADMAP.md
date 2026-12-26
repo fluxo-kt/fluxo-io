@@ -8,17 +8,13 @@ any lasting rule to its owner: [the contract](docs/spec/random-access-data.md), 
 
 ## Release 0.2.0
 
-One release uses the whole monthly Maven Central file budget, and the next two months then carry none
-([`.github/AGENTS.md`](.github/AGENTS.md), Release publication). A defect found after the tag waits that long, so every
-task here comes before the tag.
+A release spends a Maven Central budget shared with other projects ([`.github/AGENTS.md`](.github/AGENTS.md), Release
+publication), so every task here comes before the tag.
 
 - [ ] **Tag and publish** (`RELEASING.md`), only when the maintainer says so. An app that needs 0.2.0 sooner uses an
-  internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 61 publications and 1,328 files with signatures and
+  internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 8 publications and 160 files with signatures and
   checksums, against a monthly threshold of about 1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
-  - Maintainer decisions, with the count in hand: whether to spend one validation-only deployment
-    (`automaticRelease = false`, dropped afterwards) to learn if Central accepts klib targets without their empty
-    `-javadoc.jar` (212 files fewer, so the release would fit under the threshold; kotlinx and Ktor ship them); whether to ask Sonatype for a higher limit; whether any fluxo-kt artifact
-    counts as commercial.
+  - Maintainer decision: whether any fluxo-kt artifact counts as commercial, which needs a paid plan at any size.
 
 ### Any time, blocking nothing
 
@@ -38,10 +34,14 @@ after 0.2.0 by the maintainer's decision: no app waits for it, since apps can ta
 
 - [ ] **Add a seekable cursor over a `RandomAccessData`**, which every format parser needs first and otherwise writes
   again: its own position and handle (`share()`), big- and little-endian numbers that fail at end of data, and an optional
-  read-ahead window kept when the parser seeks back inside it. Without the window a parser with a 4 KB buffer
+  read-ahead window kept when the parser seeks back inside it. Okio's `FileHandle.reposition` drops its buffer on every
+  backward seek, so wrapping it is not enough. Without the window a parser with a 4 KB buffer
   multiplies the system calls, and no functional test shows it: assert the number of source reads. Cases: a seek past the
   end and then back must return the original bytes; two cursors over one source never share a position.
 - [ ] **Read entries from any bounded `RandomAccessData`.** Compare adapting an existing parser with owning one.
+  Candidates to adapt: [kmp-zip](https://github.com/henrik242/kmp-zip) (MPL-2.0; all targets, AES), whose `ZipFile` reads
+  through a `SeekableSource` of one positional `read` and a `size`; on the JVM, Apache Commons Compress through
+  `asSeekableByteChannel()`, which works already. Okio's ZIP reader opens entries only as forward streams.
   Expose a stored, unencrypted entry as a slice. Keep decompression outside the core: JVM and Android have
   `java.util.zip.Inflater`; choose another target's implementation when a consumer needs it.
 - [ ] **Reuse a nearby decoder for repeated reads of a compressed entry.** Candidates: decode forward, cache decoded
@@ -100,8 +100,13 @@ Test one only when a task above depends on it.
 
 Anything with a dependency goes in its own module.
 
-- **Export adapters:** Android `MediaDataSource` (API 23; reads after close return end of data), media3 `DataSource`
-  (`:fluxo-io-rad-media3`), `StorageManager.openProxyFileDescriptor` (API 26).
+- **Export adapters:** Android `MediaDataSource` (API 23; reads after close return end of data), which media3 also reads
+  through its own `MediaDataSourceAdapter`, so media3 needs no module here; `StorageManager.openProxyFileDescriptor` (API 26).
+- **Native memory:** Apple `NSData` as a source without a copy; on Kotlin/Native, reads straight into a `CPointer`, as
+  `ByteBuffer` reads do on the JVM.
+- **Byte strings:** Okio and kotlinx-io `ByteString` as a source without a copy, and a read that returns one.
+- **A kotlinx-io source that owns its data**, for a function that opens a file and returns only the source. Okio has this
+  route: `handle.source()`, then close the handle.
 - **Sources:** HTTP ranges (check 206 against 200, and `ETag`/`If-Range`); OPFS `FileSystemSyncAccessHandle` (dedicated
   workers only); browser `Blob` on Wasm-JS; Node async `FileHandle.read`; Bun `Bun.file().slice()`; Android
   `SharedMemory` (API 27) through the `ByteBuffer` source; several sources joined into one.

@@ -34,8 +34,10 @@ Central; its changes ship here.
 - Wasm-WASI target.
 - New modules: `fluxo-io-rad-okio` (`RandomAccessData.open(FileHandle)`,
   `RandomAccessData.asFileHandle()`, `RandomAccessData.source()`) and
-  `fluxo-io-rad-kotlinx-io` (`RandomAccessData.asRawSource()`). The core gains no
-  dependency.
+  `fluxo-io-rad-kotlinx-io` (`RandomAccessData.open(Path)`, `RandomAccessData.asRawSource()`).
+  The core gains no dependency.
+- `RandomAccessData.asSeekableByteChannel()` on JVM and Android 7+ (`Rad.asSeekableByteChannel` from
+  Java): a read-only channel over any source or slice, for libraries that take one, such as archive readers.
 - `io.github.fluxo-kt:fluxo-io-bom`: keeps the core and its adapters on one version.
   Gradle applies it automatically; Maven users import it and depend on the `-jvm` artifacts,
   e.g. `fluxo-io-rad-jvm`.
@@ -60,6 +62,10 @@ Central; its changes ship here.
 - Toolchain: built with Kotlin 2.5.0 at language 2.2, AGP 9, JVM target 8 (as in 0.1.0),
   Android minSdk 21. Consumers need Kotlin 2.1+ on the JVM and Kotlin 2.5+ on
   Native/JS/Wasm (a klib is readable only by its compiler's minor or newer).
+- Each module publishes its Native, JS and Wasm code as one Kotlin archive (`.kar.xz`) instead of
+  an artifact per target. Depend on the module itself (`fluxo-io-rad`): names such as
+  `fluxo-io-rad-iosarm64` do not exist. Shared multiplatform code (`commonMain`) that uses the library also needs
+  Kotlin 2.5+; an older Kotlin still builds its JVM and Android code.
 - Android: the ProGuard/R8 rule shipped with the library keeps only the names of volatile fields, so
   shrunk apps can rename its classes.
 - Publishing via Maven Central Portal (vanniktech); Sonatype S01/OSSRH retired.

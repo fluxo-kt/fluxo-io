@@ -101,8 +101,9 @@ only reads forward, use the provider stream directly. An asset with a known
 length stops at that length.
 
 > [!TIP]
-> On JVM and Android, `ByteBuffer` reads, `transferTo(channel)` and an
-> `InputStream` view are provided for existing APIs.
+> On JVM and Android, `ByteBuffer` reads, `transferTo(channel)`, an `InputStream` view and a
+> `SeekableByteChannel` view (`asSeekableByteChannel()`, Android 7+) are provided for existing APIs.
+> The channel view lets archive readers such as Apache Commons Compress work on any source or slice.
 
 Adapter modules, which keep Okio and kotlinx-io out of the core (it depends
 only on the Kotlin stdlib, plus AtomicFU off the JVM). Adapters call the core's internal API,
@@ -114,8 +115,13 @@ without it hold no JVM classes, and Maven cannot follow them to the right artifa
 
 - `io.github.fluxo-kt:fluxo-io-rad-okio`: `RandomAccessData.open(FileHandle)`,
   `RandomAccessData.asFileHandle()` and `RandomAccessData.source(position)`.
-- `io.github.fluxo-kt:fluxo-io-rad-kotlinx-io`:
-  `RandomAccessData.asRawSource(position)`.
+- `io.github.fluxo-kt:fluxo-io-rad-kotlinx-io`: `RandomAccessData.open(Path)` for a kotlinx-io
+  `Path`, and `RandomAccessData.asRawSource(position)`.
+
+To parse numbers and text today, use the library you already have. With Okio, keep
+`val handle = rad.share().asFileHandle()`, read from `handle.source().buffer()` and move with
+`handle.reposition(source, position)`. With kotlinx-io, read from `rad.asRawSource(position).buffered()`;
+Ktor takes that same source as `ByteReadChannel(source)`.
 
 [RandomAccessData]: fluxo-io-rad/src/commonMain/kotlin/fluxo/io/rad/RandomAccessData.common.kt
 

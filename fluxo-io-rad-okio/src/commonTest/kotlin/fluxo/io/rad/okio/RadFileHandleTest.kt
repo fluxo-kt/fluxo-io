@@ -35,6 +35,24 @@ internal class RadFileHandleTest {
         handle.close()
     }
 
+    /** The README recipe for parsers: Okio's buffered numbers, moved by the handle. */
+    @Test
+    fun aBufferedSourceMovesWithTheHandle() {
+        val handle = rad.asFileHandle()
+        val source = handle.source().buffer()
+        for (position in longArrayOf(120, 7, 64)) {
+            handle.reposition(source, position)
+            val at = position.toInt()
+            val expected = (0..3).fold(0) { sum, i ->
+                sum or (bytes[at + i].toInt() and 0xFF shl (8 * i))
+            }
+            assertEquals(expected, source.readIntLe(), "at $position")
+            assertEquals(position + 4, handle.position(source))
+        }
+        source.close()
+        handle.close()
+    }
+
     /** Okio releases the handle only after its last source closes; only then is the data closed. */
     @Test
     fun closesTheDataOnceTheHandleAndItsSourcesAreClosed() {

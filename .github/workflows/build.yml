@@ -51,10 +51,10 @@ jobs:
           - { shard: web, os: ubuntu-24.04, targets: 'JVM,COMMON_JS', tasks: 'allTests assemble -x jvmTest' }
           - { shard: linux, os: ubuntu-24.04, targets: 'JVM,LINUX,ANDROID_NATIVE', tasks: 'allTests assemble -x jvmTest', konan: true }
           - { shard: mingw, os: windows-2025, targets: 'JVM,MINGW', tasks: 'allTests assemble -x jvmTest', konan: true, cache-writer: true }
-          - { shard: macos, os: macos-15, targets: 'JVM,MACOS', tasks: 'allTests assemble -x jvmTest', konan: true }
-          - { shard: ios, os: macos-15, targets: 'JVM,IOS', tasks: 'allTests assemble -x jvmTest', konan: true, cache-writer: true }
-          - { shard: tvos, os: macos-15, targets: 'JVM,TVOS', tasks: 'allTests assemble -x jvmTest', konan: true }
-          - { shard: watchos, os: macos-15, targets: 'JVM,WATCHOS', tasks: 'allTests assemble -x jvmTest', konan: true }
+          - { shard: macos, os: macos-26, targets: 'JVM,MACOS', tasks: 'allTests assemble -x jvmTest', konan: true }
+          - { shard: ios, os: macos-26, targets: 'JVM,IOS', tasks: 'allTests assemble -x jvmTest', konan: true, cache-writer: true }
+          - { shard: tvos, os: macos-26, targets: 'JVM,TVOS', tasks: 'allTests assemble -x jvmTest', konan: true }
+          - { shard: watchos, os: macos-26, targets: 'JVM,WATCHOS', tasks: 'allTests assemble -x jvmTest', konan: true }
           # JVM tests on the bytecode floor (8), an LTS between, and the newest LTS; the build itself
           # stays on 21.
           - { shard: jdk8, os: ubuntu-24.04, targets: JVM, tasks: 'jvmTest', jdk: '8' }
@@ -367,7 +367,7 @@ jobs:
 
   publishSnapshot:
     needs: [ buildAndCheck, snapshotVersion ]
-    runs-on: macos-15
+    runs-on: macos-26
     if: needs.snapshotVersion.outputs.is_snapshot == 'true'
     permissions:
       contents: read

@@ -24,8 +24,6 @@ task here comes before the tag.
 
 - [ ] **Run the Wasm-WASI tests on `wasmtime`.** Kotlin 2.5 deprecates `nodejs()` for that target and Kotlin 2.7
   removes it; the test task must still reach a real `/tmp`.
-- [ ] **Move the Apple jobs to the `macos-26` runner** (`build.yml` and `release.yml`) before GitHub retires `macos-15`. Its default Xcode must be one the current
-  Kotlin supports, and all four Apple shards must pass.
 - [ ] **Drop the two Kotlin 2.5 bridges.** The `tsApiBuild` block in `fluxo-io-rad/build.gradle.kts` goes with the
   first fluxo-bcv-js release that dumps an empty API by itself. The "newest Kotlin CodeQL supports" step in `build.yml`
   goes once a CodeQL release reads Kotlin 2.5 ([github/codeql#23167](https://github.com/github/codeql/issues/23167)).

@@ -111,19 +111,28 @@ private constructor(access: FileChannelAccess, offset: Long, size: Long, owner: 
             } catch (e: ClosedByInterruptException) {
                 throw e
             } catch (e: ClosedChannelException) {
-                throw explained(e, channel)
+                // An open channel means the transferTo target is closed: the caller's own error.
+                throw if (channel.isOpen) e else PassedChannelClosedException(e)
             } finally {
                 channels.release(channel)
             }
         }
+    }
 
-        /** Only a passed-in channel can be closed by an interrupt of another reader. */
-        private fun explained(e: ClosedChannelException, channel: FileChannel): IOException =
-            // An open channel means the transferTo target is closed: the caller's own error.
-            if (channel.isOpen) e else IOException(
-                "FileChannel was closed because a thread reading it was interrupted, and a " +
-                    "passed-in channel cannot be opened again; use RandomAccessData.open(file)",
-                e,
-            )
+    /**
+     * Only a passed-in channel can be closed under its readers: by its owner, or by an interrupt of
+     * any thread reading it. Nothing tells the two apart, so the message names both. Still a
+     * [ClosedChannelException], as every other channel source throws.
+     */
+    private class PassedChannelClosedException(cause: ClosedChannelException) :
+        ClosedChannelException() {
+
+        init {
+            initCause(cause)
+        }
+
+        override val message: String
+            get() = "The passed-in FileChannel was closed by its owner or by an interrupt of a " +
+                "thread reading it, and cannot be opened again; use RandomAccessData.open(file)"
     }
 }

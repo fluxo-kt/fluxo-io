@@ -2,11 +2,14 @@ package fluxo.io.rad
 
 import fluxo.io.nio.limitCompat
 import fluxo.io.nio.positionCompat
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.channels.AsynchronousFileChannel
+import java.nio.channels.ClosedChannelException
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -127,6 +130,30 @@ internal class RadPassedSourceTest {
         assertContentEquals(byteArrayOf(40, 50), shared.readAllBytes(), name)
         shared.close()
         assertFalse(passed.isOpen(), "$name: left open")
+    }
+
+    /**
+     * The caller may close a channel it passed in. Reads then fail with the documented type, and
+     * the message must not blame an interrupt that never happened.
+     */
+    @Test
+    fun aChannelClosedByItsCallerFailsReadsAsClosed() {
+        val file = temporary.newFile().also { it.writeBytes(bytes) }
+        val channel = file.inputStream().channel
+        RadFileChannelAccessor(channel).use { data ->
+            channel.close()
+            val reads = listOf<() -> Any>(
+                { data.read(ByteArray(2)) },
+                { data.read(ByteBuffer.allocate(2), 0) },
+                { data.readByteAt(0) },
+                { data.readAllBytes() },
+                { data.transferTo(ByteArrayOutputStream()) },
+            )
+            for (read in reads) {
+                val e = assertFailsWith<ClosedChannelException> { read() }
+                assertContains(e.message.orEmpty(), "closed by its owner or by an interrupt")
+            }
+        }
     }
 
     @Test

@@ -5,6 +5,8 @@ package fluxo.io.rad
 import fluxo.io.IOException
 import fluxo.io.nio.clearCompat
 import fluxo.io.nio.flipCompat
+import fluxo.io.nio.limitCompat
+import fluxo.io.nio.positionCompat
 import fluxo.io.nio.releaseCompat
 import fluxo.io.toArray
 import fluxo.io.util.EMPTY_BYTE_ARRAY
@@ -12,6 +14,7 @@ import fluxo.io.util.toIntChecked
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.channels.Channels
 import java.nio.channels.ClosedChannelException
@@ -19,9 +22,12 @@ import java.util.concurrent.Callable
 import java.util.concurrent.CyclicBarrier
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import kotlin.math.max
+import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -42,6 +48,8 @@ internal abstract class AbstractRandomAccessDataTest(
 
     companion object {
         private val DEFAULT_TIMEOUT = 9.seconds
+        private const val RANDOM_STEPS = 400
+        private const val READ_ONLY = 3
 
         val BYTES = ByteArray(256)
 
@@ -211,6 +219,118 @@ internal abstract class AbstractRandomAccessDataTest(
             }
         }
     }
+
+    /**
+     * [RadContract] runs random operations through arrays only. These two run the JVM-only paths:
+     * any kind of buffer with any position and limit, and a stream. Fixed seeds repeat a failure.
+     */
+    @Test
+    fun randomBufferReadsTouchOnlyTheirRange() {
+        val data = ByteArray(3000) { (it * 31 + 7).toByte() }
+        openFile(data).use { whole ->
+            repeat(RANDOM_STEPS) { step ->
+                val random = Random(step)
+                val start = random.nextInt(data.size)
+                val size = random.nextInt(data.size - start + 1)
+                val position = random.nextInt(size + 1)
+                val source = whole.slice(start.toLong(), size.toLong())
+                val kind = random.nextInt(4)
+                val buffer = randomBuffer(random, kind)
+                val from = buffer.position()
+                val limit = buffer.limit()
+                val room = minOf(limit - from, size - position)
+                val d = "step=$step kind=$kind position=$position size=$size $buffer"
+
+                val before = buffer.allBytes()
+                if (kind == READ_ONLY) {
+                    if (room > 0) assertFails(d) { source.read(buffer, position.toLong()) }
+                    assertEquals(from, buffer.position(), d)
+                } else {
+                    val count = source.read(buffer, position.toLong())
+                    if (position == size) assertEquals(-1, count, d)
+                    else assertTrue(count in minOf(1, room)..room, "$d: read $count of $room")
+                    val filled = max(count, 0)
+                    assertEquals(from + filled, buffer.position(), d)
+                    data.copyInto(before, from, start + position, start + position + filled)
+                }
+                assertEquals(limit, buffer.limit(), d)
+                assertEquals(before, buffer.allBytes(), d)
+            }
+        }
+    }
+
+    @Test
+    fun randomStreamCallsMatchAPlainArray() {
+        val data = ByteArray(3000) { (it * 31 + 7).toByte() }
+        openFile(data).use { whole ->
+            for (seed in 1..RANDOM_STEPS / 20) {
+                val random = Random(seed)
+                val start = random.nextInt(data.size)
+                val stream = whole.slice(start.toLong()).asInputStream()
+                var at = start
+                var mark = start
+                repeat(20) { step ->
+                    val d = "seed=$seed step=$step start=$start at=$at"
+                    val left = data.size - at
+                    when (random.nextInt(6)) {
+                        0 -> {
+                            val expected = if (left == 0) -1 else data[at++].toInt() and 0xFF
+                            assertEquals(expected, stream.read(), d)
+                        }
+                        1 -> {
+                            val asked = random.nextInt(-2, 900)
+                            val skipped = stream.skip(asked.toLong()).toInt()
+                            assertTrue(skipped in 0..max(0, minOf(asked, left)), "$d: $skipped")
+                            at += skipped
+                        }
+                        2 -> stream.mark(0).also { mark = at }
+                        3 -> stream.reset().also { at = mark }
+                        4 -> assertEquals(left, stream.available(), d)
+                        else -> at += randomBulkRead(random, stream, data, at, d)
+                    }
+                }
+            }
+        }
+    }
+
+    /** One bulk read of [stream] standing at [at] in [data]; returns the bytes it moved past. */
+    private fun randomBulkRead(
+        random: Random, stream: InputStream, data: ByteArray, at: Int, d: String,
+    ): Int {
+        val target = ByteArray(random.nextInt(900))
+        val offset = random.nextInt(target.size + 1)
+        val length = target.size - offset
+        val left = data.size - at
+        val count = stream.read(target, offset, length)
+        when {
+            length == 0 -> assertEquals(0, count, d)
+            left == 0 -> assertEquals(-1, count, d)
+            else -> assertTrue(count in 1..minOf(length, left), "$d: $count")
+        }
+        val filled = max(count, 0)
+        val expected = ByteArray(target.size)
+        data.copyInto(expected, offset, at, at + filled)
+        assertEquals(expected, target, d)
+        return filled
+    }
+
+    private fun randomBuffer(random: Random, kind: Int): ByteBuffer {
+        val capacity = random.nextInt(1200)
+        val buffer = when (kind) {
+            0 -> ByteBuffer.allocate(capacity)
+            1 -> ByteBuffer.allocateDirect(capacity)
+            // Its view starts past the start of the backing array.
+            2 -> ByteBuffer.wrap(ByteArray(capacity + 9), 5, capacity).slice()
+            else -> ByteBuffer.allocate(capacity).asReadOnlyBuffer()
+        }
+        buffer.limitCompat(random.nextInt(capacity + 1))
+        buffer.positionCompat(random.nextInt(buffer.limit() + 1))
+        return buffer
+    }
+
+    /** From 0 to the capacity, whatever the position and limit are. */
+    private fun ByteBuffer.allBytes(): ByteArray =
+        duplicate().also { it.clearCompat() }.toArray()
 
     /**
      * Every transfer path, on a slice that starts past 0 (impls add their section offset) and

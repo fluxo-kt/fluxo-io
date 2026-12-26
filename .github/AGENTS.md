@@ -119,7 +119,8 @@ silently breaks two pipelines after a `/ff` to `dev`:
 - **Releases and snapshots are published from Linux, NEVER a macOS runner:** GitHub sometimes has none free and then drops the job. Linux compiles every Apple library as long as neither this build nor a dependency module of it declares C interop (`cinterops`) or CocoaPods; adding either breaks that. Linux runs no Apple tests, so the tagged commit needs its Apple test jobs passed first: when GitHub drops one ("not acquired by Runner"), run the job's exact tasks on a Mac at that commit and read the number of tests in `build/test-results`: without that platform's simulator installed Kotlin skips every test and still exits 0.
 - **Central Portal only.** S01/OSSRH and legacy host APIs are dead;
   workflows must use `publishToMavenCentral` with **manual Portal release**
-  (`automaticRelease = false`). Do not call `publishAndReleaseToMavenCentral`.
+  (`automaticRelease = false`). Do not call `publishAndReleaseToMavenCentral`. `central-deployment.yml` reads,
+  publishes or drops the uploaded deployment without a Portal login.
 - **A tag is not a release.** A version counts as released only once
   `repo1.maven.org` serves it; a tag whose release workflow fails publishes
   nothing. Docs must name only published versions.

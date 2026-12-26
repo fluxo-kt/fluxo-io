@@ -57,7 +57,9 @@ repositories {
 6. Push a signed release tag `v<version>` that exactly matches the catalog
    version.
 7. Let `.github/workflows/release.yml` run `publishToMavenCentral`.
-8. Review the deployment in Central Portal, then publish it manually.
+8. Take the deployment ID from the Publish step's log and read what was uploaded:
+   `gh workflow run central-deployment.yml -f deployment_id=<id> -f action=status`. When it is `VALIDATED` and lists
+   every module, run it again with `action=publish`. The Central Portal website does the same after a login.
 9. Confirm `https://repo1.maven.org/maven2/io/github/fluxo-kt/fluxo-io-rad/<version>/`
    exists before README or CHANGELOG present the version as released. A pushed
    tag proves nothing: if the release workflow fails, nothing is published.

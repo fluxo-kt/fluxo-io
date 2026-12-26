@@ -33,6 +33,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * If the [Job] of the current coroutine is cancelled or completed while this suspending function
  * is waiting, this function *closes the underlying channel* and immediately resumes
  * with [CancellationException].
+ *
+ * Needs `kotlinx-coroutines-core`, which this library does not bring along.
  */
 @JvmSynthetic
 @RequiresApi(26)
@@ -48,6 +50,8 @@ public suspend fun AsynchronousFileChannel.aLock(): FileLock =
  * If the [Job] of the current coroutine is cancelled or completed while this suspending function
  * is waiting, this function *closes the underlying channel* and immediately resumes
  * with [CancellationException].
+ *
+ * Needs `kotlinx-coroutines-core`, which this library does not bring along.
  */
 @JvmSynthetic
 @RequiresApi(26)
@@ -66,6 +70,8 @@ public suspend fun AsynchronousFileChannel.aLock(
  * If the [Job] of the current coroutine is cancelled or completed while this suspending function
  * is waiting, this function *closes the underlying channel* and immediately resumes
  * with [CancellationException].
+ *
+ * Needs `kotlinx-coroutines-core`, which this library does not bring along.
  */
 @JvmSynthetic
 @RequiresApi(26)
@@ -81,6 +87,8 @@ public suspend fun AsynchronousFileChannel.aRead(buf: ByteBuffer, position: Long
  * If the [Job] of the current coroutine is cancelled or completed while this suspending function
  * is waiting, this function *closes the underlying channel* and immediately resumes
  * with [CancellationException].
+ *
+ * Needs `kotlinx-coroutines-core`, which this library does not bring along.
  */
 @JvmSynthetic
 @RequiresApi(26)
@@ -96,6 +104,8 @@ public suspend fun AsynchronousFileChannel.aWrite(buf: ByteBuffer, position: Lon
  * If the [Job] of the current coroutine is cancelled or completed while this suspending function
  * is waiting, this function *closes the underlying channel* and immediately resumes
  * with [CancellationException].
+ *
+ * Needs `kotlinx-coroutines-core`, which this library does not bring along.
  */
 @JvmSynthetic
 @RequiresApi(26)
@@ -111,6 +121,8 @@ public suspend fun AsynchronousServerSocketChannel.aAccept(): AsynchronousSocket
  * If the [Job] of the current coroutine is cancelled or completed while this suspending function
  * is waiting, this function *closes the underlying channel* and immediately resumes
  * with [CancellationException].
+ *
+ * Needs `kotlinx-coroutines-core`, which this library does not bring along.
  */
 @JvmSynthetic
 @RequiresApi(26)
@@ -126,6 +138,8 @@ public suspend fun AsynchronousSocketChannel.aConnect(socketAddress: SocketAddre
  * If the [Job] of the current coroutine is cancelled or completed while this suspending function
  * is waiting, this function *closes the underlying channel* and immediately resumes
  * with [CancellationException].
+ *
+ * Needs `kotlinx-coroutines-core`, which this library does not bring along.
  */
 @JvmSynthetic
 @RequiresApi(26)
@@ -142,6 +156,8 @@ public suspend fun AsynchronousSocketChannel.aRead(
  * If the [Job] of the current coroutine is cancelled or completed while this suspending function
  * is waiting, this function *closes the underlying channel* and immediately resumes
  * with [CancellationException].
+ *
+ * Needs `kotlinx-coroutines-core`, which this library does not bring along.
  */
 @JvmSynthetic
 @RequiresApi(26)

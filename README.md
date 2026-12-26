@@ -106,8 +106,10 @@ length stops at that length.
 > The channel view lets archive readers such as Apache Commons Compress work on any source or slice.
 
 Support for other libraries is optional: the core needs only the Kotlin standard library, on every
-platform. Add an adapter module only if you use Okio or kotlinx-io. Adapters call the core's internal API,
-so they must match its version: Gradle aligns them on its own (every module depends on
+platform. Add an adapter module only if you use Okio or kotlinx-io, and `kotlinx-coroutines-core` only
+if you pass its dispatchers to `asAsync` or call the `fluxo.io.nio` channel functions (`aRead`, `aWrite`, …).
+
+Adapters call the core's internal API, so they must match its version: Gradle aligns them on its own (every module depends on
 `io.github.fluxo-kt:fluxo-io-bom`).
 
 With Maven, import that BOM and add `-jvm` to each artifact name, e.g. `fluxo-io-rad-jvm`: the names

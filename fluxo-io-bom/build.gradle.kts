@@ -11,9 +11,16 @@ dependencies {
         api(projects.fluxoIoRad)
         api(projects.fluxoIoRadOkio)
         api(projects.fluxoIoRadKotlinxIo)
+        api(projects.fluxoIoRadCoroutines)
         // Maven reads no Gradle metadata, so it cannot get from `fluxo-io-rad` to the JVM
         // artifact: a Maven project names the `-jvm` artifacts itself.
-        for (module in listOf(projects.fluxoIoRad, projects.fluxoIoRadOkio, projects.fluxoIoRadKotlinxIo)) {
+        val modules = listOf(
+            projects.fluxoIoRad,
+            projects.fluxoIoRadOkio,
+            projects.fluxoIoRadKotlinxIo,
+            projects.fluxoIoRadCoroutines,
+        )
+        for (module in modules) {
             api("io.github.fluxo-kt:${module.name}-jvm:${libs.versions.version.get()}")
         }
     }

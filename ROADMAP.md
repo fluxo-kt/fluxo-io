@@ -118,10 +118,6 @@ Anything with a dependency goes in its own module.
   read that returns 0 falls back to a one-byte read; the caller can cancel between reads.
 - **Async reads into a `ByteBuffer`** (JVM and Android): `AsyncRandomAccessData` reads only into arrays. Until then,
   `withContext(Dispatchers.IO) { rad.read(buffer, position) }`.
-- **Stricter async adapter:** `asAsync` can start a queued read after cancellation, on every target, because only
-  `kotlinx-coroutines` can tell that the caller was cancelled. `withContext(dispatcher) { rad.read(…) }` skips such a
-  read already, so a stricter adapter, in its own optional module, must offer more than that. It keeps one dispatch
-  per blocking call and leaves the destination untouched by others until the call returns.
 - **Stream limits:** `maxPoolSize` caps idle streams. A cap on active streams makes callers wait or fail.
 - **Transfers:** readiness-aware transfer into nonblocking channels; direct delivery to a device.
 - **Memory:** borrowed windows separate from retained ones, since a small borrow can pin a large mapping; retained memory

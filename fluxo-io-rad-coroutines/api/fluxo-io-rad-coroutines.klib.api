@@ -1,0 +1,10 @@
+// Klib ABI Dump
+// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, mingwX64, tvosArm64, tvosSimulatorArm64, wasmJs, wasmWasi, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.fluxo-kt:fluxo-io-rad-coroutines>
+final fun (fluxo.io.rad/RandomAccessData).fluxo.io.rad.coroutines/asAsync(kotlinx.coroutines/CoroutineDispatcher = ...): fluxo.io.rad/AsyncRandomAccessData // fluxo.io.rad.coroutines/asAsync|asAsync@fluxo.io.rad.RandomAccessData(kotlinx.coroutines.CoroutineDispatcher){}[0]
+final suspend fun (fluxo.io.rad/AsyncRandomAccessData.Companion).fluxo.io.rad.coroutines/open(kotlin/String): fluxo.io.rad/AsyncRandomAccessData // fluxo.io.rad.coroutines/open|open@fluxo.io.rad.AsyncRandomAccessData.Companion(kotlin.String){}[0]

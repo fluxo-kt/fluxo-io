@@ -55,12 +55,19 @@ RandomAccessData.open("data.bin").use { rad ->
 }
 ```
 
-Reads block the calling thread. On JVM and Android, use
-`rad.asAsync(Dispatchers.IO)` to run a blocking read on a worker. You can reuse
-the destination after the call returns or throws. A blocking read can run to
-completion after cancellation. For nonblocking reads on JavaScript, use
-`AsyncRandomAccessData.open(path)` on Node or `open(blob)` in a browser. The Node
-factory opens the file synchronously.
+These reads block the calling thread. For coroutines, add `fluxo-io-rad-coroutines`:
+
+```kotlin
+AsyncRandomAccessData.open("data.bin").use { data ->
+    val count = data.read(buffer, position = 100)
+}
+```
+
+Neither opening nor reading blocks the caller, on any platform with threads, and Node reads
+with its own asynchronous `fs`. A cancelled read that has not started never runs; one that is
+running is waited for, so your buffer is yours again when the call ends. For other sources
+(Android descriptors, streams), use `rad.asAsync()`. In a browser, read a `Blob` with
+`AsyncRandomAccessData.open(blob)` from the core.
 
 | Platform           | `RandomAccessData.open(path)` reads with  | Also                                                  |
 |:-------------------|:------------------------------------------|:------------------------------------------------------|
@@ -106,8 +113,8 @@ length stops at that length.
 > The channel view lets archive readers such as Apache Commons Compress work on any source or slice.
 
 Support for other libraries is optional: the core needs only the Kotlin standard library, on every
-platform. Add an adapter module only if you use Okio or kotlinx-io, and `kotlinx-coroutines-core` only
-if you pass its dispatchers to `asAsync` or call the `fluxo.io.nio` channel functions (`aRead`, `aWrite`, …).
+platform. Add an adapter module only if you use Okio, kotlinx-io or coroutines. The `fluxo.io.nio` channel functions
+(`aRead`, `aWrite`, …) need `kotlinx-coroutines-core`.
 
 Adapters call the core's internal API, so they must match its version: Gradle aligns them on its own (every module depends on
 `io.github.fluxo-kt:fluxo-io-bom`).
@@ -115,6 +122,8 @@ Adapters call the core's internal API, so they must match its version: Gradle al
 With Maven, import that BOM and add `-jvm` to each artifact name, e.g. `fluxo-io-rad-jvm`: the names
 without it hold no JVM classes, and Maven cannot follow them to the right artifact as Gradle does.
 
+- `io.github.fluxo-kt:fluxo-io-rad-coroutines`: `AsyncRandomAccessData.open(path)` and
+  `RandomAccessData.asAsync()`.
 - `io.github.fluxo-kt:fluxo-io-rad-okio`: `RandomAccessData.open(FileHandle)`,
   `RandomAccessData.asFileHandle()` and `RandomAccessData.source(position)`.
 - `io.github.fluxo-kt:fluxo-io-rad-kotlinx-io`: `RandomAccessData.open(Path)` for a kotlinx-io

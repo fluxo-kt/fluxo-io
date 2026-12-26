@@ -48,8 +48,8 @@ public actual interface RandomAccessData : AutoCloseable {
 
 
     @Deprecated(
-        "Suspends but blocks the calling thread for the whole read. Use asAsync(dispatcher), " +
-            "e.g. rad.asAsync(Dispatchers.IO).read(…).",
+        "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
+            "and use rad.asAsync().read(…).",
         level = DeprecationLevel.ERROR,
     )
     public actual suspend fun readAsync(
@@ -60,8 +60,8 @@ public actual interface RandomAccessData : AutoCloseable {
     ): Int
 
     @Deprecated(
-        "Suspends but blocks the calling thread for the whole read. Use asAsync(dispatcher), " +
-            "e.g. rad.asAsync(Dispatchers.IO).read(…).",
+        "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
+            "and use rad.asAsync().read(…).",
         level = DeprecationLevel.ERROR,
     )
     public actual suspend fun readFullyAsync(

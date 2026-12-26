@@ -1,0 +1,8 @@
+:fluxo-io-bom
+:fluxo-io-rad
+org.jetbrains.kotlin:kotlin-stdlib-wasm-wasi:2.5.0
+org.jetbrains.kotlin:kotlin-stdlib:2.5.0
+org.jetbrains.kotlinx:atomicfu-wasm-wasi:0.32.1
+org.jetbrains.kotlinx:atomicfu:0.32.1
+org.jetbrains.kotlinx:kotlinx-coroutines-core-wasm-wasi:1.11.0
+org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0

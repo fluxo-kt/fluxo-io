@@ -34,8 +34,8 @@ complexity:
 
 coroutines:
   InjectDispatcher:
-    # A test choosing the context it passes to `asAsync` IS the injection; library code never
-    # names a dispatcher (callers choose it), so the rule stays on for production sources.
+    # A test choosing the dispatcher it passes to `asAsync` IS the injection. Production code names one only as
+    # the default of a parameter callers can replace, so the rule stays on there.
     excludes: [ '**/*Test/**' ]
 
 empty-blocks:

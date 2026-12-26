@@ -26,7 +26,7 @@ fkcSetupMultiplatform(
         commonJvm.main.dependencies {
             implementation(projects.fluxoIoRad)
             implementation(libs.androidx.annotation)
-            implementation(libs.coroutines)
+            implementation(projects.fluxoIoRadCoroutines)
         }
         commonJvm.test.dependencies {
             implementation(libs.kotlin.test.junit)

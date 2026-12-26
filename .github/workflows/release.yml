@@ -130,6 +130,7 @@ jobs:
             io.github.fluxo-kt:fluxo-io-bom
             io.github.fluxo-kt:fluxo-io-rad-okio
             io.github.fluxo-kt:fluxo-io-rad-kotlinx-io
+            io.github.fluxo-kt:fluxo-io-rad-coroutines
 
       - name: Publish
         id: central_portal

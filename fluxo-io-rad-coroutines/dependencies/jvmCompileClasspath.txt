@@ -1,0 +1,7 @@
+:fluxo-io-bom
+:fluxo-io-rad
+org.jetbrains.kotlin:kotlin-stdlib:2.2.21
+org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.11.0
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.11.0
+org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
+org.jetbrains:annotations:23.0.0

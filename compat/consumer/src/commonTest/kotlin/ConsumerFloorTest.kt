@@ -1,8 +1,10 @@
 import fluxo.io.rad.RadByteArrayAccessor
+import fluxo.io.rad.coroutines.asAsync
 import fluxo.io.rad.kotlinx.io.asRawSource
 import fluxo.io.rad.okio.source
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
+import kotlinx.coroutines.test.runTest
 import kotlinx.io.buffered
 import kotlinx.io.readByteArray
 import okio.buffer
@@ -26,5 +28,12 @@ class ConsumerFloorTest {
         val expected = data.copyOfRange(60, 64)
         assertContentEquals(expected, rad.source(60L).buffer().readByteArray())
         assertContentEquals(expected, rad.asRawSource(60L).buffered().readByteArray())
+    }
+
+    @Test
+    fun readsThroughThePublishedCoroutinesModule() = runTest {
+        val out = ByteArray(4)
+        RadByteArrayAccessor(ByteArray(64) { it.toByte() }).asAsync().use { it.readFully(out, 60) }
+        assertContentEquals(byteArrayOf(60, 61, 62, 63), out)
     }
 }

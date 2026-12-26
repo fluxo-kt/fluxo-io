@@ -1,0 +1,6 @@
+public final class fluxo/io/rad/coroutines/RadCoroutines {
+	public static final fun asAsync (Lfluxo/io/rad/RandomAccessData;Lkotlinx/coroutines/CoroutineDispatcher;)Lfluxo/io/rad/AsyncRandomAccessData;
+	public static synthetic fun asAsync$default (Lfluxo/io/rad/RandomAccessData;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lfluxo/io/rad/AsyncRandomAccessData;
+	public static final fun open (Lfluxo/io/rad/AsyncRandomAccessData$Companion;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

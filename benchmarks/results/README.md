@@ -46,9 +46,11 @@ Ordered by throughput, 3,000 reads per run.
 
 ## Reads from coroutines
 
-**Do not reach for `aRead` to go faster.** It took 1.7 to 19 times as long as `asAsync(Dispatchers.IO)` in five of six cases; in the sixth (64 readers, 1 MB) the two cannot be told apart. Skipping a cancelled caller's queued read, with `withContext(Dispatchers.IO) { rad.read(buffer, position) }`, showed no measurable slowdown and allocates about 50 to 130 bytes more per read.
+**Use `asAsync()` or `AsyncRandomAccessData.open(path)` from `fluxo-io-rad-coroutines`; do not reach for `aRead` to go faster.** `aRead` took 1.7 to 19 times as long as the trial adapter in five of six cases; in the sixth (64 readers, 1 MB) the two cannot be told apart.
 
-Measured on a busy Mac (macOS 27, JDK 21, file in the page cache): 256 reads per operation, eight rounds, a fresh process per case, order shuffled each round. Not measured: Android, Linux, and Windows, whose asynchronous channel works differently. Raw rows: [`2026-12-suspending-reads.jsonl`](2026-12-suspending-reads.jsonl). "With a check" (`CHECKED`) was a trial version of `asAsync` that tests the caller's job itself.
+The module reads through `withContext(Dispatchers.IO)`, the `withContext` column. The trial adapter, `asAsync(IO)` in the tables, had no coroutines dependency and so ran a cancelled caller's queued read anyway; proper cancellation costs no measurable time and about 50 to 130 more bytes per read.
+
+Measured on a busy Mac (macOS 27, JDK 21, file in the page cache): 256 reads per operation, eight rounds, a fresh process per case, order shuffled each round. Not measured: Android, Linux, and Windows, whose asynchronous channel works differently. Raw rows: [`2026-12-suspending-reads.jsonl`](2026-12-suspending-reads.jsonl). "With a check" (`CHECKED`) is the trial adapter testing the caller's job itself.
 
 Time against `asAsync(IO)` in the same round, below 1 is faster, with the 95% interval. "Again" is the same code run twice and shows the noise:
 

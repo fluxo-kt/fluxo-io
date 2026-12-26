@@ -71,8 +71,9 @@ Before publishing a release deployment, verify:
   project does the same with Maven on Java 8 (needs Docker), and no
   published metadata names a Beta/RC dependency. CI does not run it.
 - Root metadata coordinates are `io.github.fluxo-kt:fluxo-io-rad:<version>`,
-  `fluxo-io-rad-okio:<version>`, `fluxo-io-rad-kotlinx-io:<version>` and
-  `fluxo-io-bom:<version>` (a POM-only platform listing the other three).
+  `fluxo-io-rad-okio:<version>`, `fluxo-io-rad-kotlinx-io:<version>`,
+  `fluxo-io-rad-coroutines:<version>` and
+  `fluxo-io-bom:<version>` (a POM-only platform listing the others).
 - Target artifacts keep their module-name prefix.
 - Each library publication has a POM, Gradle module metadata, sources jar, and
   javadoc jar; the BOM has the POM and module metadata only.

@@ -35,5 +35,9 @@
       <groupId>io.github.fluxo-kt</groupId>
       <artifactId>fluxo-io-rad-kotlinx-io-jvm</artifactId>
     </dependency>
+    <dependency>
+      <groupId>io.github.fluxo-kt</groupId>
+      <artifactId>fluxo-io-rad-coroutines-jvm</artifactId>
+    </dependency>
   </dependencies>
 </project>

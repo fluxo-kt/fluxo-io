@@ -15,8 +15,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.fail
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -190,14 +188,4 @@ internal fun assertEmptyRad(empty: RandomAccessData) = empty.use {
 
     assertFailsWith<IndexOutOfBoundsException> { empty.readFrom(1) }
     assertFailsWith<IndexOutOfBoundsException> { empty.readByteAt(-1L) }
-
-    runBlocking {
-        val async = empty.asAsync(Dispatchers.IO)
-        assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 0))
-        assertEquals(-1, async.read(ByteArray(1), 0))
-        assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 1))
-        assertEquals(-1, async.read(ByteArray(1), 1))
-        assertEquals(-1, async.read(EMPTY_BYTE_ARRAY, 0, maxLength = 0))
-        assertEquals(-1, async.readFully(ByteArray(1), 0))
-    }
 }

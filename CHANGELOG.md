@@ -14,9 +14,9 @@ Central; its changes ship here.
   close (it cannot leak) and reads only while its handle is open.
 - `RandomAccessData.share()`: another handle that keeps the data open on its
   own; close it once.
-- `AsyncRandomAccessData` and `RandomAccessData.asAsync(blockingContext)`: reads
-  that suspend without blocking the caller, e.g. `rad.asAsync(Dispatchers.IO)`.
-  Needs only the Kotlin stdlib; closing the adapter closes the wrapped handle.
+- New optional module `fluxo-io-rad-coroutines`: `AsyncRandomAccessData.open(path)` and
+  `RandomAccessData.asAsync()`, for reads that suspend without blocking the caller. A cancelled
+  read that has not started never runs; one that is running is waited for.
 - `RandomAccessData.open(path)` on every target, reading real files with
   positional reads: `FileChannel` on JVM/Android (also `open(File)` and
   `open(Path)`, callable from Java), `pread` on Apple/Linux/Android Native,
@@ -52,7 +52,7 @@ Central; its changes ship here.
   the data open. Before, such reads succeeded until the last handle closed, and
   `ByteArray`-backed instances kept reading after `close()`.
 - `readAsync`/`readFullyAsync` are deprecated (error level): they suspended but
-  blocked the calling thread. Use `asAsync(dispatcher).read(...)`.
+  blocked the calling thread. Use `asAsync().read(...)` from `fluxo-io-rad-coroutines`.
 - `subsection(position, length)` is deprecated (error level), replaced by
   `slice(position, length).share()`; it will be removed in the next release.
   Most callers that never closed their subsections want plain `slice(...)`.

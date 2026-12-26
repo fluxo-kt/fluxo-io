@@ -193,11 +193,11 @@ public expect interface RandomAccessData : AutoCloseable {
      * @see java.io.RandomAccessFile.read
      */
     @Deprecated(
-        "Suspends but blocks the calling thread for the whole read. Use asAsync(dispatcher), " +
-            "e.g. rad.asAsync(Dispatchers.IO).read(…).",
+        "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
+            "and use rad.asAsync().read(…).",
         ReplaceWith(
-            "asAsync(Dispatchers.Default).read(buffer, position, offset, maxLength)",
-            "kotlinx.coroutines.Dispatchers",
+            "asAsync().read(buffer, position, offset, maxLength)",
+            "fluxo.io.rad.coroutines.asAsync",
         ),
         level = DeprecationLevel.ERROR,
     )
@@ -235,11 +235,11 @@ public expect interface RandomAccessData : AutoCloseable {
      * @see java.io.InputStream.readNBytes
      */
     @Deprecated(
-        "Suspends but blocks the calling thread for the whole read. Use asAsync(dispatcher), " +
-            "e.g. rad.asAsync(Dispatchers.IO).read(…).",
+        "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
+            "and use rad.asAsync().read(…).",
         ReplaceWith(
-            "asAsync(Dispatchers.Default).readFully(buffer, position, offset, maxLength)",
-            "kotlinx.coroutines.Dispatchers",
+            "asAsync().readFully(buffer, position, offset, maxLength)",
+            "fluxo.io.rad.coroutines.asAsync",
         ),
         level = DeprecationLevel.ERROR,
     )

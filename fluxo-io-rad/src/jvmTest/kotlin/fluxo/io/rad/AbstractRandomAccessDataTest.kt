@@ -31,8 +31,6 @@ import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -397,17 +395,6 @@ internal abstract class AbstractRandomAccessDataTest(
                 }
                 assertEquals(expected, target.readBytes(), name)
             }
-        }
-    }
-
-    /** [asAsync] over every source, by the same table as its blocking reads. */
-    @Test
-    fun asyncReadsFollowTheContract() = openFile(RadContract.bytes()).use { data ->
-        RadContract.verifyPositionalRead(data) { array, position ->
-            runBlocking { share().asAsync(Dispatchers.IO).use { it.read(array, position) } }
-        }
-        RadContract.verifyPositionalRead(data) { array, position ->
-            runBlocking { share().asAsync(Dispatchers.IO).use { it.readFully(array, position) } }
         }
     }
 

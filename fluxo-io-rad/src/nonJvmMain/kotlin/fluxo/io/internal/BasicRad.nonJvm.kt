@@ -51,8 +51,8 @@ internal actual constructor(owner: RadHandle?) : RadHandle(owner) {
 
 
     @Deprecated(
-        "Suspends but blocks the calling thread for the whole read. Use asAsync(dispatcher), " +
-            "e.g. rad.asAsync(Dispatchers.IO).read(…).",
+        "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
+            "and use rad.asAsync().read(…).",
         level = DeprecationLevel.ERROR,
     )
     actual final override suspend fun readAsync(
@@ -63,8 +63,8 @@ internal actual constructor(owner: RadHandle?) : RadHandle(owner) {
     }
 
     @Deprecated(
-        "Suspends but blocks the calling thread for the whole read. Use asAsync(dispatcher), " +
-            "e.g. rad.asAsync(Dispatchers.IO).read(…).",
+        "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
+            "and use rad.asAsync().read(…).",
         level = DeprecationLevel.ERROR,
     )
     actual final override suspend fun readFullyAsync(

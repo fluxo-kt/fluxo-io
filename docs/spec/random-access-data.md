@@ -57,7 +57,9 @@ Positions in a slice are relative to the slice. "Bounds error" means the platfor
 ## Async
 
 - Give an async read exclusive access to its destination until the call returns or throws, even after requesting cancellation.
-- `asAsync` owns its handle and runs each blocking read through the supplied dispatcher. The caller must choose a dispatcher that moves work off its thread. Queued and in-flight reads can run to completion after cancellation.
+- Opening for async reads must not block the caller either, and a caller cancelled during the open must leave nothing open.
+- A cancelled read that has not started never runs. One that is running is waited for, so the destination is never written to after the call ends.
+- An adapter over blocking reads owns the handle it wraps and moves each whole call, a `readFully` loop included, off the caller once.
 
 ## Fixture
 

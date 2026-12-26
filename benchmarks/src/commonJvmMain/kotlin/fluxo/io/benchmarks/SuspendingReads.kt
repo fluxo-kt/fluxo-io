@@ -5,7 +5,7 @@ package fluxo.io.benchmarks
 import androidx.annotation.RequiresApi
 import fluxo.io.nio.aRead
 import fluxo.io.rad.RandomAccessData
-import fluxo.io.rad.asAsync
+import fluxo.io.rad.coroutines.asAsync
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.channels.AsynchronousFileChannel
@@ -14,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 
 /** One positional read of a file opened once, as a suspending call. */
 fun interface SuspendingRead {
@@ -34,16 +33,9 @@ enum class SuspendingSource(val open: (File) -> SuspendingFile) {
         SuspendingFile(rad) { to, at -> rad.read(to, at) }
     }),
 
-    /** Standard library only: a cancelled caller's queued read still runs. */
     AS_ASYNC({ file ->
-        val rad = RandomAccessData.open(file).asAsync(Dispatchers.IO)
+        val rad = RandomAccessData.open(file).asAsync()
         SuspendingFile(rad) { to, at -> rad.read(to, at) }
-    }),
-
-    /** A plain blocking read in `withContext`: skips a cancelled caller's queued read. */
-    WITH_CONTEXT({ file ->
-        val rad = RandomAccessData.open(file)
-        SuspendingFile(rad) { to, at -> withContext(Dispatchers.IO) { rad.read(to, at) } }
     }),
 
     /** The JDK's asynchronous file channel through `aRead`. */

@@ -25,9 +25,11 @@ kotlin {
             implementation("io.github.fluxo-kt:fluxo-io-rad:$fluxoIoVersion")
             implementation("io.github.fluxo-kt:fluxo-io-rad-okio:$fluxoIoVersion")
             implementation("io.github.fluxo-kt:fluxo-io-rad-kotlinx-io:$fluxoIoVersion")
+            implementation("io.github.fluxo-kt:fluxo-io-rad-coroutines:$fluxoIoVersion")
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
         }
     }
 }

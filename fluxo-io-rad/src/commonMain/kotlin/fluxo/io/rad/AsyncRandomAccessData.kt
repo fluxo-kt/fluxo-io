@@ -13,7 +13,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * while its handle is open. A closed handle (and every slice of it) throws [IOException].
  *
  * Give each read exclusive access to its destination until it returns or throws, even after
- * requesting cancellation. See [asAsync] for the blocking adapter's cancellation behavior.
+ * requesting cancellation.
  */
 @ThreadSafe
 @SubclassOptInRequired(InternalFluxoIoApi::class)

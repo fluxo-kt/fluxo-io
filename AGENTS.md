@@ -109,14 +109,14 @@ Workflow / release / verification-metadata traps live in
   androidx.benchmark only call them, so JVM and device figures always measure the same work. Its source sets are
   linked by hand (`benchmarks/gradle.properties` says why). How to run: `CONTRIBUTING.md`; earlier results and
   their limits: `benchmarks/results/README.md`.
-- `:fluxo-io-rad-okio`, `:fluxo-io-rad-kotlinx-io` — published adapters, so the
+- `:fluxo-io-rad-okio`, `:fluxo-io-rad-kotlinx-io`, `:fluxo-io-rad-coroutines` — published adapters, so the
   core stays dependency-free. They build sources with `fluxo.io.internal.radOf`
   (public, but `@InternalFluxoIoApi` at ERROR level and absent from API dumps:
   the adapters ship in lockstep with the core, consumers must not call it).
   `:fluxo-io-bom` pins all published modules to one version; each module depends
   on it as a `platform`, so Gradle auto-upgrades a stale adapter to match the
   core (a strict version would block single upgrades). New published module ⇒
-  add it to the BOM constraints AND depend on the BOM.
+  add it to the BOM constraints AND depend on the BOM, and to `release.yml`, `RELEASING.md` and `compat/`.
   Inside any `SharedCloseable` subclass, a name `close` resolves to the member
   function, never to a function-typed property: name such properties otherwise.
 - Root `build.gradle.kts` — umbrella via `fkcSetupRaw {…}`; Kover coverage is the
@@ -207,12 +207,11 @@ Workflow / release / verification-metadata traps live in
   Android descriptors), whose KDoc holds the reasons. Only a channel or stream the
   caller passed in, and paths of other NIO providers, stay unrecoverable.
 - **No suspend function may block its caller.** Async reads go through
-  `AsyncRandomAccessData`; `rad.asAsync(dispatcher)` runs each blocking
-  call as ONE dispatch on that dispatcher using only stdlib intrinsics
-  (`startCoroutine`), so kotlinx-coroutines stays `compileOnly`. It rejects
-  a context without an interceptor, but that cannot prove offloading. Use a
-  dispatcher that actually moves blocking work off the caller. The adapter
-  takes over the handle it wraps (`rad.share().asAsync(…)` keeps `rad` usable).
+  `AsyncRandomAccessData`; the core holds that interface and the sources that need no threads (Node, `Blob`), and
+  `:fluxo-io-rad-coroutines` everything that runs blocking calls elsewhere, opening included. Never add such an
+  adapter to the core or ask callers to supply the offloading: only a coroutine library can see a cancelled
+  caller, so without it a queued read runs for nobody, and a caller-supplied function makes the simplest read
+  unreadable. The adapter takes over the handle it wraps (`rad.share().asAsync()` keeps `rad` usable).
   Keep cancellation, shared-handle survival and buffer reuse separate. The old
   `readAsync`/`readFullyAsync` blocked the caller and are ERROR-deprecated
   for one release; never call them from library code (ERROR level breaks

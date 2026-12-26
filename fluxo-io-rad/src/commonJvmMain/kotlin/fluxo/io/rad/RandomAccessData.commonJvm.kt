@@ -108,11 +108,11 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
 
 
     @Deprecated(
-        "Suspends but blocks the calling thread for the whole read. Use asAsync(dispatcher), " +
-            "e.g. rad.asAsync(Dispatchers.IO).read(…).",
+        "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
+            "and use rad.asAsync().read(…).",
         ReplaceWith(
-            "asAsync(Dispatchers.IO).read(buffer, position, offset, maxLength)",
-            "kotlinx.coroutines.Dispatchers",
+            "asAsync().read(buffer, position, offset, maxLength)",
+            "fluxo.io.rad.coroutines.asAsync",
         ),
         DeprecationLevel.ERROR,
     )
@@ -125,11 +125,11 @@ public actual interface RandomAccessData : Closeable, AutoCloseable {
     ): Int
 
     @Deprecated(
-        "Suspends but blocks the calling thread for the whole read. Use asAsync(dispatcher), " +
-            "e.g. rad.asAsync(Dispatchers.IO).read(…).",
+        "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
+            "and use rad.asAsync().read(…).",
         ReplaceWith(
-            "asAsync(Dispatchers.IO).readFully(buffer, position, offset, maxLength)",
-            "kotlinx.coroutines.Dispatchers",
+            "asAsync().readFully(buffer, position, offset, maxLength)",
+            "fluxo.io.rad.coroutines.asAsync",
         ),
         DeprecationLevel.ERROR,
     )

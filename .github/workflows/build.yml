@@ -34,8 +34,8 @@ jobs:
       # Timeouts keep 8–15× headroom over the local build time, since a shared runner can be
       # ~15× slower (maintainer ruling; .github/AGENTS.md "CI headroom"). One job per target
       # family runs the slow toolchains in parallel.
-      # A Kotlin/Native target compiles and runs its tests only on its own host OS, and one
-      # host per family keeps the slow Apple toolchains in parallel jobs.
+      # A Kotlin/Native target runs its tests only on its own host OS (its library compiles on any), and
+      # one host per family keeps the slow Apple toolchains in parallel jobs.
       # `JVM` stays in every filter: the adapters have no Android target, so a one-target filter
       # builds their `commonMain` as platform code, which rejects `@JvmName`/`@JvmStatic`.
       # Filtered builds skip `klibApiCheck` (a filtered klib dump lacks the other targets, so it
@@ -338,8 +338,7 @@ jobs:
           gh api "repos/${{ github.repository }}/statuses/${{ github.sha }}"
           -f state="$STATE" -f context="Build (dispatched)" -f target_url="$URL"
 
-  # Decides on Linux whether there is a snapshot to publish: macOS runners are scarce, and waiting for
-  # one only to publish nothing fails the whole run when GitHub has none free.
+  # Decides whether there is a snapshot to publish, so the publishing job is skipped when there is none.
   snapshotVersion:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -367,7 +366,7 @@ jobs:
 
   publishSnapshot:
     needs: [ buildAndCheck, snapshotVersion ]
-    runs-on: macos-26
+    runs-on: ubuntu-24.04
     if: needs.snapshotVersion.outputs.is_snapshot == 'true'
     permissions:
       contents: read
@@ -389,11 +388,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Use the image's JDK 21
-        run: |
-          test -x "$JAVA_HOME_21_arm64/bin/java"
-          echo "JAVA_HOME=$JAVA_HOME_21_arm64" >> "$GITHUB_ENV"
-          echo "$JAVA_HOME_21_arm64/bin" >> "$GITHUB_PATH"
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

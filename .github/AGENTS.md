@@ -25,8 +25,8 @@ budgets. Speed never costs soundness, fidelity or cleanup; it comes after
 correctness and design.
 
 One job per target family runs the slow toolchains in parallel. A
-Kotlin/Native target compiles and runs tests only on its own host OS, so Apple
-families get several macOS jobs.
+Kotlin/Native target runs its tests only on its own host OS, so Apple families
+get several macOS jobs; their libraries compile on any host.
 
 - `jvm` (COMMON_JVM): `build koverLog -Pkover` (Kover instruments only with `-Pkover`) — JVM tests, kover, Android
   lint, verifyBuildPolicy, dependencyGuard.
@@ -103,8 +103,7 @@ silently breaks two pipelines after a `/ff` to `dev`:
 - Auto-fires on `dev` push when the catalog version ends `-SNAPSHOT`, gated
   `event==push && repo==fluxo-kt/fluxo-io && ref==default_branch`. A
   feature-branch push does **not** publish.
-- `snapshotVersion` (Linux) decides first, so a non-SNAPSHOT version never waits for a macOS
-  runner: GitHub sometimes has none free, and that turns the whole run red.
+- `snapshotVersion` decides first, so a non-SNAPSHOT version skips the publishing job.
 - Without the five publish secrets the publish steps **hard-fail** → false-red
   (secrets absent, not publish broken). If noisy, gate via a preflight
   `has_secrets` job — secrets are unreadable in a job-level `if:`. Do **not**
@@ -117,6 +116,7 @@ silently breaks two pipelines after a `/ff` to `dev`:
 - **Every Maven Central release spends a monthly budget shared by ALL of the maintainer's public projects: batch work into as few releases as possible, and put on Central only what a consumer resolves from there.** Sonatype counts files, megabytes and releases per calendar month per organization (fluxo and fluxo-io publish under one), and an organization over a limit after a grace period gets further releases refused (central.sonatype.org/publish/maven-central-publishing-limits). The Kotlin archive format (`kotlin.publicationFormat=KOTLIN_ARCHIVE` in `gradle.properties`) keeps a release small: one artifact per target would put about eight times the files on Central, over the monthly file threshold in one release. Each published file also brings a signature and two checksums. One upload counts as one release, however many modules it holds. Every artifact whose POM packaging is not `pom` MUST have a sources and a javadoc jar, but Central accepts a javadoc jar that holds only a README, so the documentation goes into the `-jvm` ones alone. Keep the `-kotlin-tooling-metadata.json` files: klibs.io lists a library only when it finds one. Going over a limit starts 30 days of grace, refusal comes only if still over when it ends, and the grace resets after two months under. Before a release, land every known fix for the published modules, and read the Usage Center (central.sonatype.com/publishing/usage) for the month; without a signed-in browser, read the dates in the `io/github/fluxo-kt/` listing on repo1.maven.org instead (it shows no other namespace of the organization). Cut files only on the Central upload (signature checksums are already excluded by Vanniktech); never strip what another repository's consumers read.
 - **"Is this version already published?" comes ONLY from the shared `fluxo-kt/fluxo-kmp-conf/.github/actions/published-state` action** (retries rate limits, fails on an undecided answer); never add a probe here, fix it there. Every one-shot `curl` in CI carries `--retry 5 --retry-connrefused --retry-max-time 300` (a polling loop is its own retry): one unretried 429 from Maven Central once failed a whole release.
 
+- **Releases and snapshots are published from Linux, NEVER a macOS runner:** GitHub sometimes has none free and then drops the job. Linux compiles every Apple library as long as neither this build nor a dependency module of it declares C interop (`cinterops`) or CocoaPods; adding either breaks that. Linux runs no Apple tests, so the tagged commit needs its Apple test jobs passed first: when GitHub drops one ("not acquired by Runner"), run the job's exact tasks on a Mac at that commit.
 - **Central Portal only.** S01/OSSRH and legacy host APIs are dead;
   workflows must use `publishToMavenCentral` with **manual Portal release**
   (`automaticRelease = false`). Do not call `publishAndReleaseToMavenCentral`.

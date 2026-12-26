@@ -38,10 +38,12 @@ class ReadWorkloadsTest {
     }
 
     @Test
-    fun everySourceReadsTheSameAmountAtRandomPositions() {
+    fun everySourceHandlesShortReadsAndSeeksBack() {
         val size = 8192
-        val positions = ReadWorkloads.randomPositions(fileSize)
-        val expected = positions.sumOf { minOf(size.toLong(), fileSize - it) }
+        // A short read between full ones exposes a stale buffer limit without replaying a trial.
+        val end = fileSize.toLong()
+        val positions = longArrayOf(end - size, end - 1, 0, end - size + 1, 1)
+        val expected = 4L * size
         for (source in Source.entries) source.prepare(fileSize).use { data ->
             val array = ReadWorkloads.readAt(data, positions, ByteArray(size))
             assertEquals(expected, array, "$source into an array")

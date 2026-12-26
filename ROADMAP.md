@@ -36,6 +36,11 @@ task here comes before the tag.
 An app that reads documents can drop its own archive code once a `RandomAccessData` can serve ZIP entries. This comes
 after 0.2.0 by the maintainer's decision: no app waits for it, since apps can take internal builds.
 
+- [ ] **Add a seekable cursor over a `RandomAccessData`**, which every format parser needs first and otherwise writes
+  again: its own position and handle (`share()`), big- and little-endian numbers that fail at end of data, and an optional
+  read-ahead window kept when the parser seeks back inside it. Without the window a parser with a 4 KB buffer
+  multiplies the system calls, and no functional test shows it: assert the number of source reads. Cases: a seek past the
+  end and then back must return the original bytes; two cursors over one source never share a position.
 - [ ] **Read entries from any bounded `RandomAccessData`.** Compare adapting an existing parser with owning one.
   Expose a stored, unencrypted entry as a slice. Keep decompression outside the core: JVM and Android have
   `java.util.zip.Inflater`; choose another target's implementation when a consumer needs it.
@@ -45,7 +50,11 @@ after 0.2.0 by the maintainer's decision: no app waits for it, since apps can ta
 - Cases both tasks must pass: ZIP64 directory offset, size and entry counts; the maximum-length archive comment; an
   empty, truncated or malformed archive (an error, never a seek before the start); truncated or trailing extra-field
   bytes; `..` in entry names; CRC mismatch; ZipCrypto and AES entries with a right, wrong and corrected password; a
-  partial read that must not claim to have verified unread bytes; closing an entry without closing the archive.
+  partial read that must not claim to have verified unread bytes; closing an entry without closing the archive;
+  integrity checked when the caller reads exactly the declared size and never asks for the end, and after a `skip`; stored
+  AES entries read in pieces shorter than a cipher block; passwords encoded as UTF-8; `\` as a separator; duplicate names;
+  a false or missing uncompressed size, which must never size an allocation. Use archives made by independent packers: a
+  writer and reader from one library agree on the same mistake.
 
 ## Then: choose the best source per device
 
@@ -56,7 +65,8 @@ promise first, then by speed. File size alone never decides.
   reads by one thread over a warm cache, with 8 KB to 256 KB buffers. Add only the axes that can change the decision:
   concurrency, a cold cache, smaller reads, open and close alone. Record time to first result, throughput, p50/p99,
   allocations, copies, syscalls and retained memory. The [2021 results](benchmarks/results/README.md) are hints only.
-- [ ] **Compare automatic choices for `open()`**: a bounded heap copy for small files (early close included), whole-file
+- [ ] **Compare automatic choices for `open()`**: a bounded heap copy for small files (early close included; the bound
+  follows the memory the device gives the app), whole-file
   and windowed mapping for stable backing. A failed mapping must fall back to positional reads. A successful truncation
   test alone does not prove that backing is stable. Keep using a descriptor or buffer the caller already holds.
 - [ ] **Compare Android `Os.pread` and `Os.sendfile` with `FileChannel`** on the same descriptor, for array and buffer
@@ -99,7 +109,10 @@ Anything with a dependency goes in its own module.
 - **Compressed assets:** a stream that can be reopened can replay; a one-shot provider descriptor needs a bounded copy.
 - **One-shot streams:** `open()` for any `InputStream` (reading a regular file behind it in place, without a copy), and a copy that stays in memory while small and moves to the cache
   directory only when it grows, by bytes read, never by the length a provider reports. Today a call with a cache directory
-  always writes a file, even for a few bytes. Catch: a wrong cache directory would then fail only on large input.
+  always writes a file, even for a few bytes. Catch: a wrong cache directory would then fail only on large input. A bulk
+  read that returns 0 falls back to a one-byte read; the caller can cancel between reads.
+- **Async reads into a `ByteBuffer`** (JVM and Android): `AsyncRandomAccessData` reads only into arrays. Until then,
+  `withContext(Dispatchers.IO) { rad.read(buffer, position) }`.
 - **Stricter async adapter:** `asAsync` can start a queued read after cancellation. A stricter adapter keeps one dispatch
   per blocking call and leaves the destination untouched by others until the call returns.
 - **Stream limits:** `maxPoolSize` caps idle streams. A cap on active streams makes callers wait or fail.

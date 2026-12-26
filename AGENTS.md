@@ -48,8 +48,8 @@ Workflow / release / verification-metadata traps live in
   Kotlin standard library, on every target; support for anything else is its own module (as
   `:fluxo-io-rad-okio`), and only that module's API names the library's types. `kotlinx-coroutines` and
   `androidx-annotation` are `compileOnly`: consumers opt in. A `compileOnly` library works that way on JVM and
-  Android only: a Native, JS or Wasm consumer downloads whatever the klib was compiled against. So before a
-  release read the dependencies of every variant in the published `.module` file, never the JVM POM alone.
+  Android only: a Native, JS or Wasm consumer downloads whatever the klib was compiled against. So
+  `scripts/consumer-check.sh` reads every variant the core publishes and fails on any other library.
 - **Minimal work per read.** Every syscall, copy and allocation on a read path
   MUST be needed; small costs repeat on every read and add up.
 - **Every published artifact MUST work for three consumer kinds**: Android apps,

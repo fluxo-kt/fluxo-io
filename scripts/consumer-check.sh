@@ -47,6 +47,14 @@ else
   [ "$code" -eq 1 ] || exit "$code"
 fi
 
+# Support for other libraries is optional, so the core may bring only the Kotlin standard library along. Read what
+# is published: Dependency Guard sees no Native classpath, and a compiler plugin can add a dependency by itself.
+if grep -En '"module": *"' "$repo"/fluxo-io-rad/*/*.module "$repo"/fluxo-io-rad-jvm/*/*.module "$repo"/fluxo-io-rad-android/*/*.module |
+  grep -Ev '"(kotlin-stdlib|kotlin-dom-api-compat|fluxo-io-bom|fluxo-io-rad(-jvm|-android)?)"'; then
+  echo "consumer-check: the core brings another library along; move that support to its own module" >&2
+  exit 1
+fi
+
 consumer="$scratch/consumer"
 mkdir "$consumer"
 cp -R compat/consumer/build.gradle.kts compat/consumer/settings.gradle.kts compat/consumer/gradle.properties \

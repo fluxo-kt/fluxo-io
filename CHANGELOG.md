@@ -78,6 +78,10 @@ Central; its changes ship here.
 
 ### Removed
 
+- The coroutine functions for Java's asynchronous channels (`aRead`, `aWrite`, `aLock`, `aAccept`,
+  `aConnect` in `fluxo.io.nio`). Cancelling one closed the channel for everyone using it. Read files with
+  `AsyncRandomAccessData.open(path)` from `fluxo-io-rad-coroutines`; writes, locks and sockets are
+  outside a read-only library.
 - The `macosX64`, `tvosX64`, `watchosX64` and `watchosArm32` targets, which Kotlin 2.5 no longer
   builds. The Intel iOS simulator (`iosX64`) stays.
 

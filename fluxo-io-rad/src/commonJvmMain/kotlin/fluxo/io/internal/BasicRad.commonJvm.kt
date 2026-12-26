@@ -12,7 +12,6 @@ import fluxo.io.rad.InputStreamFromRad
 import fluxo.io.rad.RandomAccessData
 import fluxo.io.util.MAX_BYTE
 import fluxo.io.util.readAllBytesImpl
-import fluxo.io.util.readFully0
 import fluxo.io.util.readFullyImpl
 import java.io.EOFException
 import java.io.InputStream
@@ -125,17 +124,7 @@ internal actual constructor(owner: RadHandle?) : RadHandle(owner) {
     )
     actual final override suspend fun readAsync(
         buffer: ByteArray, position: Long, offset: Int, maxLength: Int,
-    ): Int {
-        ensureOpen()
-        return readAsync0(buffer, position, offset, maxLength)
-    }
-
-    protected open suspend fun readAsync0(
-        buffer: ByteArray, position: Long, offset: Int, maxLength: Int,
-    ): Int {
-        @Suppress("BlockingMethodInNonBlockingContext")
-        return read(buffer, position, offset, maxLength)
-    }
+    ): Int = read(buffer, position, offset, maxLength)
 
     @Deprecated(
         "Suspends but blocks the calling thread for the whole read. Add fluxo-io-rad-coroutines " +
@@ -144,14 +133,7 @@ internal actual constructor(owner: RadHandle?) : RadHandle(owner) {
     )
     actual final override suspend fun readFullyAsync(
         buffer: ByteArray, position: Long, offset: Int, maxLength: Int,
-    ): Int {
-        ensureOpen()
-        // Loops over readAsync0, not readFully: AsyncFileChannelRad's readAsync0 really suspends,
-        // and binaries compiled against 0.1.0 still call this.
-        return readFully0(size, buffer, position, offset, maxLength) { pos, offs, len ->
-            readAsync0(buffer, pos, offs, len)
-        }
-    }
+    ): Int = readFully(buffer, position, offset, maxLength)
 
 
     @Blocking
@@ -182,15 +164,8 @@ internal actual constructor(owner: RadHandle?) : RadHandle(owner) {
             "Use withContext(Dispatchers.IO) { read(buffer, position) }.",
         level = DeprecationLevel.ERROR,
     )
-    final override suspend fun readAsync(buffer: ByteBuffer, position: Long): Int {
-        ensureOpen()
-        return readAsync0(buffer, position)
-    }
-
-    protected open suspend fun readAsync0(buffer: ByteBuffer, position: Long): Int {
-        @Suppress("BlockingMethodInNonBlockingContext")
-        return read(buffer, position)
-    }
+    final override suspend fun readAsync(buffer: ByteBuffer, position: Long): Int =
+        read(buffer, position)
 
 
     @Blocking

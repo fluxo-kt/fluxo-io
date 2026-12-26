@@ -46,7 +46,7 @@ Ordered by throughput, 3,000 reads per run.
 
 ## Reads from coroutines
 
-**Use `asAsync()` or `AsyncRandomAccessData.open(path)` from `fluxo-io-rad-coroutines`; do not reach for `aRead` to go faster.** `aRead` took 1.7 to 19 times as long as the trial adapter in five of six cases; in the sixth (64 readers, 1 MB) the two cannot be told apart.
+**Use `asAsync()` or `AsyncRandomAccessData.open(path)` from `fluxo-io-rad-coroutines`; the JDK's asynchronous file channel is no faster.** Reading through it (`aRead`, a function this library has since dropped) took 1.7 to 19 times as long as the trial adapter in five of six cases; in the sixth (64 readers, 1 MB) the two cannot be told apart.
 
 The module reads through `withContext(Dispatchers.IO)`, the `withContext` column. The trial adapter, `asAsync(IO)` in the tables, had no coroutines dependency and so ran a cancelled caller's queued read anyway; proper cancellation costs no measurable time and about 50 to 130 more bytes per read.
 

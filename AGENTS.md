@@ -46,8 +46,8 @@ Workflow / release / verification-metadata traps live in
   compare equivalent results and validation.
 - **Support for an external library is always optional, never required to use this one.** The core needs only the
   Kotlin standard library, on every target; support for anything else is its own module (as
-  `:fluxo-io-rad-okio`), and only that module's API names the library's types. `kotlinx-coroutines` and
-  `androidx-annotation` are `compileOnly`: consumers opt in. A `compileOnly` library works that way on JVM and
+  `:fluxo-io-rad-okio`), and only that module's API names the library's types. Never offer
+  support for a library by making it `compileOnly` in the core (only annotations are): that is optional on JVM and
   Android only: a Native, JS or Wasm consumer downloads whatever the klib was compiled against. So
   `scripts/consumer-check.sh` reads every variant the core publishes and fails on any other library.
 - **Minimal work per read.** Every syscall, copy and allocation on a read path
@@ -215,7 +215,7 @@ Workflow / release / verification-metadata traps live in
   Keep cancellation, shared-handle survival and buffer reuse separate. The old
   `readAsync`/`readFullyAsync` blocked the caller and are ERROR-deprecated
   for one release; never call them from library code (ERROR level breaks
-  our own compile) — use the `…0` hooks.
+  our own compile).
 - `@Blocking` is `expect annotation @OptionalExpectation`; JVM
   typealiases `org.jetbrains.annotations.Blocking`. Put `@Blocking`,
   `@ThreadSafe` and `@CallSuper` only on `commonMain` and JVM/Android
@@ -226,10 +226,6 @@ Workflow / release / verification-metadata traps live in
 - Logging: single global hook
   `setFluxoIoLogger((String, Throwable?) -> Unit)`. No SLF4J. Don't add
   one.
-- Public coroutine wrappers around JDK NIO async channels live in
-  `fluxo.io.nio` (`aLock`, `aRead`, `aWrite`, `aAccept`, `aConnect`) — they
-  cancel-and-close-on-coroutine-cancellation, so reusing the underlying
-  `Async*Channel` after cancellation is unsafe.
 
 ## Build, test, regen baselines
 
@@ -310,9 +306,6 @@ Workflow / release / verification-metadata traps live in
   must be used in JVM source, tests included, instead of raw `Buffer.flip()` to dodge the
   JDK 9 covariant-override `NoSuchMethodError`. It's intentionally kept
   for source compatibility — see `ROADMAP.md` "Triggered modernization".
-- **Coroutines is `compileOnly`** in lib code. Consumers using suspend
-  APIs must depend on `kotlinx-coroutines-core`. Blocking code MUST NOT call it (no `runBlocking`):
-  a Java project without it crashes. `RadWithoutCoroutinesTest` reads every file factory that way.
 - **AGP 9 Android-KMP trap:** `androidMain` must explicitly depend on
   `commonJvmMain` here, otherwise Android compilation cannot see JVM
   actuals. Consumer keep rules are not published by default (the core needs none); use

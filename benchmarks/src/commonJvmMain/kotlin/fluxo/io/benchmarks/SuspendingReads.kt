@@ -2,14 +2,9 @@
 
 package fluxo.io.benchmarks
 
-import androidx.annotation.RequiresApi
-import fluxo.io.nio.aRead
 import fluxo.io.rad.RandomAccessData
 import fluxo.io.rad.coroutines.asAsync
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.channels.AsynchronousFileChannel
-import java.nio.file.StandardOpenOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -36,13 +31,6 @@ enum class SuspendingSource(val open: (File) -> SuspendingFile) {
     AS_ASYNC({ file ->
         val rad = RandomAccessData.open(file).asAsync()
         SuspendingFile(rad) { to, at -> rad.read(to, at) }
-    }),
-
-    /** The JDK's asynchronous file channel through `aRead`. */
-    @RequiresApi(26)
-    ASYNC_CHANNEL({ file ->
-        val channel = AsynchronousFileChannel.open(file.toPath(), StandardOpenOption.READ)
-        SuspendingFile(channel) { to, at -> channel.aRead(ByteBuffer.wrap(to), at) }
     }),
 }
 

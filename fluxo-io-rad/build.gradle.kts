@@ -106,12 +106,9 @@ fkcSetupMultiplatform(
             compileOnly(libs.androidx.annotation)
             compileOnly(libs.jetbrains.annotation)
             compileOnly(libs.jsr305)
-            compileOnly(libs.coroutines)
         }
         commonJvm.test.dependencies {
-            implementation(libs.coroutines)
             implementation(libs.kotlin.test.junit)
-            implementation(libs.coroutines.test)
             implementation(libs.lincheck)
         }
 

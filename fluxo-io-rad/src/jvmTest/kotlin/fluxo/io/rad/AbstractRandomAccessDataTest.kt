@@ -30,8 +30,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 /**
@@ -45,7 +43,6 @@ internal abstract class AbstractRandomAccessDataTest(
 ) {
 
     companion object {
-        private val DEFAULT_TIMEOUT = 9.seconds
         private const val RANDOM_STEPS = 400
         private const val READ_ONLY = 3
 
@@ -108,7 +105,7 @@ internal abstract class AbstractRandomAccessDataTest(
      * [RadConcurrentCloseTest] exercises.
      */
     @Test
-    fun readingClosedHolderThrowsNotCrashes() = runTest(timeout = DEFAULT_TIMEOUT) {
+    fun readingClosedHolderThrowsNotCrashes() {
         val view = rad.slice(1)
         rad.close()
 
@@ -165,7 +162,7 @@ internal abstract class AbstractRandomAccessDataTest(
     }
 
     @Test
-    fun testReadByte() = runTest(timeout = DEFAULT_TIMEOUT) {
+    fun testReadByte() {
         val copy = rad.slice(0, rad.size)
         arrayOf(rad, copy, rad.slice(0, 8)).forEachIndexed { ri, rad ->
             val d = "rad #$ri"
@@ -191,7 +188,7 @@ internal abstract class AbstractRandomAccessDataTest(
     }
 
     @Test
-    fun testReadBuffer() = runTest(timeout = DEFAULT_TIMEOUT) {
+    fun testReadBuffer() {
         openFile(RadContract.bytes()).use { data ->
             RadContract.verifyPositionalRead(data) { array, p -> read(ByteBuffer.wrap(array), p) }
         }

@@ -12,19 +12,6 @@ public abstract class fluxo/io/SharedCloseable : java/io/Closeable {
 	public final fun retain ()V
 }
 
-public final class fluxo/io/nio/AsynchronousFileChannelUtil {
-	public static final synthetic fun aAccept (Ljava/nio/channels/AsynchronousServerSocketChannel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final synthetic fun aConnect (Ljava/nio/channels/AsynchronousSocketChannel;Ljava/net/SocketAddress;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final synthetic fun aLock (Ljava/nio/channels/AsynchronousFileChannel;JJZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final synthetic fun aLock (Ljava/nio/channels/AsynchronousFileChannel;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final synthetic fun aRead (Ljava/nio/channels/AsynchronousFileChannel;Ljava/nio/ByteBuffer;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final synthetic fun aRead (Ljava/nio/channels/AsynchronousSocketChannel;Ljava/nio/ByteBuffer;JLjava/util/concurrent/TimeUnit;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun aRead$default (Ljava/nio/channels/AsynchronousSocketChannel;Ljava/nio/ByteBuffer;JLjava/util/concurrent/TimeUnit;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-	public static final synthetic fun aWrite (Ljava/nio/channels/AsynchronousFileChannel;Ljava/nio/ByteBuffer;JLkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static final synthetic fun aWrite (Ljava/nio/channels/AsynchronousSocketChannel;Ljava/nio/ByteBuffer;JLjava/util/concurrent/TimeUnit;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun aWrite$default (Ljava/nio/channels/AsynchronousSocketChannel;Ljava/nio/ByteBuffer;JLjava/util/concurrent/TimeUnit;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
-}
-
 public final class fluxo/io/nio/BufferUtil {
 	public static final field EMPTY_BYTE_BUFFER Ljava/nio/ByteBuffer;
 	public static final fun releaseCompat (Ljava/nio/Buffer;)Ljava/nio/ByteBuffer;

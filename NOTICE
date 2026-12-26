@@ -15,12 +15,7 @@ All of them were changed, and the Java ones were rewritten in Kotlin.
    https://github.com/kodapan/osm-common
    Used in: IsAndroid.kt
 
-3. kotlinx-coroutines-nio 0.26.1: Nio.kt
-   Copyright 2016-2018 JetBrains s.r.o.
-   https://github.com/Kotlin/kotlinx.coroutines/tree/0.26.1/integration/kotlinx-coroutines-nio
-   Used in: CoroutineAsynchronousChannel.kt
-
-4. GraphHopper: MMapDataAccess.cleanMappedByteBuffer
+3. GraphHopper: MMapDataAccess.cleanMappedByteBuffer
    Licensed to GraphHopper GmbH under one or more contributor license agreements.
    https://github.com/graphhopper/graphhopper/blob/d310f63/core/src/main/java/com/graphhopper/storage/MMapDataAccess.java
    Used in: BufferUtil.kt

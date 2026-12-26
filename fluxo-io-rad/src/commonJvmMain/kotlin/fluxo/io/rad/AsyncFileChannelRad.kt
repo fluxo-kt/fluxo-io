@@ -6,18 +6,15 @@ import androidx.annotation.RequiresApi
 import fluxo.io.internal.AccessorAwareRad
 import fluxo.io.internal.RadHandle
 import fluxo.io.internal.SharedDataAccessor
-import fluxo.io.nio.aRead
 import fluxo.io.nio.positionCompat
 import fluxo.io.nio.readAtMost
 import fluxo.io.rad.AsyncFileChannelRad.AsyncFileChannelAccess
-import fluxo.io.util.checkPosOffsetAndMaxLength
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.nio.ByteBuffer
 import java.nio.channels.AsynchronousFileChannel
 import java.util.concurrent.ExecutionException
 import javax.annotation.concurrent.ThreadSafe
-import kotlin.math.min
 
 /**
  * [RandomAccessData] implementation backed by a [AsynchronousFileChannel].
@@ -59,24 +56,7 @@ private constructor(
         access: AsyncFileChannelAccess, globalPosition: Long, length: Long, owner: RadHandle?,
     ) = AsyncFileChannelRad(access, globalPosition, length, owner)
 
-    override suspend fun readAsync0(
-        buffer: ByteArray, position: Long, offset: Int, maxLength: Int,
-    ): Int {
-        checkPosOffsetAndMaxLength(size, buffer, position, offset, maxLength)
-        val buf = ByteBuffer.wrap(buffer, offset, min(maxLength, buffer.size - offset))
-        return readAsync0(buf, position)
-    }
-
-
-    override fun read0(buffer: ByteBuffer, position: Long): Int =
-        readInRange(buffer, position) { access.read(it, offset + position) }
-
-    override suspend fun readAsync0(buffer: ByteBuffer, position: Long): Int =
-        readInRange(buffer, position) { access.readSuspending(it, offset + position) }
-
-    private inline fun readInRange(
-        buffer: ByteBuffer, position: Long, read: (ByteBuffer) -> Int,
-    ): Int {
+    override fun read0(buffer: ByteBuffer, position: Long): Int {
         val srcLen = size
         if (position < 0L) {
             throw IndexOutOfBoundsException("srcPos=$position, srcLen=$srcLen")
@@ -84,7 +64,7 @@ private constructor(
         if (position >= srcLen) {
             return -1
         }
-        return buffer.readAtMost(srcLen - position, read)
+        return buffer.readAtMost(srcLen - position) { access.read(it, offset + position) }
     }
 
 
@@ -102,15 +82,8 @@ private constructor(
         fun read(buffer: ByteBuffer, position: Long): Int =
             withLease { readBlocking(buffer, position) }
 
-        // The lease spans the suspension, so the channel cannot be closed under a pending read.
-        @Throws(IOException::class)
-        suspend fun readSuspending(buffer: ByteBuffer, position: Long): Int =
-            withLease { api.aRead(buffer, position) }
-
         /**
-         * Waits on the channel's own future, not `runBlocking`: coroutines are an optional
-         * dependency, and cancelling [aRead] on an interrupt would close the channel for every
-         * handle. Call it inside the lease.
+         * Call it inside the lease.
          *
          * An interrupt fails the read only after the system has finished it. Returning earlier
          * would let the system write into [buffer] after the caller has reused it, and end the

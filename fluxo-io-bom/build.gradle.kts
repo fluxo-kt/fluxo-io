@@ -26,6 +26,9 @@ dependencies {
     }
 }
 
+// Gradle reads the same constraints from the POM, and each file on Maven Central costs four of the monthly limit.
+tasks.withType<GenerateModuleMetadata>().configureEach { enabled = false }
+
 // fluxo-kmp-conf publishes a `java-platform` module as Vanniktech's JavaPlatform.
 fkcSetupRaw {
     enablePublication = true

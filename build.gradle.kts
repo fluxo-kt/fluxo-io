@@ -63,6 +63,16 @@ allprojects {
         // and each docs jar goes to Maven Central, which limits megabytes per month.
         tasks.withType<org.gradle.jvm.tasks.Jar>().configureEach { exclude("ui-kit/fonts/*.woff") }
 
+        // Central demands a javadoc jar beside every artifact, and Dokka writes the same pages for each. Only the
+        // `-jvm` one, which Java IDEs open, carries them; the others hold a README that points there.
+        val placeholder = rootProject.layout.projectDirectory.file("gradle/javadoc-placeholder/README.md")
+        tasks.withType<org.gradle.jvm.tasks.Jar>()
+            .matching { it.name.endsWith("DokkaJavadocJar") && it.name != "jvmDokkaJavadocJar" }
+            .configureEach {
+                from(placeholder)
+                exclude { it.name != "README.md" }
+            }
+
         extensions.configure<org.jetbrains.dokka.gradle.DokkaExtension>("dokka") {
             dokkaSourceSets.configureEach {
                 if (name.startsWith("ios")) {

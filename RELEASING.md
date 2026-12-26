@@ -76,7 +76,8 @@ Before publishing a release deployment, verify:
   `fluxo-io-bom:<version>` (a POM-only platform listing the others).
 - Target artifacts keep their module-name prefix.
 - Each library publication has a POM, Gradle module metadata, sources jar, and
-  javadoc jar; the BOM has the POM and module metadata only.
+  javadoc jar; only the `-jvm` javadoc jars hold the documentation, the others a README that names them.
+  The BOM has only its POM, which Gradle reads too.
 - Each library module has one `.kar.xz` with all its Native, JS and Wasm code, and only `-jvm` and
   `-android` publications beside it. An artifact per target means `kotlin.publicationFormat` was lost.
 - POM metadata includes name, description, URL, inception year, MITNC-1.1

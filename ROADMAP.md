@@ -12,8 +12,8 @@ A release spends a Maven Central budget shared with other projects ([`.github/AG
 publication), so every task here comes before the tag.
 
 - [ ] **Tag and publish** (`RELEASING.md`), only when the maintainer says so. An app that needs 0.2.0 sooner uses an
-  internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 10 publications and about 204 files with signatures and
-  checksums, against a monthly threshold of about 1,167. Keep Sigstore bundles on the GitHub release unless Central needs them.
+  internal build from the local Maven repository (`./gradlew publishToMavenLocal`), which spends no Central budget. The upload is 10 publications, about 200 files with signatures and
+  checksums (monthly threshold: about 1,167) and under 3 MB (about 78). Keep Sigstore bundles on the GitHub release unless Central needs them.
 
 ### Any time, blocking nothing
 

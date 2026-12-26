@@ -1,7 +1,6 @@
 @file:OptIn(kotlinx.validation.ExperimentalBCVApi::class)
 
 // Published adapter: the core stays dependency-free, this module carries the kotlinx-io dependency.
-// kotlinx-io has no random-access file API, so the adapter goes one way only.
 // No Android target: Android consumers get the JVM variant, which needs no Android API.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -51,6 +50,12 @@ fkcSetupMultiplatform(
         }
     },
 )
+
+// Kotlin's WASI test driver preopens no directory, so no test here can create a file; the core tests
+// `open(path)` on WASI, which this adapter only calls.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest>()
+    .matching { it.name == "wasmWasiNodeTest" }
+    .configureEach { filter.excludeTestsMatching("*RadPathTest*") }
 
 apiValidation {
     klib {

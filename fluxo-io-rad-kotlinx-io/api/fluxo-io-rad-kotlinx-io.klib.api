@@ -7,3 +7,4 @@
 
 // Library unique name: <io.github.fluxo-kt:fluxo-io-rad-kotlinx-io>
 final fun (fluxo.io.rad/RandomAccessData).fluxo.io.rad.kotlinx.io/asRawSource(kotlin/Long = ...): kotlinx.io/RawSource // fluxo.io.rad.kotlinx.io/asRawSource|asRawSource@fluxo.io.rad.RandomAccessData(kotlin.Long){}[0]
+final fun (fluxo.io.rad/RandomAccessData.Companion).fluxo.io.rad.kotlinx.io/open(kotlinx.io.files/Path): fluxo.io.rad/RandomAccessData // fluxo.io.rad.kotlinx.io/open|open@fluxo.io.rad.RandomAccessData.Companion(kotlinx.io.files.Path){}[0]

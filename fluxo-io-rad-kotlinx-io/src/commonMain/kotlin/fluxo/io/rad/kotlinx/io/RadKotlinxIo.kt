@@ -8,6 +8,7 @@ import kotlinx.io.Buffer
 import kotlinx.io.IOException
 import kotlinx.io.RawSource
 import kotlinx.io.UnsafeIoApi
+import kotlinx.io.files.Path
 import kotlinx.io.unsafe.UnsafeBufferOperations
 import kotlin.jvm.JvmName
 import kotlin.jvm.JvmOverloads
@@ -18,11 +19,20 @@ import kotlin.math.min
  * closing it leaves this data open (close or slice the data yourself). Bytes go straight into
  * the sink's segments, with no intermediate array.
  *
- * kotlinx-io has no random-access file API, so there is no reverse adapter.
+ * For an API that takes a buffered `Source` (Ktor's `ByteReadChannel(source)`, for one), add
+ * kotlinx-io's `buffered()`.
  */
 @JvmOverloads
 public fun RandomAccessData.asRawSource(position: Long = 0L): RawSource =
     RadRawSource(this, position)
+
+/**
+ * Opens the regular file at the kotlinx-io [path] for random access, which kotlinx-io itself does
+ * not offer. The same as `RandomAccessData.open(path.toString())`: close it when finished.
+ *
+ * @throws fluxo.io.IOException if the file cannot be opened
+ */
+public fun RandomAccessData.Companion.open(path: Path): RandomAccessData = open(path.toString())
 
 private class RadRawSource(
     private val rad: RandomAccessData,

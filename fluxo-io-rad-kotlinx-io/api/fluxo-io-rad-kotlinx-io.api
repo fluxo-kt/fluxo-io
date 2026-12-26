@@ -2,5 +2,6 @@ public final class fluxo/io/rad/kotlinx/io/RadKotlinxIo {
 	public static final fun asRawSource (Lfluxo/io/rad/RandomAccessData;)Lkotlinx/io/RawSource;
 	public static final fun asRawSource (Lfluxo/io/rad/RandomAccessData;J)Lkotlinx/io/RawSource;
 	public static synthetic fun asRawSource$default (Lfluxo/io/rad/RandomAccessData;JILjava/lang/Object;)Lkotlinx/io/RawSource;
+	public static final fun open (Lfluxo/io/rad/RandomAccessData$Companion;Lkotlinx/io/files/Path;)Lfluxo/io/rad/RandomAccessData;
 }
 

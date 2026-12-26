@@ -5,8 +5,10 @@
 
 [//]: # (Removed, Added, Changed, Fixed, Updated)
 
-Next version: 0.2.0. Version 0.1.1 was tagged but never published to Maven
-Central; its changes ship here.
+
+## [0.2.0] - 2026-12-26
+
+Version 0.1.1 was tagged but never published to Maven Central; its changes ship here.
 
 ### Added
 
@@ -147,6 +149,7 @@ Central; its changes ship here.
 
 ## Notes
 
+[0.2.0]: https://github.com/fluxo-kt/fluxo-io/releases/tag/v0.2.0
 [0.1.0]: https://github.com/fluxo-kt/fluxo-io/releases/tag/v0.1.0
 
 [^1]: Uses [Common Changelog style](https://common-changelog.org/) [^2]

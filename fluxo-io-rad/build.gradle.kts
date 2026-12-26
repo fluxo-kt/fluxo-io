@@ -131,6 +131,16 @@ fkcSetupMultiplatform(
 // Coordinates, POM, signing and Central settings are shared by every published module in the
 // root build script; only the description is per module.
 
+// Since 2.5 Kotlin writes no `.d.ts` for a module that exports nothing to JS. fluxo-bcv-js 1.3.3 then fails on a
+// clean build and, worse, compares the previous dump when one is left over. An empty dump is the truth here, and the
+// check still fails once something gets exported. Delete with the first plugin version that dumps an empty API itself.
+// `matching`, not `named`: a KMP_TARGETS filter can leave the task out.
+tasks.matching { it.name == "tsApiBuild" }.configureEach {
+    val dump = outputs.files
+    doFirst { dump.forEach { it.delete() } }
+    doLast { dump.forEach { it.createNewFile() } }
+}
+
 // Kotlin's WASI test driver preopens no directory (KT-65179), so a WASI test can reach no file.
 // Map the guest's /tmp to this task's temp dir by patching the generated driver just before the
 // run. Only a Provider and a File are captured, which keeps the configuration cache valid.

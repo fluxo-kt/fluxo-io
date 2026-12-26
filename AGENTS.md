@@ -245,6 +245,8 @@ Workflow / release / verification-metadata traps live in
   A configuration-cache hit skips configuration and its side effects: a task action MUST
   create what it needs (e.g. `temporaryDir` is created only when configuration reads it).
   Local builds keep old `build/` output and hide this; CI's fresh checkouts do not.
+  After a Kotlin, AGP or Gradle bump, run the `api` and `codeql` shard tasks of `build.yml` in a fresh clone
+  before the push: a check whose producer went silent still passes here on the previous output.
 - Tests use `runTest(timeout = 9.seconds)`. Concurrency is exercised by
   `AbstractRandomAccessDataTest.testConcurrency` against a real temp file.
 - Lincheck models must keep each `@Operation` to one API action. Do not

@@ -150,8 +150,10 @@ the FIRST step. Inspect `gh api repos/<o>/<r>/rulesets` before tag-push.
 ### Signing — single subkey, key-id derived from key body
 
 Workflows bind only `SIGNING_KEY` and `SIGNING_PASSWORD` (existing org
-secrets); the Gradle property name `ORG_GRADLE_PROJECT_signingInMemoryKey*`
-stays — vanniktech reads those. `signingInMemoryKeyId` is intentionally
+secrets), and pass them under those same names, NEVER as `ORG_GRADLE_PROJECT_signingInMemoryKey*`:
+the stored key has escaped line breaks. fluxo-kmp-conf repairs it from either name, but when the
+Gradle property is set, vanniktech then overwrites the repaired key with the raw one and signing
+fails with "Could not read PGP secret key", after the tag is pushed. `signingInMemoryKeyId` is intentionally
 **not** wired: the plugin auto-derives the signing subkey from the
 imported in-memory key. **Trap (graceful):** if `SIGNING_KEY` carries
 multiple signing subkeys, vanniktech may pick the wrong one — the publish

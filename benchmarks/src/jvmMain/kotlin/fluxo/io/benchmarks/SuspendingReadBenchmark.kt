@@ -1,7 +1,9 @@
 package fluxo.io.benchmarks
 
+import java.io.File
 import java.lang.management.BufferPoolMXBean
 import java.lang.management.ManagementFactory
+import java.nio.file.Files
 import kotlinx.benchmark.Benchmark
 import kotlinx.benchmark.BenchmarkMode
 import kotlinx.benchmark.BenchmarkTimeUnit
@@ -27,20 +29,36 @@ class SuspendingReadBenchmark {
     @Param("4096", "65536", "1048576")
     var bufferSize: Int = 0
 
-    private lateinit var data: DataFile
+    private var deleteAfterClose: File? = null
     private lateinit var opened: SuspendingFile
     private lateinit var positions: LongArray
 
     @Setup
     fun open() {
-        data = DataFile(null, FILE_SIZE)
-        opened = SuspendingSource.valueOf(source).open(data.file)
         // Every read is a full one, so each source moves the same bytes.
         positions = ReadWorkloads.randomPositions(FILE_SIZE - bufferSize).copyOf(READS)
+        val reader = SuspendingSource.valueOf(source)
+        // Keep only the open handle. A killed fork skips teardown, and retaining DataFile
+        // would pin a second copy of the input on the heap for the whole trial.
+        val file = DataFile(null, FILE_SIZE).file
+        try {
+            opened = reader.open(file)
+        } finally {
+            // Some filesystems refuse deletion until the reader closes.
+            if (!file.delete()) deleteAfterClose = file
+        }
     }
 
     @TearDown
     fun close() {
+        try {
+            opened.use { reportDirectMemory() }
+        } finally {
+            deleteAfterClose?.let { Files.deleteIfExists(it.toPath()) }
+        }
+    }
+
+    private fun reportDirectMemory() {
         // Heap figures miss it: the JDK reads into a heap array through a direct buffer of that
         // size and keeps it per thread. JDK 25 leaves those buffers out of this counter.
         val direct = ManagementFactory.getPlatformMXBeans(BufferPoolMXBean::class.java)
@@ -48,8 +66,6 @@ class SuspendingReadBenchmark {
         println(
             "direct memory held: $direct B, source=$source readers=$readers bufferSize=$bufferSize",
         )
-        opened.close()
-        data.delete()
     }
 
     @Benchmark

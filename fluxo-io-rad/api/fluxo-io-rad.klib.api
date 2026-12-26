@@ -65,7 +65,6 @@ final val fluxo.io.util/EMPTY_BYTE_ARRAY // fluxo.io.util/EMPTY_BYTE_ARRAY|{}EMP
     final fun <get-EMPTY_BYTE_ARRAY>(): kotlin/ByteArray // fluxo.io.util/EMPTY_BYTE_ARRAY.<get-EMPTY_BYTE_ARRAY>|<get-EMPTY_BYTE_ARRAY>(){}[0]
 
 final fun (fluxo.io.rad/RandomAccessData).fluxo.io.rad/asAsync(kotlin.coroutines/CoroutineContext): fluxo.io.rad/AsyncRandomAccessData // fluxo.io.rad/asAsync|asAsync@fluxo.io.rad.RandomAccessData(kotlin.coroutines.CoroutineContext){}[0]
-final fun (fluxo.io.rad/RandomAccessData).fluxo.io.rad/asAsync(kotlin.coroutines/SuspendFunction1<kotlin/Function0<kotlin/Int>, kotlin/Int>): fluxo.io.rad/AsyncRandomAccessData // fluxo.io.rad/asAsync|asAsync@fluxo.io.rad.RandomAccessData(kotlin.coroutines.SuspendFunction1<kotlin.Function0<kotlin.Int>,kotlin.Int>){}[0]
 final fun fluxo.io.rad/RadByteArrayAccessor(kotlin/ByteArray, kotlin/Int = ..., kotlin/Int = ...): fluxo.io.rad/RandomAccessData // fluxo.io.rad/RadByteArrayAccessor|RadByteArrayAccessor(kotlin.ByteArray;kotlin.Int;kotlin.Int){}[0]
 final fun fluxo.io.util/checkOffsetAndCount(kotlin/Int, kotlin/Int, kotlin/Int) // fluxo.io.util/checkOffsetAndCount|checkOffsetAndCount(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 final fun fluxo.io.util/checkOffsetAndCount(kotlin/Long, kotlin/Long, kotlin/Long) // fluxo.io.util/checkOffsetAndCount|checkOffsetAndCount(kotlin.Long;kotlin.Long;kotlin.Long){}[0]

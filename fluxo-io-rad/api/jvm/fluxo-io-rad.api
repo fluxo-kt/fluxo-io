@@ -48,7 +48,6 @@ public final class fluxo/io/rad/AsyncRandomAccessData$Companion {
 
 public final class fluxo/io/rad/Rad {
 	public static final fun asAsync (Lfluxo/io/rad/RandomAccessData;Lkotlin/coroutines/CoroutineContext;)Lfluxo/io/rad/AsyncRandomAccessData;
-	public static final fun asAsync (Lfluxo/io/rad/RandomAccessData;Lkotlin/jvm/functions/Function2;)Lfluxo/io/rad/AsyncRandomAccessData;
 	public static final fun asInputStream (Lfluxo/io/rad/RandomAccessData;)Ljava/io/InputStream;
 	public static final fun asInputStreamOld (Lfluxo/io/rad/RandomAccessData;)Ljava/io/InputStream;
 	public static final fun asSeekableByteChannel (Lfluxo/io/rad/RandomAccessData;)Ljava/nio/channels/SeekableByteChannel;

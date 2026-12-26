@@ -20,7 +20,7 @@ import kotlinx.benchmark.TearDown
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(BenchmarkTimeUnit.MICROSECONDS)
 class SuspendingReadBenchmark {
-    @Param("ON_CALLER", "AS_ASYNC", "AS_ASYNC_WITH_CONTEXT", "ASYNC_CHANNEL")
+    @Param("ON_CALLER", "AS_ASYNC", "WITH_CONTEXT", "ASYNC_CHANNEL")
     var source: String = ""
 
     @Param("1", "64")

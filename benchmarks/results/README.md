@@ -46,7 +46,7 @@ Ordered by throughput, 3,000 reads per run.
 
 ## Reads from coroutines
 
-**Do not reach for `aRead` to go faster.** It took 1.7 to 19 times as long as `asAsync(Dispatchers.IO)` in five of six cases; in the sixth (64 readers, 1 MB) the two cannot be told apart. Skipping a cancelled caller's queued read, with `asAsync { read -> withContext(Dispatchers.IO) { read() } }`, showed no measurable slowdown and allocates about 50 to 130 bytes more per read.
+**Do not reach for `aRead` to go faster.** It took 1.7 to 19 times as long as `asAsync(Dispatchers.IO)` in five of six cases; in the sixth (64 readers, 1 MB) the two cannot be told apart. Skipping a cancelled caller's queued read, with `withContext(Dispatchers.IO) { rad.read(buffer, position) }`, showed no measurable slowdown and allocates about 50 to 130 bytes more per read.
 
 Measured on a busy Mac (macOS 27, JDK 21, file in the page cache): 256 reads per operation, eight rounds, a fresh process per case, order shuffled each round. Not measured: Android, Linux, and Windows, whose asynchronous channel works differently. Raw rows: [`2026-12-suspending-reads.jsonl`](2026-12-suspending-reads.jsonl). "With a check" (`CHECKED`) was a trial version of `asAsync` that tests the caller's job itself.
 

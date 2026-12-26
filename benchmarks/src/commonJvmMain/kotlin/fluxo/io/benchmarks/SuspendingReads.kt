@@ -40,11 +40,10 @@ enum class SuspendingSource(val open: (File) -> SuspendingFile) {
         SuspendingFile(rad) { to, at -> rad.read(to, at) }
     }),
 
-    /** Skips a cancelled caller's queued read. */
-    AS_ASYNC_WITH_CONTEXT({ file ->
+    /** A plain blocking read in `withContext`: skips a cancelled caller's queued read. */
+    WITH_CONTEXT({ file ->
         val rad = RandomAccessData.open(file)
-            .asAsync { read -> withContext(Dispatchers.IO) { read() } }
-        SuspendingFile(rad) { to, at -> rad.read(to, at) }
+        SuspendingFile(rad) { to, at -> withContext(Dispatchers.IO) { rad.read(to, at) } }
     }),
 
     /** The JDK's asynchronous file channel through `aRead`. */

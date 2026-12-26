@@ -26,6 +26,9 @@ task here comes before the tag.
   removes it; the test task must still reach a real `/tmp`.
 - [ ] **Move the Apple jobs to the `macos-26` runner** (`build.yml` and `release.yml`) before GitHub retires `macos-15`. Its default Xcode must be one the current
   Kotlin supports, and all four Apple shards must pass.
+- [ ] **Drop the two Kotlin 2.5 bridges.** The `tsApiBuild` block in `fluxo-io-rad/build.gradle.kts` goes with the
+  first fluxo-bcv-js release that dumps an empty API by itself. The "newest Kotlin CodeQL supports" step in `build.yml`
+  goes once a CodeQL release reads Kotlin 2.5 ([github/codeql#23167](https://github.com/github/codeql/issues/23167)).
 - [ ] **Clear the remaining npm alerts** (`minimatch`, `glob`, `serialize-javascript` in `.kotlin-js-store/yarn.lock`)
   when the Kotlin plugin ships a Mocha that allows the fixed versions. They reach only the test runner, never an
   artifact.

@@ -191,6 +191,16 @@ jobs:
       # TODO: If it's a "build(deps): ..." commit, then run the dependency review actions,
       #  amend the `dependencyGuardBaseline` and `kotlinUpgradeYarnLock` task results
 
+      # CodeQL reads Kotlin through a compiler plugin and refuses a compiler newer than it knows
+      # ("Kotlin version … is too recent"); no release takes 2.5 yet (github/codeql#23167). The JVM sources stay
+      # at language level 2.2, so the last supported compiler sees the same code. Delete this step once a pinned
+      # codeql-action accepts the catalog's Kotlin.
+      - name: Compile with the newest Kotlin CodeQL supports
+        if: matrix.shard == 'codeql'
+        run: |
+          sed -i 's/^kotlin = ".*"$/kotlin = "2.4.21"/' gradle/libs.versions.toml
+          grep -qx 'kotlin = "2.4.21"' gradle/libs.versions.toml
+
       - name: Initialize CodeQL
         if: matrix.shard == 'codeql'
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7

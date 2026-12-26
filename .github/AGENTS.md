@@ -34,7 +34,10 @@ families get several macOS jobs.
   The Lint SARIF upload runs only if `build/lint-merged.sarif` exists.
 - `codeql` (COMMON_JVM): compiles JVM and Android code with `--no-build-cache`
   for CodeQL, which extracts Kotlin only from compiles it sees: a compile
-  restored from cache leaves it nothing and fails the job.
+  restored from cache leaves it nothing and fails the job. CodeQL also refuses a Kotlin newer than it
+  knows, so this job alone sets an older one in the catalog; after a Kotlin or `codeql-action` bump,
+  raise that version to the newest CodeQL supports or delete the step. Prove the version from an empty
+  `GRADLE_USER_HOME` ("Dirty-home trap" below).
 - `api` (unfiltered): `apiCheck detektAll mergeDetektSarif` — the only job that
   checks klib ABI and lints every source set.
 - `web`, `linux`, `mingw`, `macos`, `ios`, `tvos`, `watchos`: `allTests assemble

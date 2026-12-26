@@ -36,11 +36,11 @@ class SuspendingReadBenchmark {
     @Setup
     fun open() {
         // Every read is a full one, so each source moves the same bytes.
-        positions = ReadWorkloads.randomPositions(FILE_SIZE - bufferSize).copyOf(READS)
+        positions = ReadWorkloads.randomPositions(FILE_SIZE - bufferSize, READS)
         val reader = SuspendingSource.valueOf(source)
         // Keep only the open handle. A killed fork skips teardown, and retaining DataFile
         // would pin a second copy of the input on the heap for the whole trial.
-        val file = DataFile(null, FILE_SIZE).file
+        val file = DataFile.fileOnly(FILE_SIZE)
         try {
             opened = reader.open(file)
         } finally {

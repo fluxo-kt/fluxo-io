@@ -12,16 +12,40 @@ import fluxo.io.rad.StreamFactoryRadAccessor
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import kotlin.random.Random
+
+internal inline fun newBenchmarkInput(directory: File?, fill: (File) -> Unit): File {
+    val file = File.createTempFile("fluxo-io-benchmark", ".bin", directory)
+    // A failed setup never reaches the benchmark's teardown.
+    return runCatching { file.also(fill) }.onFailure { file.delete() }.getOrThrow()
+}
 
 /** A file of random bytes, which no layer can compress, and the same bytes in memory. */
 class DataFile(directory: File?, size: Int) {
     val bytes: ByteArray = Random(SEED).nextBytes(size)
-    val file: File = File.createTempFile("fluxo-io-benchmark", ".bin", directory)
-        .also { it.writeBytes(bytes) }
+    val file: File = newBenchmarkInput(directory) { it.writeBytes(bytes) }
 
     fun delete() {
         file.delete()
+    }
+
+    companion object {
+        fun fileOnly(size: Int): File = newBenchmarkInput(null) { file ->
+            // Match Random.nextBytes(size) exactly. Calling it once per block consumes
+            // an extra random word at each boundary, even for a zero-byte tail.
+            val random = Random(SEED)
+            val block = ByteBuffer.allocate(256 * 1024).order(ByteOrder.LITTLE_ENDIAN)
+            val words = block.asIntBuffer()
+            file.outputStream().use { out ->
+                repeat(size / block.capacity()) {
+                    repeat(words.capacity()) { i -> words.put(i, random.nextInt()) }
+                    out.write(block.array())
+                }
+                val tail = size % block.capacity()
+                if (tail != 0) out.write(random.nextBytes(block.array(), 0, tail), 0, tail)
+            }
+        }
     }
 }
 
@@ -86,9 +110,9 @@ object ReadWorkloads {
     }
 
     /** The same positions on every run and for every source. */
-    fun randomPositions(size: Int): LongArray {
+    fun randomPositions(size: Int, count: Int = RANDOM_READS): LongArray {
         val random = Random(SEED)
-        return LongArray(RANDOM_READS) { random.nextInt(size).toLong() }
+        return LongArray(count) { random.nextInt(size).toLong() }
     }
 
     private const val RANDOM_READS = 3000

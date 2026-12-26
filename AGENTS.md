@@ -210,7 +210,9 @@ Workflow / release / verification-metadata traps live in
   `AsyncRandomAccessData`; `rad.asAsync(dispatcher)` runs each blocking
   call as ONE dispatch on that dispatcher using only stdlib intrinsics
   (`startCoroutine`), so kotlinx-coroutines stays `compileOnly`. It rejects
-  a context without an interceptor, but that cannot prove offloading. Use a
+  a context without an interceptor, but that cannot prove offloading. Only a coroutine library sees a
+  cancelled caller, so `rad.asAsync { read -> withContext(…) { read() } }` lets the consumer's own skip a
+  queued read, on every target. Use a
   dispatcher that actually moves blocking work off the caller. The adapter
   takes over the handle it wraps (`rad.share().asAsync(…)` keeps `rad` usable).
   Keep cancellation, shared-handle survival and buffer reuse separate. The old

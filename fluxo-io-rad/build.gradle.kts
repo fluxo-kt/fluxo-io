@@ -99,6 +99,8 @@ fkcSetupMultiplatform(
         common.test.dependencies {
             implementation(libs.kotlin.test)
             implementation(projects.conformanceTest)
+            // `asAsync` needs a real dispatcher to test with; consumers bring their own.
+            implementation(libs.coroutines.test)
         }
 
         val commonJvm = commonJvm
@@ -109,9 +111,7 @@ fkcSetupMultiplatform(
             compileOnly(libs.coroutines)
         }
         commonJvm.test.dependencies {
-            implementation(libs.coroutines)
             implementation(libs.kotlin.test.junit)
-            implementation(libs.coroutines.test)
             implementation(libs.lincheck)
         }
 
@@ -198,14 +198,5 @@ kotlin {
             implementation(libs.androidx.test.runner)
             implementation(libs.androidx.annotation)
         }
-    }
-    // `asAsync` on Native needs a real dispatcher to test with; consumers bring their own.
-    sourceSets.matching { it.name == "nativeTest" }.configureEach {
-        dependencies { implementation(libs.coroutines) }
-    }
-    // Node's async fs and Blob reads complete on the event loop, so their tests must suspend;
-    // runTest returns the Promise the JS test runners wait for.
-    sourceSets.matching { it.name == "webTest" }.configureEach {
-        dependencies { implementation(libs.coroutines.test) }
     }
 }

@@ -14,18 +14,18 @@ import org.junit.runners.Parameterized
 private const val DATA_SIZE = 10 * 1024 * 1024
 
 /** The JVM benchmarks' work, on a device, over a file in the app's cache directory. */
-open class DeviceBenchmark {
+open class DeviceBenchmark(source: Source) {
     @get:Rule
     val benchmark: BenchmarkRule = BenchmarkRule()
 
     private val directory: File =
         InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
-    protected val data: DataFile = DataFile(directory, DATA_SIZE)
+    protected val data: ReadInput = source.prepare(DATA_SIZE, directory)
     protected val output: File = File(directory, "fluxo-io-benchmark-copy.bin")
 
     @After
     fun delete() {
-        data.delete()
+        data.close()
         output.delete()
     }
 
@@ -39,9 +39,9 @@ open class DeviceBenchmark {
 }
 
 @RunWith(Parameterized::class)
-class ReadAllDeviceBenchmark(private val source: Source) : DeviceBenchmark() {
+class ReadAllDeviceBenchmark(source: Source) : DeviceBenchmark(source) {
     @Test
-    fun readAll() = benchmark.measureRepeated { ReadWorkloads.readAll(source, data) }
+    fun readAll() = benchmark.measureRepeated { ReadWorkloads.readAll(data) }
 
     companion object {
         @JvmStatic
@@ -52,13 +52,13 @@ class ReadAllDeviceBenchmark(private val source: Source) : DeviceBenchmark() {
 
 @RunWith(Parameterized::class)
 class CopyDeviceBenchmark(
-    private val source: Source,
+    source: Source,
     private val target: CopyTarget,
     private val bufferSize: Int,
-) : DeviceBenchmark() {
+) : DeviceBenchmark(source) {
     @Test
     fun copy() = benchmark.measureRepeated {
-        ReadWorkloads.copy(source, data, output, target, bufferSize)
+        ReadWorkloads.copy(data, output, target, bufferSize)
     }
 
     companion object {
@@ -74,21 +74,21 @@ class CopyDeviceBenchmark(
 
 @RunWith(Parameterized::class)
 class RandomReadDeviceBenchmark(
-    private val source: Source,
+    source: Source,
     private val bufferSize: Int,
-) : DeviceBenchmark() {
+) : DeviceBenchmark(source) {
     private val positions = ReadWorkloads.randomPositions(DATA_SIZE)
 
     @Test
     fun intoArray() {
         val array = ByteArray(bufferSize)
-        benchmark.measureRepeated { ReadWorkloads.readAt(source, data, positions, array) }
+        benchmark.measureRepeated { ReadWorkloads.readAt(data, positions, array) }
     }
 
     @Test
     fun intoDirectBuffer() {
         val buffer = ByteBuffer.allocateDirect(bufferSize)
-        benchmark.measureRepeated { ReadWorkloads.readAt(source, data, positions, buffer) }
+        benchmark.measureRepeated { ReadWorkloads.readAt(data, positions, buffer) }
     }
 
     companion object {

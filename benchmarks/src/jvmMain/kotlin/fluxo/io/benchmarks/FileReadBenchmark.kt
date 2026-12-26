@@ -15,7 +15,7 @@ import kotlinx.benchmark.TearDown
 
 private const val MEGABYTE = 1024 * 1024
 
-/** One file for a whole trial; its bytes are in the page cache after the first read. */
+/** Reuse the same input for a whole trial so file reads hit the page cache. */
 @State(Scope.Benchmark)
 class FileState {
     @Param("10")
@@ -27,17 +27,15 @@ class FileState {
     )
     var source: String = ""
 
-    lateinit var chosen: Source
-    lateinit var data: DataFile
+    lateinit var data: ReadInput
 
     @Setup
     fun create() {
-        chosen = Source.valueOf(source)
-        data = DataFile(null, megabytes * MEGABYTE)
+        data = Source.valueOf(source).prepare(megabytes * MEGABYTE)
     }
 
     @TearDown
-    fun delete() = data.delete()
+    fun delete() = data.close()
 }
 
 @State(Scope.Benchmark)
@@ -45,7 +43,7 @@ class FileState {
 @OutputTimeUnit(BenchmarkTimeUnit.MICROSECONDS)
 class ReadAllBenchmark {
     @Benchmark
-    fun readAll(file: FileState): Int = ReadWorkloads.readAll(file.chosen, file.data)
+    fun readAll(file: FileState): Int = ReadWorkloads.readAll(file.data)
 }
 
 @State(Scope.Benchmark)
@@ -72,7 +70,7 @@ class CopyBenchmark {
 
     @Benchmark
     fun copy(file: FileState): Long =
-        ReadWorkloads.copy(file.chosen, file.data, output, CopyTarget.valueOf(target), bufferSize)
+        ReadWorkloads.copy(file.data, output, CopyTarget.valueOf(target), bufferSize)
 }
 
 /** One operation is 3,000 reads at random positions. */
@@ -89,16 +87,16 @@ class RandomReadBenchmark {
 
     @Setup
     fun create(file: FileState) {
-        positions = ReadWorkloads.randomPositions(file.data.bytes.size)
+        positions = ReadWorkloads.randomPositions(file.data.size)
         array = ByteArray(bufferSize)
         direct = ByteBuffer.allocateDirect(bufferSize)
     }
 
     @Benchmark
     fun intoArray(file: FileState): Long =
-        ReadWorkloads.readAt(file.chosen, file.data, positions, array)
+        ReadWorkloads.readAt(file.data, positions, array)
 
     @Benchmark
     fun intoDirectBuffer(file: FileState): Long =
-        ReadWorkloads.readAt(file.chosen, file.data, positions, direct)
+        ReadWorkloads.readAt(file.data, positions, direct)
 }

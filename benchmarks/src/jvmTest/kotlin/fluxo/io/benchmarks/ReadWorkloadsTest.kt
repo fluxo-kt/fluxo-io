@@ -2,48 +2,51 @@ package fluxo.io.benchmarks
 
 import java.io.File
 import java.nio.ByteBuffer
-import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
 /** Sources can be compared only when each one does the same work. */
 class ReadWorkloadsTest {
-    private val data = DataFile(null, 300_000)
-    private val output = File.createTempFile("fluxo-io-benchmark-copy", ".bin")
-
-    @AfterTest
-    fun delete() {
-        data.delete()
-        output.delete()
-    }
+    // Cross a generation block and end on a partial one.
+    private val fileSize = 300_000
 
     @Test
     fun everySourceReadsTheWholeFile() {
-        for (source in Source.entries) {
-            assertEquals(data.bytes.size, ReadWorkloads.readAll(source, data), "$source")
+        for (source in Source.entries) source.prepare(fileSize).use { data ->
+            assertEquals(fileSize, ReadWorkloads.readAll(data), "$source")
         }
     }
 
     @Test
     fun everySourceCopiesTheSameBytes() {
-        for (source in Source.entries) for (target in CopyTarget.entries) {
-            val copied = ReadWorkloads.copy(source, data, output, target, bufferSize = 8192)
-            assertEquals(data.bytes.size.toLong(), copied, "$source to $target")
-            assertContentEquals(data.bytes, output.readBytes(), "$source to $target")
+        val expected = Source.BYTE_ARRAY.prepare(fileSize).use { input ->
+            input.open().use { it.readAllBytes() }
+        }
+        val output = File.createTempFile("fluxo-io-benchmark-copy", ".bin")
+        try {
+            for (source in Source.entries) source.prepare(fileSize).use { data ->
+                for (target in CopyTarget.entries) {
+                    val copied = ReadWorkloads.copy(data, output, target, bufferSize = 8192)
+                    assertEquals(fileSize.toLong(), copied, "$source to $target")
+                    assertContentEquals(expected, output.readBytes(), "$source to $target")
+                }
+            }
+        } finally {
+            output.delete()
         }
     }
 
     @Test
     fun everySourceReadsTheSameAmountAtRandomPositions() {
         val size = 8192
-        val positions = ReadWorkloads.randomPositions(data.bytes.size)
-        val expected = positions.sumOf { minOf(size.toLong(), data.bytes.size - it) }
-        for (source in Source.entries) {
-            val array = ReadWorkloads.readAt(source, data, positions, ByteArray(size))
+        val positions = ReadWorkloads.randomPositions(fileSize)
+        val expected = positions.sumOf { minOf(size.toLong(), fileSize - it) }
+        for (source in Source.entries) source.prepare(fileSize).use { data ->
+            val array = ReadWorkloads.readAt(data, positions, ByteArray(size))
             assertEquals(expected, array, "$source into an array")
             val buffer = ByteBuffer.allocateDirect(size)
-            val direct = ReadWorkloads.readAt(source, data, positions, buffer)
+            val direct = ReadWorkloads.readAt(data, positions, buffer)
             assertEquals(expected, direct, "$source into a direct buffer")
         }
     }

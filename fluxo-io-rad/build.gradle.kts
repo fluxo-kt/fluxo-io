@@ -199,6 +199,10 @@ kotlin {
             implementation(libs.androidx.annotation)
         }
     }
+    // `asAsync` on Native needs a real dispatcher to test with; consumers bring their own.
+    sourceSets.matching { it.name == "nativeTest" }.configureEach {
+        dependencies { implementation(libs.coroutines) }
+    }
     // Node's async fs and Blob reads complete on the event loop, so their tests must suspend;
     // runTest returns the Promise the JS test runners wait for.
     sourceSets.matching { it.name == "webTest" }.configureEach {

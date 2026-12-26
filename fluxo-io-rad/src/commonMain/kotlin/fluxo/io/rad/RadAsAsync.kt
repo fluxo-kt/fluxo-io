@@ -18,7 +18,9 @@ import kotlin.jvm.JvmName
  * for an interceptor, so an inline dispatcher can still block the caller.
  *
  * Queued and in-flight reads can run to completion after caller cancellation. The call stays
- * suspended until it can safely give the destination back to the caller.
+ * suspended until it can safely give the destination back to the caller. To skip a read that is
+ * still queued when the caller is cancelled, call the blocking read directly instead:
+ * `withContext(Dispatchers.IO) { rad.readFully(buffer) }`.
  *
  * The result takes over this handle: closing it closes this data. To keep using this one
  * as well, adapt a separate handle: `rad.share().asAsync(Dispatchers.IO)`.

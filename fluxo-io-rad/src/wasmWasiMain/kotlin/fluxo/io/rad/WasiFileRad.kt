@@ -1,4 +1,4 @@
-@file:OptIn(UnsafeWasmMemoryApi::class)
+@file:OptIn(ExperimentalWasmInterop::class, UnsafeWasmMemoryApi::class)
 
 package fluxo.io.rad
 
@@ -6,6 +6,7 @@ import fluxo.io.IOException
 import fluxo.io.internal.AccessorRad
 import fluxo.io.internal.SharedDataAccessor
 import fluxo.io.util.EMPTY_AUTO_CLOSEABLE_ARRAY
+import kotlin.wasm.ExperimentalWasmInterop
 import kotlin.wasm.WasmImport
 import kotlin.wasm.unsafe.MemoryAllocator
 import kotlin.wasm.unsafe.Pointer

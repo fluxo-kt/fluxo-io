@@ -25,7 +25,8 @@ env:
   # `:classpath` don't start with the literal, so build tooling leaked into the
   # submitted graph and triggered phantom `security_update_dependency_not_found`.
   DEPENDENCY_GRAPH_INCLUDE_CONFIGURATIONS: ".*(Compile|Runtime)Classpath"
-  DEPENDENCY_GRAPH_INCLUDE_PROJECTS: "^:(?!(buildSrc|test|check)).*"
+  # `benchmarks` is never published; its Android benchmark library brings alerts no consumer can meet.
+  DEPENDENCY_GRAPH_INCLUDE_PROJECTS: "^:(?!(buildSrc|test|check|benchmarks)).*"
 
 jobs:
   dependency-submission:

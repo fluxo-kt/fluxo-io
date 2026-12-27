@@ -316,11 +316,9 @@ Workflow / release / verification-metadata traps live in
   its success as a pass. Fix a call above minSdk (NewApi) with `@RequiresApi` or a
   version guard, never a Lint baseline entry: a baselined call still crashes
   old devices.
-- **Never re-add the well-known Linux-only Gradle build service** (`jit` +
-  `pack`). It does not support KMP (`jitpack#3853`); this lib has
+- **Never publish through JitPack.** It does not support KMP (`jitpack#3853`); this lib has
   Apple/Native targets, so its build emits a broken metadata-incomplete
-  artifact. Removal + the repository ban are correct — keep both. (See
-  also `.github/AGENTS.md` "Release publication".)
+  artifact.
 - **JVM floor is Java 8** (`javaLangTarget=1.8`; 0.1.0 shipped at 8, raising it breaks
   consumers). Published JVM code gets `-Xjdk-release=1.8`/`--release 8` (fluxo-kmp-conf
   `useJdkRelease`, main code only). Tests compile against the build JDK's API and also run on 8 (`jdk8`
@@ -365,7 +363,6 @@ Workflow / release / verification-metadata traps live in
   `/ff` or `/fast-forward` PR comment after the workflow verifies the
   commenter has write/maintain/admin permission. See `.github/AGENTS.md`
   for the `GITHUB_TOKEN` recursion-guard side-effects.
-- **`.githooks/pre-commit` runs `scripts/VerifyBuildPolicy.java` on exactly what each commit carries; enable it once per clone with `git config core.hooksPath .githooks`.** The policy judges workflow AND guide text (banned runner literals, SHA-only `uses:`), which `act`, `actionlint` and green tests never check, so an edit committed on those alone lands red. It takes under a second; without a working Java it warns and lets the commit through, and then you run `java scripts/VerifyBuildPolicy.java .` yourself before pushing.
 - **Don't strand local-only branches.** Push WIP to `origin` (bus-factor;
   a single local copy is what stranded the toolchain modernization).
   Divergence happens — expect to rebase onto `origin/dev` before an

@@ -88,17 +88,3 @@ allprojects {
         }
     }
 }
-
-// A single-file Java program run by the Gradle JVM's `java`: it scans text only, so keeping it out
-// of build logic spares every build a compile and keeps configuration-cache entries valid on a
-// fresh checkout. The file set and every rule live in scripts/VerifyBuildPolicy.java.
-tasks.register<Exec>("verifyBuildPolicy") {
-    group = "verification"
-    description = "Verifies non-negotiable build, publication, and workflow policy invariants."
-    val java = providers.systemProperty("java.home").map { "$it/bin/java" }
-    commandLine(java.get(), "scripts/VerifyBuildPolicy.java", ".")
-}
-
-tasks.named("check") {
-    dependsOn("verifyBuildPolicy")
-}

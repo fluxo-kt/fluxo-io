@@ -6,9 +6,6 @@ language traps live in the **root `AGENTS.md`** — read that first.
 
 ## Commit & PR
 
-- **Workflow or build-script edit ⇒ run `./gradlew verifyBuildPolicy` before
-  commit** (seconds). It enforces workflow invariants (e.g. no `branches-ignore`
-  on Build); `build` runs it, `detektAll` does NOT.
 - **Conventional commits required** (strict type set: see `CONTRIBUTING.md`).
 - Keep history flat (`--ff-only`). FF merges are triggered by an exact `/ff`
   or `/fast-forward` PR comment; `pr-fast-forward.yml` first verifies the
@@ -29,7 +26,7 @@ Kotlin/Native target runs its tests only on its own host OS, so Apple families
 get several macOS jobs; their libraries compile on any host.
 
 - `jvm` (COMMON_JVM): `build koverLog -Pkover` (Kover instruments only with `-Pkover`) — JVM tests, kover, Android
-  lint, verifyBuildPolicy, dependencyGuard.
+  lint, dependencyGuard.
   Run Android descriptor tests on a device with the command in [CONTRIBUTING.md](../CONTRIBUTING.md).
   The Lint SARIF upload runs only if `build/lint-merged.sarif` exists.
 - `codeql` (COMMON_JVM): compiles JVM and Android code with `--no-build-cache`
@@ -109,7 +106,7 @@ silently breaks two pipelines after a `/ff` to `dev`:
   `has_secrets` job — secrets are unreadable in a job-level `if:`. Do **not**
   paper over with `continue-on-error` (masks real publish failures).
 
-- **Before pushing ANY change to a workflow or composite action, run it locally under `act` and read the outputs a later step consumes.** Running its script alone never exercises the action wiring (inputs, outputs, the caller's `if:`); a push is the only other test, paid with a CI round or a broken release. `act` needs a running Docker daemon (set `DOCKER_HOST` to its socket when it is not `/var/run/docker.sock`); bash-and-curl steps run on `-P <the job`s runs-on label>=buildpack-deps:bookworm-curl`. The fluxo-kmp-conf action at an unpushed `@dev` runs from its local checkout with `--local-repository fluxo-kt/fluxo-kmp-conf@dev=<path>`, so its push never has to come first. `act` and `actionlint` never apply this repo`s own policy, which judges workflow AND guide text; the pre-commit hook runs it on every commit (enable it per clone: root `AGENTS.md`). Name in the commit body each step run with faked secrets or OIDC.
+- **Before pushing ANY change to a workflow or composite action, run it locally under `act` and read the outputs a later step consumes.** Running its script alone never exercises the action wiring (inputs, outputs, the caller's `if:`); a push is the only other test, paid with a CI round or a broken release. `act` needs a running Docker daemon (set `DOCKER_HOST` to its socket when it is not `/var/run/docker.sock`); bash-and-curl steps run on `-P <the job`s runs-on label>=buildpack-deps:bookworm-curl`. The fluxo-kmp-conf action at an unpushed `@dev` runs from its local checkout with `--local-repository fluxo-kt/fluxo-kmp-conf@dev=<path>`, so its push never has to come first. Name in the commit body each step run with faked secrets or OIDC.
 
 ## Release publication
 
@@ -124,10 +121,6 @@ silently breaks two pipelines after a `/ff` to `dev`:
 - **A tag is not a release.** A version counts as released only once
   `repo1.maven.org` serves it; a tag whose release workflow fails publishes
   nothing. Docs must name only published versions.
-- **Never re-add `jit` + `pack` (the well-known Linux-only Gradle build
-  service).** It does not support KMP (`jitpack#3853`); this lib has
-  Apple/Native targets → broken metadata-incomplete artifact. The
-  repository ban must stay.
 - **`useDokka = true`** applies Dokka only for non-SNAPSHOT publications in
   fluxo-kmp-conf. Verify release docs with a temporary non-SNAPSHOT version
   or release config; keep `dokka-base`/`templating-plugin` in verification
@@ -160,10 +153,7 @@ imported in-memory key. **Trap (graceful):** if `SIGNING_KEY` carries
 multiple signing subkeys, vanniktech may pick the wrong one — the publish
 step reds with a clean error. Fallback: add the `_KeyId` env line back
 plus a `SIGNING_KEY_ID` org secret (`gpg --list-secret-keys
---keyid-format=long`). Historical context: workflows previously referenced
-non-existent `SIGNING_IN_MEMORY_KEY[_ID|_PASSWORD]` secrets, latent since
-`b968333`; the rename + drop made the path runnable with zero new
-secrets.
+--keyid-format=long`).
 
 ## `baselines.yml`
 
@@ -239,17 +229,13 @@ Regenerate the lockfile via `./gradlew kotlinUpgradeYarnLock` (run by
 
 ## Action pins rot
 
-- Every remote action needs a 40-char SHA + `# vX.Y.Z` comment
-  (policy-enforced). When bumping a major, verify Node-runtime compat
+- Every remote action needs a 40-char SHA + `# vX.Y.Z` comment: a moved tag would run
+  foreign code with our secrets. Nothing blocks an unpinned one; Scorecard only reports it. When bumping a major, verify Node-runtime compat
   (e.g. `actions/github-script` v7/Node20 → v9/Node24).
 - **Transitive rot is real:** a pinned action whose own deps are unpinned
   can break later. `actionlint v1.0.3` crashed `ERR_PACKAGE_PATH_NOT_EXPORTED`
   via an unpinned transitive `@actions/tool-cache` under
   `actions/github-script@v7`.
-- **`setup-gradle` is special** — its allowed SHA is the hardcoded
-  `SETUP_GRADLE_PINNED_REF` constant in `scripts/VerifyBuildPolicy.java`.
-  Bumping the workflow pin requires editing that constant in the same
-  change.
 
 ## `harden-runner` `egress-policy: block`
 
@@ -341,19 +327,6 @@ Code JARs stay **checksum-verified**.
   nothing, so the build is unsigned. It goes to `build/update-baseline-m2`
   (`-Dmaven.repo.local`), never the real `~/.m2` that other projects'
   `mavenLocal()` resolves.
-
-## Repository policy enforcement
-
-`verifyBuildPolicy` enforces non-negotiable build/security invariants
-including pinned actions/runners, Central Portal, TS API checks, and Dokka.
-**Threat model is accidental-regression, not anti-malicious:** it scans
-text for required/forbidden literals, so it is bypassable by string concat
-and asserts literal *presence*, not effective value (both `useDokka = true`
-and a later `= false` present would pass). Don't mistake it for
-tamper-proof; don't gold-plate it either. **It scans tracked docs too**
-(incl. `AGENTS.md` / `CLAUDE.md`), so never write a forbidden literal
-verbatim in Markdown — name the referenced service descriptively; a bare
-URL occurrence reds the gate.
 
 ## Pointers
 

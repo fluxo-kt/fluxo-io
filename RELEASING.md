@@ -27,7 +27,7 @@ Sonatype snapshot URLs or the generic `publish` task for Central releases.
   default.
 - Release artifacts are uploaded with:
   `./gradlew publishToMavenCentral --no-configuration-cache`.
-- Release publication is manual in Central Portal. The build must not call
+- The build only uploads; publishing is a separate step (Release Flow, step 8). It must not call
   `publishAndReleaseToMavenCentral` or enable automatic publishing.
 
 ## Snapshot Flow
@@ -92,7 +92,7 @@ Before publishing a release deployment, verify:
 
 ## Rollback
 
-- Before manual Central Portal publication, drop the deployment in Central
-  Portal and fix the source problem.
+- Before publication, drop the deployment (`central-deployment.yml` with `action=drop`) and
+  fix the source problem.
 - After Central publication, do not overwrite the version. Create a corrected
   follow-up version and document the bad version in release notes.

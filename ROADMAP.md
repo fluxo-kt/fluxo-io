@@ -128,3 +128,5 @@ A port must pass the same cases as [the contract](docs/spec/random-access-data.m
 - Kotlin's built-in ABI validation, once fluxo-kmp-conf supports this project's shape.
 - Standard-library atomics, once the needed operations no longer require `ExperimentalAtomicApi`.
 - Removing `Java8BufferCompat`, only as a deliberate source-API decision.
+- Removing the close listeners of `SharedCloseable`, with the next breaking release: nothing here uses them, and their
+  races take most of its tests. They are public since 0.1.0, so deprecate them first.
